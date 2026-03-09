@@ -21,6 +21,7 @@ import android.content.theming.ThemeStyle
 import android.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import com.android.customization.model.CustomizationManager
+import com.android.customization.model.FakeResourcesApkProvider
 import com.android.customization.model.ResourceConstants.OVERLAY_CATEGORY_COLOR
 import com.android.customization.model.ResourceConstants.OVERLAY_CATEGORY_SYSTEM_PALETTE
 import com.android.customization.model.color.ColorProviderUtil.COLOR_SOURCE_HOME
@@ -33,6 +34,8 @@ import com.android.customization.model.theme.OverlayManagerCompat
 import com.android.customization.picker.color.shared.model.ColorType
 import com.google.common.truth.Truth.assertThat
 import com.google.common.util.concurrent.MoreExecutors
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
 import org.json.JSONObject
 import org.junit.Before
 import org.junit.Rule
@@ -45,20 +48,31 @@ import org.mockito.junit.MockitoRule
 import org.robolectric.RobolectricTestRunner
 
 /** Tests of {@link ColorCustomizationManager}. */
+@HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
 class ColorCustomizationManagerTest {
 
+    @get:Rule val hiltRule = HiltAndroidRule(this)
     @get:Rule val rule: MockitoRule = MockitoJUnit.rule()
 
-    @Mock private lateinit var provider: ColorProvider
+    private lateinit var resourcesApkProvider: FakeResourcesApkProvider
+    private lateinit var provider: ColorProvider
     @Mock private lateinit var mockOM: OverlayManagerCompat
 
     private lateinit var manager: ColorCustomizationManager
 
     @Before
     fun setUp() {
+        hiltRule.inject()
         MockitoAnnotations.initMocks(this)
         val application = ApplicationProvider.getApplicationContext<Context>()
+        resourcesApkProvider = FakeResourcesApkProvider()
+        provider =
+            ColorProvider(
+                context = application,
+                resourcesApkProvider = resourcesApkProvider,
+                monetEnabled = true,
+            )
         manager =
             ColorCustomizationManager(
                 provider,

@@ -42,7 +42,6 @@ import com.android.customization.model.color.ColorProviderUtil.hueToColorOption
 import com.android.customization.module.CustomizationPreferences
 import com.android.customization.picker.color.shared.model.ColorType
 import com.android.systemui.monet.ColorScheme
-import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.module.WallpaperPreferences
@@ -78,6 +77,7 @@ constructor(
     private val wallpaperPreferences: WallpaperPreferences,
     client: WallpaperClient,
     private val baseFlags: BaseFlags,
+    colorProvider: ColorProvider,
 ) : ColorPickerRepository {
     private val isColorPickerUpdateEnabled = baseFlags.isColorPickerUpdateEnabled()
     // ThemeManager is only non-null when theme service flag is enabled
@@ -86,8 +86,6 @@ constructor(
             themeManager != null &&
             appContext.checkSelfPermission(permission.UPDATE_THEME_SETTINGS) ==
                 PackageManager.PERMISSION_GRANTED
-    private val colorProvider =
-        ColorProvider(appContext, appContext.getString(R.string.themes_stub_package))
 
     init {
         if (isUsingThemeService) {
@@ -224,7 +222,7 @@ constructor(
     override val freeformColorHue = _freeformColorHue.asStateFlow()
 
     override val colorOptions: Flow<List<Pair<ColorType, List<ColorOption>>>> =
-        if (baseFlags.isColorPickerComposeEnabled()) {
+        if (baseFlags.isColorPickerUpdateEnabled()) {
             combine(_colorOptions, _freeformColorHue) { options, hue ->
                 hue?.let {
                     options.toMutableList().apply {

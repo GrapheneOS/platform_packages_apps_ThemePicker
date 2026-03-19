@@ -148,7 +148,8 @@ constructor(
                 it == ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.COLORS
             ) {
                 flow {
-                    val screenList = WorkspacePreviewScreen.entries
+                    val screenList =
+                        listOf(WorkspacePreviewScreen.LAUNCHER, WorkspacePreviewScreen.SHADE)
                     var idx = 0
                     emit(screenList[idx])
                     while (true) {

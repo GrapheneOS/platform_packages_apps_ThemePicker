@@ -23,6 +23,9 @@ enum class ColorType {
     /** Colors generated based on the current wallpaper */
     WALLPAPER_COLOR,
 
+    /** Colors based on the device's color, material, and finish (aka CMF) */
+    HARDWARE_COLOR,
+
     /** Preset colors */
     PRESET_COLOR,
 }

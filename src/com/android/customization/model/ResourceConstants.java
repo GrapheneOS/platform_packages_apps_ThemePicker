@@ -94,6 +94,7 @@ public interface ResourceConstants {
      * Color bundle strings used to reference system resources.
      */
     String COLOR_BUNDLES_ARRAY_NAME = "color_bundles";
+    String COLOR_BUNDLES_HARDWARE_ARRAY_NAME = "hardware_color_bundles";
     String COLOR_BUNDLE_NAME_PREFIX = "bundle_name_";
     String COLOR_BUNDLE_PRIMARY_COLOR_PREFIX = "color_primary_";
     String COLOR_BUNDLE_SECONDARY_COLOR_PREFIX = "color_secondary_";

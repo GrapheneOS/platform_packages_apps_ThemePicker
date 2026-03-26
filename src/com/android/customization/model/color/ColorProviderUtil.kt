@@ -341,6 +341,7 @@ object ColorProviderUtil {
             source = COLOR_SOURCE_PRESET,
             seedColors = listOf(hct.toInt()),
             defaultStyle = ThemeStyle.TONAL_SPOT,
+            type = ColorType.FREEFORM_COLOR,
         )
     }
 }

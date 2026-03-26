@@ -195,29 +195,31 @@ fun ColorFloatingSheetLanding(
 ) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     val lazyListState: LazyListState = rememberLazyListState()
-    val textResId: Int by remember {
-        derivedStateOf {
-            val firstVisibleIndex = lazyListState.firstVisibleItemIndex
-            var startIdx = 0
-            var endIdx = 0
-            for (colorTypeToOptions in colorSeedOptions) {
-                endIdx += colorTypeToOptions.second.size
-                if (firstVisibleIndex in startIdx..<endIdx) {
-                    return@derivedStateOf when (colorTypeToOptions.first) {
-                        ColorType.WALLPAPER_COLOR -> R.string.wallpaper_color_title_2
-                        ColorType.PRESET_COLOR -> R.string.preset_color_tab_2
-                        ColorType.FREEFORM_COLOR -> R.string.freeform_color_title
+    val textResId: Int by
+        remember(colorSeedOptions) {
+            derivedStateOf {
+                val firstVisibleIndex = lazyListState.firstVisibleItemIndex
+                var startIdx = 0
+                var endIdx = 0
+                for (colorTypeToOptions in colorSeedOptions) {
+                    endIdx += colorTypeToOptions.second.size
+                    if (firstVisibleIndex in startIdx..<endIdx) {
+                        return@derivedStateOf when (colorTypeToOptions.first) {
+                            ColorType.FREEFORM_COLOR -> R.string.freeform_color_title
+                            ColorType.WALLPAPER_COLOR -> R.string.wallpaper_color_title_2
+                            ColorType.HARDWARE_COLOR -> R.string.cmf_color_title
+                            ColorType.PRESET_COLOR -> R.string.preset_color_tab_2
+                        }
+                    } else {
+                        startIdx = endIdx
+                        // Account for the divider added between color types, and count it as the
+                        // next group
+                        endIdx += 1
                     }
-                } else {
-                    startIdx = endIdx
-                    // Account for the divider added between color types, and count it as the next
-                    // group
-                    endIdx += 1
                 }
+                return@derivedStateOf R.string.wallpaper_color_tab
             }
-            return@derivedStateOf R.string.wallpaper_color_tab
         }
-    }
 
     Box(
         modifier =

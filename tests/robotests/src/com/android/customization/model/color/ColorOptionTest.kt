@@ -314,6 +314,7 @@ class ColorOptionTest {
                 source = "some_source",
                 seedColors = listOf(12345),
                 defaultStyle = 1,
+                type = ColorType.WALLPAPER_COLOR,
             )
         val otherColorOption =
             ColorOptionImpl.buildSimplifiedSeedOption(
@@ -321,6 +322,7 @@ class ColorOptionTest {
                 source = "other_source",
                 seedColors = listOf(12345),
                 defaultStyle = 1,
+                type = ColorType.WALLPAPER_COLOR,
             )
 
         // Should be Active because style is no longer compared in color picker update
@@ -336,6 +338,7 @@ class ColorOptionTest {
                 source = "some_source",
                 seedColors = listOf(12345),
                 defaultStyle = 1,
+                type = ColorType.WALLPAPER_COLOR,
             )
         val otherColorOption =
             ColorOptionImpl.buildSimplifiedSeedOption(
@@ -343,6 +346,7 @@ class ColorOptionTest {
                 source = "some_source",
                 seedColors = listOf(54321),
                 defaultStyle = 1,
+                type = ColorType.WALLPAPER_COLOR,
             )
 
         // Should be Active because style is no longer compared in color picker update
@@ -358,6 +362,7 @@ class ColorOptionTest {
                 source = "some_source",
                 seedColors = listOf(12345),
                 defaultStyle = 1,
+                type = ColorType.WALLPAPER_COLOR,
             )
         val otherColorOption =
             ColorOptionImpl.buildSimplifiedSeedOption(
@@ -365,6 +370,7 @@ class ColorOptionTest {
                 source = "some_source",
                 seedColors = listOf(12345, 54321),
                 defaultStyle = 1,
+                type = ColorType.WALLPAPER_COLOR,
             )
 
         // Should be Active because style is no longer compared in color picker update
@@ -380,6 +386,7 @@ class ColorOptionTest {
                 source = "some_source",
                 seedColors = listOf(12345),
                 defaultStyle = 1,
+                type = ColorType.WALLPAPER_COLOR,
             )
         val otherColorOption =
             ColorOptionImpl.buildSimplifiedSeedOption(
@@ -387,9 +394,34 @@ class ColorOptionTest {
                 source = "some_source",
                 seedColors = listOf(12345),
                 defaultStyle = 2,
+                type = ColorType.WALLPAPER_COLOR,
             )
 
         // Should be Active because style is no longer compared in color picker update
+        assertThat(colorOption.isEquivalent(otherColorOption)).isTrue()
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG, FLAG_ENABLE_THEME_SERVICE)
+    fun simplifiedColorOption_isEquivalent_differentType() {
+        val colorOption =
+            ColorOptionImpl.buildSimplifiedSeedOption(
+                title = "some_title",
+                source = "some_source",
+                seedColors = listOf(12345),
+                defaultStyle = 1,
+                type = ColorType.WALLPAPER_COLOR,
+            )
+        val otherColorOption =
+            ColorOptionImpl.buildSimplifiedSeedOption(
+                title = "some_title",
+                source = "some_source",
+                seedColors = listOf(12345),
+                defaultStyle = 1,
+                type = ColorType.PRESET_COLOR,
+            )
+
+        // Should be Active because type is not used for comparison, only for display
         assertThat(colorOption.isEquivalent(otherColorOption)).isTrue()
     }
 

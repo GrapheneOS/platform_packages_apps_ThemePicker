@@ -108,6 +108,7 @@ open class ColorOptionImpl(
             source: String?,
             seedColors: List<Int>,
             @ThemeStyle.Type defaultStyle: Int,
+            type: ColorType,
         ): ColorOptionImpl {
             val lightColors =
                 ColorProviderUtil.getColorPreview(
@@ -131,6 +132,7 @@ open class ColorOptionImpl(
                     style = defaultStyle,
                     previewInfo = PreviewInfo(lightColors, darkColors),
                     isThemeServiceEnabled = true,
+                    type = type,
                 ) {
                 override fun isEquivalent(other: ColorOption?): Boolean {
                     return other is ColorOptionImpl &&

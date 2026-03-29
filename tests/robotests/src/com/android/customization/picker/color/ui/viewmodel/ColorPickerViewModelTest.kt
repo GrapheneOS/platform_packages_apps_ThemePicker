@@ -709,6 +709,79 @@ class ColorPickerViewModelTest {
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun tempPreviewingColorOption_initialState_previewsSelectedOption() =
+        testScope.runTest {
+            val options = setupColorPickerUpdateTest()
+            val selectedOption = options[ColorType.WALLPAPER_COLOR]?.get(0)
+
+            val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
+
+            // Initially, no overriding color, so it should preview the selected option
+            assertThat(tempPreviewingColorOption()?.isEquivalent(selectedOption)).isTrue()
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun tempPreviewingColorOption_freeformPicker_previewsDefaultFreeformColor() =
+        testScope.runTest {
+            setupColorPickerUpdateTest()
+
+            val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
+
+            // Change screen to freeform picker, which sets a temp overriding color
+            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+
+            // Now it should preview the freeform color (hue 180f by default)
+            assertThat(
+                    tempPreviewingColorOption()
+                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(
+                          ColorPickerViewModel.HUE_INIT_VALUE))
+                )
+                .isTrue()
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun tempPreviewingColorOption_freeformPickerUpdateHue_previewsUpdatedColor() =
+        testScope.runTest {
+            setupColorPickerUpdateTest()
+
+            val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
+
+            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+
+            // Update hue in freeform picker
+            underTest.updateHue(50f)
+
+            // It should immediately reflect the updated hue
+            assertThat(
+                    tempPreviewingColorOption()
+                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(50f))
+                )
+                .isTrue()
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun tempPreviewingColorOption_returnToLanding_previewsSelectedOption() =
+        testScope.runTest {
+            val options = setupColorPickerUpdateTest()
+            val selectedOption = options[ColorType.WALLPAPER_COLOR]?.get(0)
+
+            val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
+
+            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+            underTest.updateHue(50f)
+
+            // Change screen back to landing
+            underTest.setScreen(ColorPickerViewModel.Screen.LANDING)
+
+            // It should go back to previewing the selected option
+            assertThat(tempPreviewingColorOption()?.isEquivalent(selectedOption)).isTrue()
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
     fun freeformPicker_confirmAndCancel_colorPickerUpdate() =
         testScope.runTest {
             setupColorPickerUpdateTest()

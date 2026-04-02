@@ -430,13 +430,13 @@
     <!-- Title of a section of color selection option that obtains colors automatically from the
         wallpaper instead of a set color [CHAR LIMIT=15] -->
     <string name="adaptive_color_title">Dynamic</string>
-    <!-- The title for the list of color options custom created by the user. [CHAR_LIMIT=20]-->
+    <!-- The title for the list of color options custom created by the user. [CHAR_LIMIT=32]-->
     <string name="freeform_color_title">Your colors</string>
     <!-- The title for the list of color options generated based on the user's wallpaper.
-        [CHAR_LIMIT=20]-->
+        [CHAR_LIMIT=32]-->
     <string name="wallpaper_color_title_2">Your wallpaper colors</string>
     <!-- The title for the list of preset color options offered based on the user's device color.
-        [CHAR_LIMIT=20]-->
+        [CHAR_LIMIT=32]-->
     <string name="cmf_color_title">Hardware colors</string>
     <!--
     Title for a screen where the user can configure the system colors by selecting from a list of
@@ -451,6 +451,18 @@
     [CHAR LIMIT=32].
     -->
     <string name="system_colors_title">Colors</string>
+
+    <!-- Mock text on the notifications shade preview in the color picker, shown as the wifi name in
+     the wifi quick settings. [CHAR LIMIT=32] -->
+    <string name="color_picker_skeleton_shade_home">HomeStudio</string>
+
+    <!-- Mock text on the notifications shade preview in the color picker, shown as the title of the
+    wifi quick settings. [CHAR LIMIT=32] -->
+    <string name="color_picker_skeleton_shade_wifi">Wifi</string>
+
+    <!-- Mock text on the notifications shade preview in the color picker, shown in a notification.
+    [CHAR LIMIT=32] -->
+    <string name="color_picker_skeleton_shade_notification">Finalize presentation</string>
 
     <!--
     Title for a customization picker section where the user can navigate to screen saver setting.

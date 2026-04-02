@@ -16,6 +16,8 @@
 
 package com.android.wallpaper.picker.common.preview.ui.compose
 
+import android.view.SurfaceControl
+import android.view.SurfaceHolder
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -38,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.theme.PlatformTheme
 import com.android.customization.model.color.ColorOption
@@ -46,6 +49,8 @@ import com.android.customization.picker.color.ui.viewmodel.ColorPickerViewModel
 import com.android.customization.picker.mode.ui.viewmodel.DarkModeViewModel
 import com.android.systemui.monet.ColorScheme
 import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomizationOptionsViewModel
+import com.android.wallpaper.picker.common.preview.ui.binder.BasePreviewBinder.MEDIA_OVERLAY_SURFACE_LAYER
+import com.android.wallpaper.picker.common.preview.ui.view.CustomizationSurfaceView
 import com.android.wallpaper.picker.common.preview.ui.viewmodel.WorkspacePreviewScreen
 import com.android.wallpaper.util.DisplayUtils
 
@@ -97,17 +102,51 @@ fun ColorPreviewScreens(
                 val displayHeightDp = with(LocalDensity.current) { displayHeight.toDp() }
                 val contentScale = size.width / displayWidth.toFloat()
 
-                AnimatedContent(
-                    targetState = previewScreen,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
-                ) { value ->
-                    // Render content in full screen, then scale down to fit preview
-                    Box(
+                // Render content in full screen, then scale down to fit preview
+                Box(
+                    modifier =
+                        Modifier.size(width = displayWidthDp, height = displayHeightDp)
+                            .align(Alignment.Center)
+                            .scale(contentScale)
+                ) {
+                    // Do not animate surface view since setting alpha does not work, only set
+                    // visibility
+                    AndroidView(
                         modifier =
-                            Modifier.size(width = displayWidthDp, height = displayHeightDp)
-                                .align(Alignment.Center)
-                                .scale(contentScale)
-                    ) {
+                            Modifier.fillMaxSize()
+                                .visible(previewScreen == WorkspacePreviewScreen.SHADE),
+                        factory = { context ->
+                            CustomizationSurfaceView(context).apply {
+                                compositionOrder = MEDIA_OVERLAY_SURFACE_LAYER
+                                fun blur() {
+                                    val sc = this.surfaceControl
+                                    val t = SurfaceControl.Transaction()
+                                    t.setBackgroundBlurRadius(sc, 100)
+                                    t.apply()
+                                }
+                                holder.addCallback(
+                                    object : SurfaceHolder.Callback {
+                                        override fun surfaceCreated(holder: SurfaceHolder) {
+                                            blur()
+                                        }
+
+                                        override fun surfaceChanged(
+                                            p0: SurfaceHolder,
+                                            p1: Int,
+                                            p2: Int,
+                                            p3: Int,
+                                        ) {}
+
+                                        override fun surfaceDestroyed(holder: SurfaceHolder) {}
+                                    }
+                                )
+                            }
+                        },
+                    )
+                    AnimatedContent(
+                        targetState = previewScreen,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    ) { value ->
                         SkeletonShade(
                             isDualShade = displayWidthDp > 600.dp,
                             modifier = Modifier.visible(value == WorkspacePreviewScreen.SHADE),

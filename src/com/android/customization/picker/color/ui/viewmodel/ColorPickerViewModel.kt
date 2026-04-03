@@ -31,6 +31,7 @@ import com.android.wallpaper.picker.common.text.ui.viewmodel.Text
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import com.android.wallpaper.picker.customization.ui.viewmodel.FloatingToolbarTabViewModel
 import com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2
+import com.android.wallpaper.util.DisplayUtils
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -64,6 +65,7 @@ constructor(
     private val colorUpdateViewModel: ColorUpdateViewModel,
     private val interactor: ColorPickerInteractor,
     private val logger: ThemesUserEventLogger,
+    private val displayUtils: DisplayUtils,
     baseFlags: BaseFlags,
     @Assisted private val viewModelScope: CoroutineScope,
 ) {
@@ -90,6 +92,17 @@ constructor(
     private fun ColorOption.getKey(): String {
         return "${this.source}::${this.seedColors}"
     }
+
+    /**
+     * Returns whether UI color should be updated when the user previews a color option. For a large
+     * screen or unfolded display, the picker is displayed with the settings side bar, which does
+     * not adapt to color preview, therefore disable UI color preview in the picker.
+     *
+     * @param context Must be a context that is associated with a display, such as an Activity or a
+     *   context created via createDisplayContext(android.view.Display).
+     */
+    fun isUiColorPreviewEnabled(context: Context) =
+        !displayUtils.isLargeScreenOrUnfoldedDisplay(context)
 
     // Screen, used in updated variant & freeform picker
     enum class Screen {

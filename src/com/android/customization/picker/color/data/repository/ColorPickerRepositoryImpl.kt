@@ -81,8 +81,9 @@ constructor(
 ) : ColorPickerRepository {
 
     // ThemeManager is only non-null when theme service flag is enabled
+    private val isColorPickerUpdateEnabled = baseFlags.isColorPickerUpdateEnabled()
     private val shouldUseThemeService =
-        baseFlags.isColorPickerUpdateEnabled() &&
+        isColorPickerUpdateEnabled &&
             themeManager != null &&
             appContext.checkSelfPermission(permission.UPDATE_THEME_SETTINGS) ==
                 PackageManager.PERMISSION_GRANTED
@@ -129,16 +130,14 @@ constructor(
                     val optionMap =
                         colorProvider.fetchThemeServiceCompatibleOptions(homeColors).groupBy {
                             option ->
-                            when (option.source) {
-                                ColorProviderUtil.COLOR_SOURCE_HOME -> ColorType.WALLPAPER_COLOR
-                                else -> ColorType.PRESET_COLOR
-                            }
+                            (option as ColorOptionImpl).type
                         }
-                    listOf(
-                        ColorType.WALLPAPER_COLOR to
-                            (optionMap[ColorType.WALLPAPER_COLOR] ?: emptyList()),
-                        ColorType.PRESET_COLOR to (optionMap[ColorType.PRESET_COLOR] ?: emptyList()),
-                    )
+                    val order = ColorType.entries.toList()
+                    buildList {
+                        for (type in order) {
+                            optionMap[type]?.let { add(type to it) }
+                        }
+                    }
                 }
                 // Fetching from color provider is time consuming. Start collecting Lazily to make
                 // sure color options are pre-populated and not re-fetched each time when entering
@@ -155,11 +154,15 @@ constructor(
                                         mutableListOf()
                                     val presetColorOptions: MutableList<ColorOption> =
                                         mutableListOf()
+                                    val hardwareColorOptions: MutableList<ColorOption> =
+                                        mutableListOf()
                                     options?.forEach { option ->
                                         when (val colorType = (option as ColorOptionImpl).type) {
                                             ColorType.WALLPAPER_COLOR ->
                                                 wallpaperColorOptions.add(option)
                                             ColorType.PRESET_COLOR -> presetColorOptions.add(option)
+                                            ColorType.HARDWARE_COLOR ->
+                                                hardwareColorOptions.add(option)
                                             else ->
                                                 Log.e(
                                                     TAG,
@@ -169,10 +172,34 @@ constructor(
                                     }
                                     continuation.resumeWith(
                                         Result.success(
-                                            listOf(
-                                                ColorType.WALLPAPER_COLOR to wallpaperColorOptions,
-                                                ColorType.PRESET_COLOR to presetColorOptions,
-                                            )
+                                            if (isColorPickerUpdateEnabled) {
+                                                buildList {
+                                                    if (wallpaperColorOptions.isNotEmpty()) {
+                                                        add(
+                                                            ColorType.WALLPAPER_COLOR to
+                                                                wallpaperColorOptions
+                                                        )
+                                                    }
+                                                    if (hardwareColorOptions.isNotEmpty()) {
+                                                        add(
+                                                            ColorType.HARDWARE_COLOR to
+                                                                hardwareColorOptions
+                                                        )
+                                                    }
+                                                    if (presetColorOptions.isNotEmpty()) {
+                                                        add(
+                                                            ColorType.PRESET_COLOR to
+                                                                presetColorOptions
+                                                        )
+                                                    }
+                                                }
+                                            } else {
+                                                listOf(
+                                                    ColorType.WALLPAPER_COLOR to
+                                                        wallpaperColorOptions,
+                                                    ColorType.PRESET_COLOR to presetColorOptions,
+                                                )
+                                            }
                                         )
                                     )
                                 }
@@ -249,6 +276,8 @@ constructor(
                             source = it.colorSource(),
                             seedColors = it.seedColors().map { it.toArgb() },
                             defaultStyle = it.themeStyle(),
+                            // ColorType does not matter here since it's not used for comparison
+                            type = ColorType.WALLPAPER_COLOR,
                         )
                     }
                 }
@@ -375,11 +404,13 @@ constructor(
             if (style == colorOption.style) {
                 colorOption
             } else if (shouldUseThemeService) {
+                colorOption as ColorOptionImpl
                 ColorOptionImpl.buildSimplifiedSeedOption(
                     title = colorOption.title,
                     source = colorOption.source,
                     seedColors = colorOption.seedColors,
                     defaultStyle = style,
+                    type = colorOption.type,
                 )
             } else {
                 if (colorOption.source == ColorProviderUtil.COLOR_SOURCE_PRESET) {

@@ -495,4 +495,166 @@ class ColorProviderTest {
         assertThat(presetOptions[0].index).isEqualTo(-1)
         assertThat(presetOptions[1].index).isEqualTo(-1)
     }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun fetch_hardwareColors_updateFlagOn_generatesHardwareColorOptions() = runTest {
+        val hardwareBundleNames = arrayOf("hardware_1")
+        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
+        `when`(
+                resourcesApkProvider.getItemsFromStub(
+                    ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
+                )
+            )
+            .thenReturn(hardwareBundleNames)
+        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
+            .thenReturn(emptyArray())
+
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
+                    "hardware_1",
+                )
+            )
+            .thenReturn("Hardware 1")
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                    "hardware_1",
+                )
+            )
+            .thenReturn(Color.RED)
+
+        colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
+
+        val hardwareOptions =
+            optionsResult.await()?.filter {
+                (it as ColorOptionImpl).type == ColorType.HARDWARE_COLOR
+            }
+        assertThat(hardwareOptions).isNotNull()
+        assertThat(hardwareOptions!!).hasSize(1)
+        assertThat(hardwareOptions[0].title).isEqualTo("Hardware 1")
+    }
+
+    @Test
+    @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun fetch_hardwareColors_updateFlagOff_generatesPresetColorOptions() = runTest {
+        val hardwareBundleNames = arrayOf("hardware_1")
+        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
+        `when`(
+                resourcesApkProvider.getItemsFromStub(
+                    ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
+                )
+            )
+            .thenReturn(hardwareBundleNames)
+        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
+            .thenReturn(emptyArray())
+
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
+                    "hardware_1",
+                )
+            )
+            .thenReturn("Hardware 1")
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                    "hardware_1",
+                )
+            )
+            .thenReturn(Color.RED)
+
+        colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
+
+        val presetOptions =
+            optionsResult.await()?.filter { (it as ColorOptionImpl).type == ColorType.PRESET_COLOR }
+        assertThat(presetOptions).isNotNull()
+        assertThat(presetOptions!!).hasSize(1)
+        assertThat(presetOptions[0].title).isEqualTo("Hardware 1")
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun fetch_hardwareAndPresetColors_generatesBothTypes() = runTest {
+        val hardwareBundleNames = arrayOf("hardware_1")
+        val presetBundleNames = arrayOf("preset_1")
+        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
+        `when`(
+                resourcesApkProvider.getItemsFromStub(
+                    ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
+                )
+            )
+            .thenReturn(hardwareBundleNames)
+        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
+            .thenReturn(presetBundleNames)
+
+        // Mock Hardware 1
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
+                    "hardware_1",
+                )
+            )
+            .thenReturn("Hardware 1")
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                    "hardware_1",
+                )
+            )
+            .thenReturn(Color.RED)
+
+        // Mock Preset 1
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
+                    "preset_1",
+                )
+            )
+            .thenReturn("Preset 1")
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                    "preset_1",
+                )
+            )
+            .thenReturn(Color.BLUE)
+
+        colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
+
+        val options = optionsResult.await()
+        val hardwareOptions =
+            options?.filter { (it as ColorOptionImpl).type == ColorType.HARDWARE_COLOR }
+        val presetOptions =
+            options?.filter { (it as ColorOptionImpl).type == ColorType.PRESET_COLOR }
+
+        assertThat(hardwareOptions).hasSize(1)
+        assertThat(presetOptions).hasSize(1)
+        assertThat(hardwareOptions!![0].title).isEqualTo("Hardware 1")
+        assertThat(presetOptions!![0].title).isEqualTo("Preset 1")
+    }
+
+    @Test
+    fun fetch_noHardwareOrPresetColors_generatesEmptyList() = runTest {
+        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
+        `when`(
+                resourcesApkProvider.getItemsFromStub(
+                    ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
+                )
+            )
+            .thenReturn(null)
+        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
+            .thenReturn(null)
+
+        colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
+
+        val options = optionsResult.await()
+        val presetOptions =
+            options?.filter {
+                val type = (it as ColorOptionImpl).type
+                type == ColorType.PRESET_COLOR || type == ColorType.HARDWARE_COLOR
+            }
+        assertThat(presetOptions).isEmpty()
+    }
 }

@@ -10,6 +10,7 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.ColorInt;
+import androidx.annotation.Nullable;
 
 public class ResourcesApkProvider {
     private static final String TAG = "ResourcesApkProvider";
@@ -43,9 +44,14 @@ public class ResourcesApkProvider {
     /**
      * Gets a string array resource from the stub aok.
      */
+    @Nullable
     public String[] getItemsFromStub(String arrayName) {
         int themesListResId = mStubApkResources.getIdentifier(arrayName, "array",  mStubPackageName);
-        return mStubApkResources.getStringArray(themesListResId);
+        if (themesListResId != 0) {
+            return mStubApkResources.getStringArray(themesListResId);
+        } else {
+            return null;
+        }
     }
 
     /**

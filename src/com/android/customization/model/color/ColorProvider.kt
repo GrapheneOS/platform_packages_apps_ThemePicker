@@ -23,6 +23,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.android.customization.model.CustomizationManager.OptionsFetchedListener
 import com.android.customization.model.ResourceConstants.COLOR_BUNDLES_ARRAY_NAME
+import com.android.customization.model.ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
 import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_NAME_PREFIX
 import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX
 import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX
@@ -188,6 +189,7 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                         source = COLOR_SOURCE_HOME,
                         seedColors = listOf(colorInt),
                         defaultStyle = ThemeStyle.TONAL_SPOT,
+                        type = ColorType.WALLPAPER_COLOR,
                     )
                 } else {
                     ColorProviderUtil.buildBundle(
@@ -211,9 +213,18 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
         withContext(Dispatchers.IO) {
             val bundles: MutableList<ColorOption> = ArrayList()
 
+            if (!isAvailable()) {
+                presetColorBundles = bundles
+                loaderJob = null
+                return@withContext
+            }
+            val hardwareColors =
+                resourcesApkProvider.getItemsFromStub(COLOR_BUNDLES_HARDWARE_ARRAY_NAME)
+            val otherColors = resourcesApkProvider.getItemsFromStub(COLOR_BUNDLES_ARRAY_NAME)
             val bundleNames =
-                if (isAvailable()) resourcesApkProvider.getItemsFromStub(COLOR_BUNDLES_ARRAY_NAME)
-                else emptyArray()
+                if (hardwareColors != null && otherColors != null) {
+                    hardwareColors + otherColors
+                } else hardwareColors ?: otherColors ?: emptyArray()
 
             // keep track of whether monochrome is included in preset colors to determine
             // inclusion in wallpaper colors
@@ -257,6 +268,12 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                     hasMonochrome = true
                     monochromeBundleName = bundleName
                 }
+                val type =
+                    if (
+                        isColorPickerUpdateEnabled && (hardwareColors?.contains(bundleName) == true)
+                    )
+                        ColorType.HARDWARE_COLOR
+                    else ColorType.PRESET_COLOR
                 bundles.add(
                     if (isUsingThemeService) {
                         ColorOptionImpl.buildSimplifiedSeedOption(
@@ -264,6 +281,7 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                             source = COLOR_SOURCE_PRESET,
                             seedColors = colors,
                             defaultStyle = style,
+                            type = type,
                         )
                     } else {
                         ColorProviderUtil.buildPreset(
@@ -272,6 +290,7 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                             // Color option index value starts from 1.
                             index = i + 1,
                             style = style,
+                            type = type,
                             isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
                         )
                     }

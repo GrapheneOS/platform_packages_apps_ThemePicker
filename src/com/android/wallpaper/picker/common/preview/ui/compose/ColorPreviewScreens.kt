@@ -117,7 +117,10 @@ fun ColorPreviewScreens(
                     AndroidView(
                         modifier =
                             Modifier.fillMaxSize()
-                                .visible(previewScreen == WorkspacePreviewScreen.SHADE),
+                                .visible(
+                                    previewScreen == WorkspacePreviewScreen.SHADE ||
+                                        previewScreen == WorkspacePreviewScreen.WIDGET_PICKER
+                                ),
                         factory = { context ->
                             CustomizationSurfaceView(context).apply {
                                 compositionOrder = MEDIA_OVERLAY_SURFACE_LAYER

@@ -36,7 +36,12 @@ import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import com.android.wallpaper.picker.customization.ui.viewmodel.FloatingToolbarTabViewModel
 import com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2
+import com.android.wallpaper.testing.FakeDisplaysProvider
+import com.android.wallpaper.testing.FakeDisplaysProvider.Companion.FOLDABLE_UNFOLDED_LAND
+import com.android.wallpaper.testing.FakeDisplaysProvider.Companion.HANDHELD
+import com.android.wallpaper.testing.FakeDisplaysProvider.Companion.TABLET_LAND
 import com.android.wallpaper.testing.collectLastValue
+import com.android.wallpaper.util.DisplayUtils
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import dagger.hilt.android.internal.lifecycle.RetainedLifecycleImpl
@@ -78,6 +83,8 @@ class ColorPickerViewModelTest {
     @Inject lateinit var repository: FakeColorPickerRepository
     @Inject lateinit var interactor: ColorPickerInteractor
     @Inject lateinit var darkModeStateRepository: DarkModeStateRepository
+    @Inject lateinit var displayUtils: DisplayUtils
+    @Inject lateinit var displaysProvider: FakeDisplaysProvider
 
     @Before
     fun setUp() {
@@ -99,7 +106,32 @@ class ColorPickerViewModelTest {
                 colorUpdateViewModel = colorUpdateViewModel,
                 viewModelScope = testScope.backgroundScope,
                 baseFlags = BaseFlags.get(context),
+                displayUtils = displayUtils,
             )
+    }
+
+    @Test
+    fun isUiColorPreviewEnabled_handheld_returnsTrue() {
+        displaysProvider.setDisplays(listOf(HANDHELD))
+        val displayContext = context.createDisplayContext(displaysProvider.getInternalDisplays()[0])
+
+        assertThat(underTest.isUiColorPreviewEnabled(displayContext)).isTrue()
+    }
+
+    @Test
+    fun isUiColorPreviewEnabled_tablet_returnsFalse() {
+        displaysProvider.setDisplays(listOf(TABLET_LAND))
+        val displayContext = context.createDisplayContext(displaysProvider.getInternalDisplays()[0])
+
+        assertThat(underTest.isUiColorPreviewEnabled(displayContext)).isFalse()
+    }
+
+    @Test
+    fun isUiColorPreviewEnabled_unfoldedFoldable_returnsFalse() {
+        displaysProvider.setDisplays(listOf(FOLDABLE_UNFOLDED_LAND))
+        val displayContext = context.createDisplayContext(displaysProvider.getInternalDisplays()[0])
+
+        assertThat(underTest.isUiColorPreviewEnabled(displayContext)).isFalse()
     }
 
     @After

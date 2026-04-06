@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.theme.PlatformTheme
 import com.android.customization.model.color.ColorOption
 import com.android.customization.picker.color.ui.compose.ColorPreviewTheme
+import com.android.customization.picker.color.ui.compose.getColorScheme
 import com.android.customization.picker.color.ui.viewmodel.ColorPickerViewModel
 import com.android.customization.picker.mode.ui.viewmodel.DarkModeViewModel
 import com.android.systemui.monet.ColorScheme
@@ -79,13 +81,14 @@ fun ColorPreviewScreens(
         colorPickerViewModel.previewingStyle.collectAsStateWithLifecycle(initialValue = null)
 
     PlatformTheme {
-        val scheme =
+        val previewScheme =
             remember(previewingColorOption, previewingIsDarkMode, previewingStyle) {
                 previewingColorOption?.let {
                     ColorScheme(it.seedColors, previewingIsDarkMode, previewingStyle ?: it.style)
                         .materialScheme
                 }
             }
+        val scheme = previewScheme?.let { getColorScheme(it) } ?: MaterialTheme.colorScheme
 
         ColorPreviewTheme(scheme) {
             var size by remember { mutableStateOf(IntSize.Zero) }

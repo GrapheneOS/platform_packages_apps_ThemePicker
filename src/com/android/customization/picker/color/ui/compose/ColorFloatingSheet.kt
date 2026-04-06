@@ -60,6 +60,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -119,12 +120,20 @@ fun ColorFloatingSheet(
 
     PlatformTheme {
         val scheme =
-            remember(previewingColorOption, previewingIsDarkMode, previewingStyle) {
-                previewingColorOption?.let {
-                    ColorScheme(it.seedColors, previewingIsDarkMode, previewingStyle ?: it.style)
-                        .materialScheme
-                }
-            }
+            if (colorPickerViewModel.isUiColorPreviewEnabled(LocalContext.current)) {
+                val previewScheme =
+                    remember(previewingColorOption, previewingIsDarkMode, previewingStyle) {
+                        previewingColorOption?.let {
+                            ColorScheme(
+                                    it.seedColors,
+                                    previewingIsDarkMode,
+                                    previewingStyle ?: it.style,
+                                )
+                                .materialScheme
+                        }
+                    }
+                previewScheme?.let { getColorScheme(previewScheme) } ?: MaterialTheme.colorScheme
+            } else MaterialTheme.colorScheme
 
         ColorPreviewTheme(scheme) {
             AnimatedContent(

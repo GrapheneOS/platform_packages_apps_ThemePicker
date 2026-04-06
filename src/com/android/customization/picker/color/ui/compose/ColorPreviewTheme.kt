@@ -72,15 +72,11 @@ val defaultCustomColorScheme =
 val LocalAnimatedColorScheme = compositionLocalOf { defaultCustomColorScheme }
 
 @Composable
-fun ColorPreviewTheme(scheme: DynamicScheme?, content: @Composable () -> Unit) {
-    if (scheme == null) {
-        return content()
-    }
-    val colorScheme = remember(scheme) { getColorScheme(scheme) }
-    val colorTransitionData = updateTransitionData(colorScheme)
+fun ColorPreviewTheme(scheme: ColorScheme, content: @Composable () -> Unit) {
+    val colorTransitionData = updateTransitionData(scheme)
 
     // Done at the root so that the whole content tree will receive the LocalAnimatedColorScheme.
-    MaterialTheme(colorScheme = colorScheme) {
+    MaterialTheme(colorScheme = scheme) {
         CompositionLocalProvider(
             value = LocalAnimatedColorScheme provides colorTransitionData,
             content = content,

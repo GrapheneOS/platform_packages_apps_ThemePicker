@@ -149,6 +149,9 @@
     <string name="cmf_color_title" msgid="3224736567184119951">"ពណ៌ហាតវែរ"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"ពណ៌ប្រព័ន្ធ"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"ពណ៌"</string>
+    <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
+    <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"Wifi"</string>
+    <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"បញ្ចប់​បទ​បង្ហាញ"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"ធាតុរក្សាអេក្រង់"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"ផ្លូវកាត់ខាងឆ្វេង"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"ផ្លូវកាត់ខាងស្តាំ"</string>

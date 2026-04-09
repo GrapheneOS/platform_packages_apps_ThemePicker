@@ -50,13 +50,11 @@ constructor(
     private fun addDynamicColors(
         lightColorScheme: ColorScheme,
         darkColorScheme: ColorScheme,
-        colors: MutableList<android.util.Pair<String, DynamicColor>>,
+        colors: Map<String, DynamicColor>,
         isFixed: Boolean,
         isDarkMode: Boolean,
     ): Map<Int, Int> = buildMap {
-        for (p in colors) {
-            val color = p.second as DynamicColor
-            val name = p.first
+        for ((name, color) in colors) {
             if (isFixed) {
                 put(
                     applicationContext.resources.getIdentifier(

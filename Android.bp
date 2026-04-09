@@ -18,41 +18,21 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-// Production-only files that should be excluded in tests.
-filegroup {
-    name: "ThemePicker_src_prod",
-    visibility: [":__subpackages__"],
-    srcs: ["src_override/com/android/customization/picker/CustomizationPickerApplication.java"],
-}
-
 java_library {
     name: "ThemePickerOverridesLib",
     srcs: [
         "src_override/**/*.java",
         "src_override/**/*.kt",
     ],
-    exclude_srcs: [":ThemePicker_src_prod"],
     libs: [
         "hilt_android",
         "ThemePickerLib",
     ],
 }
 
-java_library {
-    name: "ThemePickerApplicationLib",
-    srcs: [":ThemePicker_src_prod"],
-    libs: [
-        "hilt_android",
-        "ThemePickerLib",
-        "ThemePickerOverridesLib",
-    ],
-}
-
-filegroup {
+android_library {
     name: "ThemePicker_Manifest",
-    srcs: [
-        "AndroidManifest.xml",
-    ],
+    manifest: "AndroidManifest.xml",
 }
 
 android_library {
@@ -147,13 +127,19 @@ android_app {
     name: "ThemePicker",
     package_name: "com.android.wallpaper",
     defaults: ["ThemePicker_defaults_with_overrides"],
+    srcs: [
+        "src_app/**/*.java",
+        "src_app/**/*.kt",
+    ],
+    resource_dirs: [],
+    static_libs: [
+        "WallpaperPicker2_Manifest",
+    ],
 
     platform_apis: true,
     manifest: "AndroidManifest.xml",
-    additional_manifests: [":WallpaperPicker2_Manifest"],
     overrides: [
         "WallpaperPicker",
         "WallpaperPicker2",
     ],
-    static_libs: ["ThemePickerApplicationLib"],
 }

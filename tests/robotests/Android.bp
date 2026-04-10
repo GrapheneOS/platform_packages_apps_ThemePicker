@@ -6,6 +6,10 @@ package {
 android_app {
     name: "ThemePickerShell",
     defaults: ["ThemePicker_defaults"],
+    srcs: [
+        "src_app/**/*.java",
+        "src_app/**/*.kt",
+    ],
     platform_apis: true,
     static_libs: [
         "ThemePickerTestLib",
@@ -31,7 +35,6 @@ android_robolectric_test {
         "truth",
         "SystemUICustomizationTestUtils",
         "ThemePickerLib",
-        "ThemePickerApplicationLib",
         "mockito-robolectric-prebuilt",
         "mockito-kotlin2",
         "hilt_android",

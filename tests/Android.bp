@@ -42,7 +42,6 @@ android_test {
         ":ThemePickerTests_srcs",
         ":WallpaperPicker2Tests_srcs",
     ],
-    exclude_srcs: [":ThemePicker_src_prod"],
     static_libs: [
         "WallpaperPicker2TestLib",
         "WallpaperPicker2TestRunner",

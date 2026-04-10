@@ -177,15 +177,6 @@ constructor(
                     addDynamicColors(
                         lightColorScheme,
                         darkColorScheme,
-                        DynamicColors.getFixedColorsMapped(),
-                        true,
-                        isDarkMode,
-                    )
-                )
-                putAll(
-                    addDynamicColors(
-                        lightColorScheme,
-                        darkColorScheme,
                         DynamicColors.getCustomColorsMapped(),
                         false,
                         isDarkMode,

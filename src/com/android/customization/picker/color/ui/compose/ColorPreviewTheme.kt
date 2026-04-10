@@ -49,6 +49,8 @@ interface CustomColorScheme {
     val onSecondaryContainer: Color
     val tertiary: Color
     val onTertiary: Color
+    val tertiaryContainer: Color
+    val onTertiaryContainer: Color
     val tertiaryFixed: Color
     val surfaceBright: Color
     val surfaceDim: Color
@@ -72,6 +74,8 @@ val defaultCustomColorScheme =
         override val onSecondaryContainer: Color = Color.Transparent
         override val tertiary: Color = Color.Transparent
         override val onTertiary: Color = Color.Transparent
+        override val tertiaryContainer: Color = Color.Transparent
+        override val onTertiaryContainer: Color = Color.Transparent
         override val tertiaryFixed: Color = Color.Transparent
         override val surfaceBright: Color = Color.Transparent
         override val surfaceDim: Color = Color.Transparent
@@ -110,6 +114,8 @@ fun updateTransitionData(colorScheme: ColorScheme): CustomColorScheme {
     val secondaryFixedDim = transition.animateThemeColor { state -> state.secondaryFixedDim }
     val secondaryContainer = transition.animateThemeColor { state -> state.secondaryContainer }
     val tertiary = transition.animateThemeColor { state -> state.tertiary }
+    val tertiaryContainer = transition.animateThemeColor { state -> state.tertiaryContainer }
+    val onTertiaryContainer = transition.animateThemeColor { state -> state.onTertiaryContainer }
     val onTertiary = transition.animateThemeColor { state -> state.onTertiary }
     val tertiaryFixed = transition.animateThemeColor { state -> state.tertiaryFixed }
     val onSecondaryContainer = transition.animateThemeColor { state -> state.onSecondaryContainer }
@@ -133,6 +139,8 @@ fun updateTransitionData(colorScheme: ColorScheme): CustomColorScheme {
             override val onSecondaryContainer: Color by onSecondaryContainer
             override val tertiary: Color by tertiary
             override val onTertiary: Color by onTertiary
+            override val tertiaryContainer: Color by tertiaryContainer
+            override val onTertiaryContainer: Color by onTertiaryContainer
             override val tertiaryFixed: Color by tertiaryFixed
             override val surfaceBright: Color by surfaceBright
             override val surfaceDim: Color by surfaceDim

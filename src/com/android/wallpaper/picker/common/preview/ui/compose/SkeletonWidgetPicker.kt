@@ -16,12 +16,15 @@
 
 package com.android.wallpaper.picker.common.preview.ui.compose
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -33,7 +36,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -45,15 +47,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.customization.picker.color.ui.compose.CustomColorScheme
 import com.android.customization.picker.color.ui.compose.LocalAnimatedColorScheme
@@ -62,16 +69,13 @@ import com.android.themepicker.R
 
 /** An abstract version of the widget picker, intended for previewing colors in the color picker. */
 @Composable
-fun SkeletonWidgetPicker(modifier: Modifier = Modifier) {
+fun SkeletonWidgetPicker(isTwoPane: Boolean, modifier: Modifier = Modifier) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     Column(
         modifier =
             modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .fillMaxSize()
                 .background(color = colorScheme.primaryContainer.copy(alpha = 0.5f))
-                .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // TODO (b/441279631): add scalable, translatable preview content with correct colors
         Spacer(
@@ -86,81 +90,141 @@ fun SkeletonWidgetPicker(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Widgets",
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            text = stringResource(R.string.skeleton_widget_picker_title),
             style = MaterialTheme.typography.titleLargeEmphasized,
             color = colorScheme.onSurface,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        val interactionSource = remember { MutableInteractionSource() }
+        Row(modifier = Modifier.fillMaxSize()) {
+            if (isTwoPane) {
+                Column(
+                    modifier =
+                        Modifier.fillMaxHeight().fillMaxWidth(0.37F).padding(horizontal = 16.dp)
+                ) {
+                    SearchBar()
 
-        BasicTextField(
-            modifier = modifier.heightIn(min = 52.dp).fillMaxWidth().clip(CircleShape),
-            value = "",
-            onValueChange = {},
-            decorationBox = {
-                TextFieldDefaults.DecorationBox(
-                    value = "",
-                    innerTextField = {},
-                    enabled = true,
-                    singleLine = true,
-                    visualTransformation = VisualTransformation.None,
-                    interactionSource = interactionSource,
-                    colors =
-                        TextFieldDefaults.colors(
-                            focusedContainerColor = colorScheme.surfaceBright,
-                            unfocusedContainerColor = colorScheme.surfaceBright,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                        ),
-                    leadingIcon = { SearchIcon() },
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    WidgetAppHeader(
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_star),
+                                contentDescription = null,
+                                tint = colorScheme.primary,
+                                modifier =
+                                    Modifier.clip(CircleShape)
+                                        .drawBehind { drawRect(color = colorScheme.surfaceBright) }
+                                        .minimumInteractiveComponentSize(),
+                            )
+                        },
+                        title = stringResource(R.string.skeleton_widget_picker_featured_title),
+                        subTitle =
+                            stringResource(R.string.skeleton_widget_picker_featured_subtitle),
+                        selected = true,
+                    )
+
+                    WidgetAppHeader(
+                        leadingIcon = { WidgetAppHeaderIcon(MaterialShapes.Pentagon.toShape()) }
+                    )
+
+                    WidgetAppHeader(
+                        leadingIcon = { WidgetAppHeaderIcon(MaterialShapes.Arch.toShape()) }
+                    )
+
+                    WidgetAppHeader(
+                        leadingIcon = { WidgetAppHeaderIcon(MaterialShapes.Cookie4Sided.toShape()) }
+                    )
+                }
+            }
+            Column(
+                modifier =
+                    Modifier.fillMaxSize()
+                        .verticalScroll(state = rememberScrollState(), enabled = false)
+                        .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (!isTwoPane) {
+                    SearchBar()
+
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
+
+                Widget(
+                    label = stringResource(R.string.skeleton_widget_picker_contacts),
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_contacts_filled),
+                            tint = colorScheme.onPrimaryContainer,
+                            contentDescription = null, // decorative
+                        )
+                    },
+                    preview = { ContactsWidget() },
                 )
-            },
-        )
 
-        Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-        Widget(
-            label = "Contacts",
-            icon = {
-                Icon(
-                    painter = painterResource(R.drawable.ic_timely),
-                    tint = colorScheme.onSurfaceVariant,
-                    contentDescription = null, // decorative
+                Widget(
+                    label = stringResource(R.string.skeleton_widget_picker_calendar),
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_timely),
+                            tint = colorScheme.onPrimaryContainer,
+                            contentDescription = null, // decorative
+                        )
+                    },
+                    preview = { CalendarWidget() },
                 )
-            },
-            preview = { ContactsWidget() },
-        )
 
-        Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-        Widget(
-            label = "Calendar",
-            icon = {
-                Icon(
-                    painter = painterResource(R.drawable.ic_timely),
-                    tint = colorScheme.onSurfaceVariant,
-                    contentDescription = null, // decorative
+                Widget(
+                    label = stringResource(R.string.skeleton_widget_picker_drive),
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_drive),
+                            tint = colorScheme.onPrimaryContainer,
+                            contentDescription = null, // decorative
+                        )
+                    },
+                    preview = { DriveWidget() },
                 )
-            },
-            preview = { CalendarWidget() },
-        )
 
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Widget(
-            label = "Drive",
-            icon = {
-                Icon(
-                    painter = painterResource(R.drawable.ic_timely),
-                    tint = colorScheme.onSurface,
-                    contentDescription = null, // decorative
-                )
-            },
-            preview = { DriveWidget() },
-        )
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+        }
     }
+}
+
+@Composable
+private fun SearchBar() {
+    val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
+    val interactionSource = remember { MutableInteractionSource() }
+    BasicTextField(
+        modifier = Modifier.heightIn(min = 52.dp).fillMaxWidth().clip(CircleShape),
+        value = "",
+        onValueChange = {},
+        decorationBox = {
+            TextFieldDefaults.DecorationBox(
+                value = "",
+                innerTextField = {},
+                enabled = true,
+                singleLine = true,
+                visualTransformation = VisualTransformation.None,
+                interactionSource = interactionSource,
+                colors =
+                    TextFieldDefaults.colors(
+                        focusedContainerColor = colorScheme.surfaceBright,
+                        unfocusedContainerColor = colorScheme.surfaceBright,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                leadingIcon = { SearchIcon() },
+            )
+        },
+    )
 }
 
 @Composable
@@ -171,9 +235,82 @@ private fun SearchIcon() {
         modifier = Modifier.minimumInteractiveComponentSize(),
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_timely),
+            painter = painterResource(R.drawable.ic_search),
             tint = colorScheme.onSurfaceVariant,
             contentDescription = null, // decorative
+        )
+    }
+}
+
+@Composable
+fun WidgetAppHeader(
+    leadingIcon: @Composable () -> Unit,
+    title: String? = null,
+    subTitle: String? = null,
+    selected: Boolean = false,
+) {
+    val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier.height(height = 80.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .drawBehind {
+                    if (selected) {
+                        drawRect(color = colorScheme.secondaryContainer)
+                    }
+                }
+                .padding(horizontal = 16.dp),
+    ) {
+        leadingIcon()
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
+            val titleStyle =
+                if (selected) MaterialTheme.typography.titleMediumEmphasized
+                else MaterialTheme.typography.titleMedium
+            val titleColor =
+                if (selected) colorScheme.onSecondaryContainer else colorScheme.onSurface
+            if (title != null) {
+                Text(
+                    text = title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = titleColor,
+                    style = titleStyle,
+                )
+            } else {
+                TextPlaceholderShape(style = titleStyle, widthFraction = 0.7f, color = titleColor)
+            }
+            if (subTitle != null) {
+                Text(
+                    text = subTitle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            } else {
+                TextPlaceholderShape(
+                    style = MaterialTheme.typography.titleSmall,
+                    widthFraction = 0.3f,
+                    color = colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetAppHeaderIcon(shape: Shape) {
+    val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.minimumInteractiveComponentSize(),
+    ) {
+        Box(
+            modifier =
+                Modifier.size(36.dp).clip(shape).alpha(0.5f).drawBehind {
+                    drawRect(color = colorScheme.onSurface)
+                }
         )
     }
 }
@@ -195,7 +332,7 @@ private fun Widget(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                color = colorScheme.onSurface,
+                color = colorScheme.onPrimaryContainer,
             )
         }
     }
@@ -206,10 +343,57 @@ private fun ContactsWidget() {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     Box(
         modifier =
-            Modifier.size(width = 140.dp, height = 150.dp)
+            Modifier.size(width = 160.dp, height = 180.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .drawBehind { drawRect(color = colorScheme.surfaceContainer) }
-    )
+                .drawBehind { drawRect(color = colorScheme.primary) }
+    ) {
+        Image(
+            painter = painterResource(R.drawable.energy_girl),
+            contentDescription = null, // decorative
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(modifier = Modifier.fillMaxSize().padding(12.dp)) {
+            TextPlaceholderShape(
+                style = MaterialTheme.typography.titleSmall,
+                widthFraction = 0.4f,
+                color = colorScheme.onPrimary,
+            )
+            Row(modifier = Modifier.align(Alignment.BottomStart)) {
+                Box(
+                    modifier =
+                        Modifier.size(36.dp).clip(CircleShape).drawBehind {
+                            drawRect(color = colorScheme.tertiaryContainer)
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier =
+                            Modifier.size(20.dp)
+                                .clip(MaterialShapes.Pentagon.toShape())
+                                .drawBehind { drawRect(color = colorScheme.onTertiaryContainer) }
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                Box(
+                    modifier =
+                        Modifier.size(36.dp).clip(CircleShape).drawBehind {
+                            drawRect(color = colorScheme.tertiaryContainer)
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier =
+                            Modifier.size(20.dp)
+                                .clip(MaterialShapes.Cookie4Sided.toShape())
+                                .drawBehind { drawRect(color = colorScheme.onTertiaryContainer) }
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -236,7 +420,7 @@ private fun CalendarWidget() {
 
             Text(
                 modifier = Modifier.weight(1f),
-                text = "January",
+                text = stringResource(R.string.skeleton_widget_picker_calendar_title),
                 style = MaterialTheme.typography.titleMedium,
                 color = colorScheme.onSurface,
             )
@@ -251,7 +435,7 @@ private fun CalendarWidget() {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_timely),
+                    painter = painterResource(R.drawable.ic_add_24px),
                     tint = colorScheme.onTertiary,
                     contentDescription = null, // decorative
                 )
@@ -267,8 +451,8 @@ private fun CalendarWidget() {
         CalendarItem {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_timely),
-                    tint = colorScheme.onSurface,
+                    painter = painterResource(R.drawable.ic_task_alt),
+                    tint = colorScheme.onPrimaryContainer,
                     contentDescription = null, // decorative
                 )
 
@@ -276,9 +460,9 @@ private fun CalendarWidget() {
 
                 Column {
                     Text(
-                        text = "Finalize Presentation",
+                        text = stringResource(R.string.color_picker_skeleton_shade_notification),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = colorScheme.onSurface,
+                        color = colorScheme.onPrimaryContainer,
                     )
                     Text(
                         text =
@@ -287,7 +471,7 @@ private fun CalendarWidget() {
                                 locale = LocalLocale.current.platformLocale,
                             ),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = colorScheme.onSurface,
+                        color = colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -316,7 +500,7 @@ private fun DriveWidget() {
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                painter = painterResource(R.drawable.ic_timely),
+                painter = painterResource(R.drawable.ic_drive),
                 tint = colorScheme.onSurface,
                 contentDescription = null, // decorative
             )
@@ -325,7 +509,7 @@ private fun DriveWidget() {
 
             Text(
                 modifier = Modifier.weight(1f),
-                text = "Drive",
+                text = stringResource(R.string.skeleton_widget_picker_drive),
                 style = MaterialTheme.typography.titleMedium,
                 color = colorScheme.onSurface,
             )
@@ -340,7 +524,7 @@ private fun DriveWidget() {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_timely),
+                    painter = painterResource(R.drawable.ic_search),
                     tint = colorScheme.onTertiary,
                     contentDescription = null, // decorative
                 )
@@ -398,7 +582,6 @@ private fun CalendarItem(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DriveItem() {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
@@ -412,9 +595,10 @@ private fun DriveItem() {
     ) {
         Box(
             modifier =
-                Modifier.size(24.dp).clip(MaterialShapes.Pentagon.toShape()).drawBehind {
-                    drawRect(color = colorScheme.onPrimaryContainer)
-                }
+                Modifier.size(24.dp)
+                    .clip(MaterialShapes.Pentagon.toShape())
+                    .alpha(0.5f)
+                    .drawBehind { drawRect(color = colorScheme.onPrimaryContainer) }
         )
 
         Spacer(modifier = Modifier.width(12.dp))

@@ -299,7 +299,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
 
 @Composable
 private fun ShadeIcon(shape: Shape, color: Color, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize().clip(shape).drawBehind { drawRect(color) })
+    Box(modifier = modifier.fillMaxSize().clip(shape).alpha(0.5f).drawBehind { drawRect(color) })
 }
 
 @Composable
@@ -368,8 +368,9 @@ private fun LargeTile(
             modifier
                 .height(dimensionResource(R.dimen.common_tile_default_tile_height))
                 .clip(RoundedCornerShape(50.dp))
-                .alpha(if (label == null) 0.5f else 1f)
-                .background(color = colorScheme.surfaceDim)
+                .background(
+                    color = colorScheme.surfaceDim.copy(alpha = if (label == null) 0.5f else 1f)
+                )
                 .padding(
                     start = dimensionResource(R.dimen.common_tile_default_start_padding),
                     end = 12.dp,

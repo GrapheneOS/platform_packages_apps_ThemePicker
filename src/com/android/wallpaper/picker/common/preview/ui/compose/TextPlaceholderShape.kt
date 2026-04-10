@@ -38,7 +38,7 @@ fun TextPlaceholderShape(
 ) {
     val fontSizeDp = with(LocalDensity.current) { style.fontSize.toDp() }
     val lineHeightDp = with(LocalDensity.current) { style.lineHeight.toDp() }
-    Box(modifier = modifier.fillMaxWidth().height(lineHeightDp).alpha(0.5f)) {
+    Box(modifier = modifier.fillMaxWidth().height(lineHeightDp).alpha(0.3f)) {
         Box(
             modifier =
                 Modifier.fillMaxWidth(widthFraction)

@@ -158,8 +158,9 @@ fun ColorPreviewScreens(
                             modifier = Modifier.visible(value == WorkspacePreviewScreen.SHADE),
                         )
                         SkeletonWidgetPicker(
+                            isTwoPane = displayWidthDp > 600.dp,
                             modifier =
-                                Modifier.visible(value == WorkspacePreviewScreen.WIDGET_PICKER)
+                                Modifier.visible(value == WorkspacePreviewScreen.WIDGET_PICKER),
                         )
                     }
                 }

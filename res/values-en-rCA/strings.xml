@@ -149,6 +149,9 @@
     <string name="cmf_color_title" msgid="3224736567184119951">"Hardware colors"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"System colors"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Colors"</string>
+    <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
+    <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"Wifi"</string>
+    <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"Finalize presentation"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"Screen saver"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"Left shortcut"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"Right shortcut"</string>

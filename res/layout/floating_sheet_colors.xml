@@ -37,7 +37,7 @@
             android:layout_marginHorizontal="@dimen/floating_sheet_content_horizontal_padding"
             android:gravity="center"
             android:text="@string/wallpaper_color_subheader"
-            android:textColor="@color/system_on_surface"
+            android:textColor="@color/materialColorOnSurface"
             android:textSize="12sp" />
 
         <androidx.recyclerview.widget.RecyclerView

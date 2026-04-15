@@ -69,13 +69,13 @@
             android:layout_width="@dimen/customization_option_entry_shortcut_icon_size"
             android:layout_height="@dimen/customization_option_entry_shortcut_icon_size"
             android:visibility="gone"
-            android:tint="@color/system_on_surface" />
+            android:tint="@color/materialColorOnSurface" />
 
         <ImageView
             android:id="@+id/option_entry_icon_2"
             android:layout_width="@dimen/customization_option_entry_shortcut_icon_size"
             android:layout_height="@dimen/customization_option_entry_shortcut_icon_size"
             android:visibility="gone"
-            android:tint="@color/system_on_surface" />
+            android:tint="@color/materialColorOnSurface" />
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

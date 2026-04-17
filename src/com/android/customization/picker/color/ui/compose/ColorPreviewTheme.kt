@@ -39,15 +39,21 @@ import com.google.ux.material.libmonet.dynamiccolor.MaterialDynamicColors
 interface CustomColorScheme {
     val primary: Color
     val primaryContainer: Color
+    val onPrimaryContainer: Color
     val onPrimary: Color
     val onPrimaryFixedVariant: Color
+    val secondary: Color
+    val onSecondary: Color
     val secondaryFixedDim: Color
     val secondaryContainer: Color
     val onSecondaryContainer: Color
     val tertiary: Color
+    val onTertiary: Color
     val tertiaryFixed: Color
     val surfaceBright: Color
     val surfaceDim: Color
+    val surface: Color
+    val surfaceContainer: Color
     val onSurface: Color
     val onSurfaceVariant: Color
 }
@@ -57,14 +63,20 @@ val defaultCustomColorScheme =
         override val primary: Color = Color.Transparent
         override val primaryContainer: Color = Color.Transparent
         override val onPrimary: Color = Color.Transparent
+        override val onPrimaryContainer: Color = Color.Transparent
         override val onPrimaryFixedVariant: Color = Color.Transparent
+        override val secondary: Color = Color.Transparent
+        override val onSecondary: Color = Color.Transparent
         override val secondaryFixedDim: Color = Color.Transparent
         override val secondaryContainer: Color = Color.Transparent
         override val onSecondaryContainer: Color = Color.Transparent
         override val tertiary: Color = Color.Transparent
+        override val onTertiary: Color = Color.Transparent
         override val tertiaryFixed: Color = Color.Transparent
         override val surfaceBright: Color = Color.Transparent
         override val surfaceDim: Color = Color.Transparent
+        override val surface: Color = Color.Transparent
+        override val surfaceContainer: Color = Color.Transparent
         override val onSurface: Color = Color.Transparent
         override val onSurfaceVariant: Color = Color.Transparent
     }
@@ -89,31 +101,43 @@ fun updateTransitionData(colorScheme: ColorScheme): CustomColorScheme {
     val transition = updateTransition(colorScheme)
     val primary = transition.animateThemeColor { state -> state.primary }
     val primaryContainer = transition.animateThemeColor { state -> state.primaryContainer }
+    val onPrimaryContainer = transition.animateThemeColor { state -> state.onPrimaryContainer }
     val onPrimary = transition.animateThemeColor { state -> state.onPrimary }
     val onPrimaryFixedVariant =
         transition.animateThemeColor { state -> state.onPrimaryFixedVariant }
+    val secondary = transition.animateThemeColor { state -> state.secondary }
+    val onSecondary = transition.animateThemeColor { state -> state.onSecondary }
     val secondaryFixedDim = transition.animateThemeColor { state -> state.secondaryFixedDim }
     val secondaryContainer = transition.animateThemeColor { state -> state.secondaryContainer }
     val tertiary = transition.animateThemeColor { state -> state.tertiary }
+    val onTertiary = transition.animateThemeColor { state -> state.onTertiary }
     val tertiaryFixed = transition.animateThemeColor { state -> state.tertiaryFixed }
     val onSecondaryContainer = transition.animateThemeColor { state -> state.onSecondaryContainer }
     val surfaceBright = transition.animateThemeColor { state -> state.surfaceBright }
     val surfaceDim = transition.animateThemeColor { state -> state.surfaceDim }
+    val surface = transition.animateThemeColor { state -> state.surface }
+    val surfaceContainer = transition.animateThemeColor { state -> state.surfaceContainer }
     val onSurface = transition.animateThemeColor { state -> state.onSurface }
     val onSurfaceVariant = transition.animateThemeColor { state -> state.onSurfaceVariant }
     return remember(transition) {
         object : CustomColorScheme {
             override val primary: Color by primary
             override val primaryContainer: Color by primaryContainer
+            override val onPrimaryContainer: Color by onPrimaryContainer
             override val onPrimary: Color by onPrimary
             override val onPrimaryFixedVariant: Color by onPrimaryFixedVariant
+            override val secondary: Color by secondary
+            override val onSecondary: Color by onSecondary
             override val secondaryFixedDim: Color by secondaryFixedDim
             override val secondaryContainer: Color by secondaryContainer
             override val onSecondaryContainer: Color by onSecondaryContainer
             override val tertiary: Color by tertiary
+            override val onTertiary: Color by onTertiary
             override val tertiaryFixed: Color by tertiaryFixed
             override val surfaceBright: Color by surfaceBright
             override val surfaceDim: Color by surfaceDim
+            override val surface: Color by surface
+            override val surfaceContainer: Color by surfaceContainer
             override val onSurface: Color by onSurface
             override val onSurfaceVariant: Color by onSurfaceVariant
         }

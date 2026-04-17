@@ -16,12 +16,7 @@
 
 package com.android.wallpaper.picker.common.preview.ui.compose
 
-import android.content.Context
-import android.icu.text.DateFormat
-import android.icu.text.DisplayContext
-import android.icu.text.SimpleDateFormat
 import android.text.TextUtils
-import android.text.format.DateFormat as DateTextFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -82,9 +77,6 @@ import com.android.customization.picker.color.ui.compose.CustomColorScheme
 import com.android.customization.picker.color.ui.compose.LocalAnimatedColorScheme
 import com.android.internal.policy.SystemBarUtils
 import com.android.themepicker.R
-import java.time.Instant
-import java.util.Date
-import java.util.Locale
 import kotlin.math.abs
 
 /**
@@ -115,24 +107,17 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                             }
                         )
                 )
-                val date = Date(Instant.parse("2026-02-16T09:30:00Z").toEpochMilli())
-                val locale = LocalLocale.current.platformLocale
-                val dateFormat = getFormatFromPattern(locale = locale)
                 Text(
-                    text = dateFormat.format(date),
+                    text = DateTimeUtil.getSkeletonDate(LocalLocale.current.platformLocale),
                     style = MaterialTheme.typography.titleMedium,
                     color = colorScheme.onSurface,
                 )
-                val timeFormat =
-                    SimpleDateFormat(
-                        getClockTextFormatString(
-                            context = LocalContext.current,
-                            userHandle = LocalContext.current.userId,
-                        ),
-                        locale,
-                    )
                 Text(
-                    text = timeFormat.format(date),
+                    text =
+                        DateTimeUtil.getSkeletonTime(
+                            context = LocalContext.current,
+                            locale = LocalLocale.current.platformLocale,
+                        ),
                     style =
                         MaterialTheme.typography.headlineLargeEmphasized.copy(
                             fontWeight = FontWeight(600),
@@ -354,12 +339,12 @@ private fun Notification(
                         )
                     }
                 } else {
-                    TileLabelShape(
+                    TextPlaceholderShape(
                         style = MaterialTheme.typography.titleSmallEmphasized,
                         widthFraction = 0.7f,
                         color = colorScheme.onSurface,
                     )
-                    TileLabelShape(
+                    TextPlaceholderShape(
                         style = MaterialTheme.typography.titleSmallEmphasized,
                         widthFraction = 0.4f,
                         color = colorScheme.onSurface,
@@ -425,12 +410,12 @@ private fun LargeTile(
                         )
                     }
                 } else {
-                    TileLabelShape(
+                    TextPlaceholderShape(
                         style = MaterialTheme.typography.titleSmallEmphasized,
                         widthFraction = 0.7f,
                         color = colorScheme.onSurface,
                     )
-                    TileLabelShape(
+                    TextPlaceholderShape(
                         style = MaterialTheme.typography.titleSmallEmphasized,
                         widthFraction = 0.4f,
                         color = colorScheme.onSurface,
@@ -512,26 +497,6 @@ private fun TileLabel(text: String, color: Color, style: TextStyle, modifier: Mo
     )
 }
 
-@Composable
-private fun TileLabelShape(
-    style: TextStyle,
-    widthFraction: Float,
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
-    val fontSizeDp = with(LocalDensity.current) { style.fontSize.toDp() }
-    val lineHeightDp = with(LocalDensity.current) { style.lineHeight.toDp() }
-    Box(modifier = modifier.fillMaxWidth().height(lineHeightDp).alpha(0.5f)) {
-        Box(
-            modifier =
-                Modifier.fillMaxWidth(widthFraction)
-                    .height(fontSizeDp)
-                    .align(Alignment.CenterStart)
-                    .background(color = color, shape = RoundedCornerShape(fontSizeDp))
-        )
-    }
-}
-
 private fun DrawScope.drawFadedEdge(startX: Float, endX: Float, colors: List<Color>) {
     drawRect(
         topLeft = Offset(startX, 0f),
@@ -539,21 +504,4 @@ private fun DrawScope.drawFadedEdge(startX: Float, endX: Float, colors: List<Col
         brush = Brush.horizontalGradient(colors = colors, startX = startX, endX = endX),
         blendMode = BlendMode.DstIn,
     )
-}
-
-private fun getFormatFromPattern(locale: Locale): DateFormat {
-    return DateFormat.getInstanceForSkeleton("EEEMMMd", locale).apply {
-        setContext(DisplayContext.CAPITALIZATION_FOR_STANDALONE)
-    }
-}
-
-private fun getClockTextFormatString(context: Context, userHandle: Int): String {
-    val is24HourFormat = DateTextFormat.is24HourFormat(context, userHandle)
-    val formatString =
-        if (is24HourFormat) {
-            "H:mm"
-        } else {
-            "h:mm"
-        }
-    return formatString
 }

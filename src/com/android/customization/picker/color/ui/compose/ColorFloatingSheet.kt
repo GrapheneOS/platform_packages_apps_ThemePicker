@@ -60,6 +60,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -146,6 +147,8 @@ fun ColorFloatingSheet(
                             isDarkMode = previewingIsDarkMode,
                             toggleIsDarkMode = toggleIsDarkMode,
                             isDarkModeToggleEnabled = isDarkModeToggleEnabled,
+                            isUiColorPreviewEnabled =
+                                colorPickerViewModel.isUiColorPreviewEnabled(LocalContext.current),
                             colorSeedOptions = colorSeedOptions,
                             selectedColorSeedKey = previewingColorOptionKey,
                             navigateToVariantPicker = {
@@ -196,6 +199,7 @@ fun ColorFloatingSheetLanding(
     isDarkMode: Boolean,
     toggleIsDarkMode: () -> Unit,
     isDarkModeToggleEnabled: Boolean,
+    isUiColorPreviewEnabled: Boolean,
     colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>>,
     selectedColorSeedKey: String?,
     navigateToVariantPicker: () -> Unit,
@@ -278,6 +282,12 @@ fun ColorFloatingSheetLanding(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            val uiDarkMode =
+                if (isUiColorPreviewEnabled) {
+                    isDarkMode
+                } else {
+                    LocalConfiguration.current.isNightModeActive
+                }
             // TODO (b/441279631): implement scroll to selected color option
             LazyRow(
                 state = lazyListState,
@@ -295,7 +305,7 @@ fun ColorFloatingSheetLanding(
                     }
                     itemsIndexed(colorList) { idx, option ->
                         ColorSeedOption(
-                            isDarkMode = isDarkMode,
+                            isDarkMode = uiDarkMode,
                             optionItem = option,
                             isSelected = option.key == selectedColorSeedKey,
                             navigateToVariantPicker = navigateToVariantPicker,

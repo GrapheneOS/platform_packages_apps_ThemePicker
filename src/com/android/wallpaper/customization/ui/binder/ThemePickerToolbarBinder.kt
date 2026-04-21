@@ -19,6 +19,7 @@ package com.android.wallpaper.customization.ui.binder
 import android.view.View.MeasureSpec
 import android.view.ViewGroup.LayoutParams
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toolbar
 import androidx.core.animation.Animator
 import androidx.core.animation.ValueAnimator
@@ -140,6 +141,13 @@ constructor(
                                 else -> R.string.app_name
                             }
                         toolbar.title = toolbar.resources.getString(stringResId)
+                        for (i in 0 until toolbar.childCount) {
+                            val child = toolbar.getChildAt(i)
+                            if (child is TextView && child.text == toolbar.title) {
+                                child.isAccessibilityHeading = true
+                                break
+                            }
+                        }
                     }
                 }
 

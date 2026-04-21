@@ -55,6 +55,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -63,9 +64,12 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ThemePickerCustomizationOptionsViewModel
 @AssistedInject
 constructor(
@@ -138,23 +142,51 @@ constructor(
 
     override val selectedOption = defaultCustomizationOptionsViewModel.selectedOption
 
+    private val loopCount = MutableSharedFlow<Int>(replay = 1).apply { onStart { emit(0) } }
+
     /**
-     * The home screen preview workspace rotates every 3 seconds when the user is in the color
-     * picker. Otherwise only the Launcher workspace is shown.
+     * Continues the preview loop animation for 3 additional loops from when this function is
+     * called, without cancelling the previous animation.
+     */
+    suspend fun restartPreviewLoopAnim() {
+        loopCount.emit(0)
+    }
+
+    /**
+     * The home screen preview workspace changes every 3 seconds when the user is in the color
+     * picker, and stops after looping through all screens 3 times. Otherwise only the Launcher
+     * workspace is shown.
      */
     val workspacePreviewScreen =
         selectedOption.flatMapLatest {
             if (
                 it == ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.COLORS
             ) {
-                flow {
+                var loopPreviews: Job? = null
+                var increment: Job? = null
+                loopCount.transformLatest { count ->
                     val screenList = WorkspacePreviewScreen.entries
-                    var idx = 0
-                    emit(screenList[idx])
-                    while (true) {
-                        delay(3000.milliseconds)
-                        idx = (idx + 1) % screenList.size
-                        emit(screenList[idx])
+                    // Loop count was updated, cancel increment job that was started previously
+                    increment?.cancel()
+                    // Complete the previous loop animation before the new iteration
+                    loopPreviews?.join()
+                    if (count <= MAX_PREVIEW_LOOP_COUNT) {
+                        loopPreviews =
+                            viewModelScope.launch {
+                                if (count < MAX_PREVIEW_LOOP_COUNT) {
+                                    for (idx in screenList.indices) {
+                                        emit(screenList[idx])
+                                        delay(PREVIEW_LOOP_DURATION)
+                                    }
+                                } else {
+                                    emit(WorkspacePreviewScreen.LAUNCHER)
+                                }
+                            }
+                        increment =
+                            viewModelScope.launch {
+                                loopPreviews?.join()
+                                loopCount.emit(count + 1)
+                            }
                     }
                 }
             } else {
@@ -356,5 +388,10 @@ constructor(
             @Assisted("destination") initialDeepLinkDestination: String?,
             @Assisted("shortcutSlotId") initialDeepLinkShortcutSlotId: String?,
         ): ThemePickerCustomizationOptionsViewModel
+    }
+
+    companion object {
+        val PREVIEW_LOOP_DURATION = 3000.milliseconds
+        const val MAX_PREVIEW_LOOP_COUNT = 3
     }
 }

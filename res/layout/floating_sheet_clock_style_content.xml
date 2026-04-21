@@ -66,7 +66,7 @@
             android:contentDescription="@string/clock_face_width"
             android:text="@string/clock_face_width"
             android:textAppearance="@style/TextAppearance.DeviceDefault.Small.LabelMedium"
-            android:textColor="@color/system_on_surface_variant"
+            android:textColor="@color/materialColorOnSurfaceVariant"
             android:lineSpacingExtra="1sp"
             android:gravity="center_vertical"
             android:paddingHorizontal="20dp"

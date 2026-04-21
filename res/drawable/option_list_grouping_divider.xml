@@ -18,5 +18,5 @@
     android:shape="rectangle">
     <size android:width="2dp" android:height="28dp" />
     <corners android:radius="1dp" />
-    <solid android:color="@color/system_on_surface_variant" />
+    <solid android:color="@color/materialColorOnSurfaceVariant" />
 </shape>

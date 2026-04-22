@@ -71,6 +71,7 @@ constructor(
             name = name,
             iconResourceId = iconResourceId,
             isEnabled = isEnabled,
+            enablementTitle = enablementTitle,
             enablementExplanation = enablementExplanation ?: "",
             enablementActionText = enablementActionText,
             enablementActionIntent = enablementActionIntent,

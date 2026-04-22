@@ -91,4 +91,26 @@ class KeyguardQuickAffordancePickerRepositoryTest {
 
             assertThat(repository.affordances.first().size).isEqualTo(4)
         }
+
+    @Test
+    fun affordances_mapsEnablementDialogTitleField() =
+        testScope.runTest {
+            val id = "affordance_id"
+            val title = "Title"
+            client.addAffordance(
+                CustomizationProviderClient.Affordance(
+                    id = id,
+                    name = "name",
+                    iconResourceId = 10,
+                    isEnabled = false,
+                    enablementTitle = title,
+                )
+            )
+
+            testScope.advanceUntilIdle()
+
+            val affordance = repository.affordances.first().find { it.id == id }
+            assertThat(affordance).isNotNull()
+            assertThat(affordance?.enablementTitle).isEqualTo(title)
+        }
 }

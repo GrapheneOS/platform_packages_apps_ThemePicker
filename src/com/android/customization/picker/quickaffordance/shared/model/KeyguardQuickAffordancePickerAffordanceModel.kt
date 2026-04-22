@@ -31,6 +31,11 @@ data class KeyguardQuickAffordancePickerAffordanceModel(
     @DrawableRes val iconResourceId: Int,
     /** Whether this quick affordance is enabled. */
     val isEnabled: Boolean,
+    /**
+     * If not enabled, an optional title for a dialog that can be shown to the user when they click
+     * on the disabled affordance.
+     */
+    val enablementTitle: String?,
     /** If not enabled, the user-visible message explaining why. */
     val enablementExplanation: String,
     /**
@@ -43,6 +48,9 @@ data class KeyguardQuickAffordancePickerAffordanceModel(
      * they can re-enable it.
      */
     val enablementActionIntent: Intent?,
-    /** Optional [Intent] to use to start an activity to configure this affordance. */
+    /**
+     * If not enabled, an optional [Intent] to use to start an activity to configure this
+     * affordance.
+     */
     val configureIntent: Intent?,
 )

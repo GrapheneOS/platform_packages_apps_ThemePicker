@@ -24,6 +24,7 @@ import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.quickaffordance.domain.interactor.KeyguardQuickAffordancePickerInteractor
+import com.android.systemui.shared.Flags.enableLockscreenShortcutEnablementDialogCustomization
 import com.android.systemui.shared.keyguard.shared.model.KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END
 import com.android.systemui.shared.keyguard.shared.model.KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START
 import com.android.systemui.shared.quickaffordance.shared.model.KeyguardPreviewConstants.KEYGUARD_QUICK_AFFORDANCE_ID_NONE
@@ -266,6 +267,7 @@ constructor(
                                         explanation = affordance.enablementExplanation,
                                         actionText = affordance.enablementActionText,
                                         actionIntent = affordance.enablementActionIntent,
+                                        title = affordance.enablementTitle,
                                     )
                                 }
                             },
@@ -353,11 +355,18 @@ constructor(
         explanation: String,
         actionText: String?,
         actionIntent: Intent?,
+        title: String?,
     ) {
+        val isCustomizationEnabled = enableLockscreenShortcutEnablementDialogCustomization()
         _dialog.value =
             DialogViewModel(
                 icon = Icon.Loaded(drawable = icon, contentDescription = null),
-                headline = Text.Resource(R.string.keyguard_affordance_enablement_dialog_headline),
+                headline =
+                    if (isCustomizationEnabled && title != null) {
+                        Text.Loaded(title)
+                    } else {
+                        Text.Resource(R.string.keyguard_affordance_enablement_dialog_headline)
+                    },
                 message = Text.Loaded(explanation),
                 buttons =
                     buildList {

@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.visible
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,6 +80,10 @@ fun ColorPreviewScreens(
         darkModeViewModel.previewingIsDarkMode.collectAsStateWithLifecycle(initialValue = false)
     val previewingStyle: Int? by
         colorPickerViewModel.previewingStyle.collectAsStateWithLifecycle(initialValue = null)
+
+    LaunchedEffect(previewingColorOption, previewingIsDarkMode, previewingStyle) {
+        optionsViewModel.restartPreviewLoopAnim()
+    }
 
     PlatformTheme {
         val previewScheme =

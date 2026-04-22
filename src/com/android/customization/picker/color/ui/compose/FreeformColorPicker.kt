@@ -26,9 +26,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.android.themepicker.R
+import kotlin.math.roundToInt
 
 /** UI for defining custom colors. */
 @Composable
@@ -69,12 +72,18 @@ fun FreeformColorPicker(
                     )
                 }
             }
+            val sliderStateDescription =
+                stringResource(
+                    R.string.freeform_color_picker_hue_slider,
+                    hueSliderPosition.roundToInt(),
+                )
             BrushSlider(
                 brush = Brush.horizontalGradient(colors = hueColorList),
                 sliderPosition = hueSliderPosition,
                 valueRange = 0f..360f,
                 onValueChange = onHueChange,
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier.fillMaxWidth().semantics { stateDescription = sliderStateDescription },
             )
         }
     }

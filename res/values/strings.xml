@@ -464,6 +464,33 @@
     [CHAR LIMIT=32] -->
     <string name="color_picker_skeleton_shade_notification">Finalize presentation</string>
 
+    <!-- Title text on the mock widget picker preview in the color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_title">Widgets</string>
+
+    <!-- Section header title for the suggested (featured) widgets, shown in the mock widget picker
+    preview in the color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_featured_title">Featured</string>
+
+    <!-- Section header subtitle for the suggested (featured) widgets, shown in the mock widget
+    picker preview in the color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_featured_subtitle">4 widgets</string>
+
+    <!-- Label for the mock Contacts widget, shown in the mock widget picker preview in the color
+    picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_contacts">Contacts</string>
+
+    <!-- Label for the mock Google Calendar widget, shown in the mock widget picker preview in the
+    color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_calendar">Calendar</string>
+
+    <!-- Title in the mock Google Calendar widget, shown in the mock widget picker preview in the
+     color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_calendar_title">January</string>
+
+    <!-- Label for the mock Google Drive widget, shown in the mock widget picker preview in the
+    color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_drive">Drive</string>
+
     <!--
     Title for a customization picker section where the user can navigate to screen saver setting.
     [CHAR LIMIT=32].

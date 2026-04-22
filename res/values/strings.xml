@@ -444,6 +444,12 @@
     [CHAR LIMIT=32].
     -->
     <string name="color_picker_title">System colors</string>
+    <!-- The content description for a button that navigates the user to a page where they can
+    freely select colors from a hue slider. [CHAR_LIMIT=NONE]-->
+    <string name="freeform_color_picker_button">Enter freeform color picker</string>
+    <!-- The state description for the hue slider within the freeform color picker.
+    [CHAR_LIMIT=NONE]-->
+    <string name="freeform_color_picker_hue_slider">Hue: <xliff:g name="hue_value" example="68">%1$s</xliff:g></string>
 
     <!--
     Title for a customization picker section where the user can configure the system colors by

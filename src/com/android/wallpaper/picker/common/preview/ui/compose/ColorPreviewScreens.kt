@@ -39,6 +39,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -111,6 +113,7 @@ fun ColorPreviewScreens(
                         Modifier.size(width = displayWidthDp, height = displayHeightDp)
                             .align(Alignment.Center)
                             .scale(contentScale)
+                            .clearAndSetSemantics { hideFromAccessibility() }
                 ) {
                     // Do not animate surface view since setting alpha does not work, only set
                     // visibility

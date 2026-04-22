@@ -33,6 +33,8 @@ java_library {
 android_library {
     name: "ThemePicker_Manifest",
     manifest: "AndroidManifest.xml",
+    // Required to be able to reference flags in XML files.
+    flags_packages: ["com_android_wallpaper_flags"],
 }
 
 android_library {

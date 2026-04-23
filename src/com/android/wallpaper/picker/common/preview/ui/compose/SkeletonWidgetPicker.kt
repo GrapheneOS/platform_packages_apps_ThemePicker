@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,6 +70,7 @@ import com.android.themepicker.R
 
 /** An abstract version of the widget picker, intended for previewing colors in the color picker. */
 @Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun SkeletonWidgetPicker(isTwoPane: Boolean, modifier: Modifier = Modifier) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     Column(
@@ -339,6 +341,7 @@ private fun Widget(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun ContactsWidget() {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     Box(
@@ -583,6 +586,7 @@ private fun CalendarItem(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private fun DriveItem() {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     Row(

@@ -58,6 +58,10 @@ object ColorProviderUtil {
     @StringDef(COLOR_SOURCE_PRESET, COLOR_SOURCE_HOME, COLOR_SOURCE_LOCK)
     annotation class ColorSource
 
+    const val DEFAULT_FREEFORM_COLOR_STYLE = ThemeStyle.TONAL_SPOT
+    private const val DEFAULT_FREEFORM_COLOR_CHROMA = 100.0
+    private const val DEFAULT_FREEFORM_COLOR_TONE = 70.0
+
     /**
      * Builds a [ColorOptionImpl] for a wallpaper-based color with specified colors and style. Only
      * use this when Theme Service cannot be used. Otherwise use
@@ -334,14 +338,22 @@ object ColorProviderUtil {
     }
 
     fun hueToColorOption(hue: Float): ColorOption {
-        val hct = Hct.from(hue.toDouble(), 100.0, 80.0)
         return ColorOptionImpl.buildSimplifiedSeedOption(
             // TODO(b/441279631): string needed for accessibility
             title = "",
             source = COLOR_SOURCE_PRESET,
-            seedColors = listOf(hct.toInt()),
-            defaultStyle = ThemeStyle.TONAL_SPOT,
+            seedColors = listOf(hueToColorInt(hue.toDouble())),
+            defaultStyle = DEFAULT_FREEFORM_COLOR_STYLE,
             type = ColorType.FREEFORM_COLOR,
         )
+    }
+
+    @ColorInt
+    fun hueToColorInt(hue: Double): Int {
+        return Hct.from(hue, DEFAULT_FREEFORM_COLOR_CHROMA, DEFAULT_FREEFORM_COLOR_TONE).toInt()
+    }
+
+    fun colorIntToHue(@ColorInt color: Int): Double {
+        return Hct.fromInt(color).hue
     }
 }

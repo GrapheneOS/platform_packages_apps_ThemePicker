@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.android.customization.model.color.ColorProviderUtil
 import com.android.themepicker.R
 
 /** UI for defining custom colors. */
@@ -57,16 +58,9 @@ fun FreeformColorPicker(
                 textAlign = TextAlign.Center,
             )
 
-            val huePhaseShift = -30f
             val hueColorList = buildList {
                 for (i in 0..360 step 30) {
-                    add(
-                        Color.hsv(
-                            hue = (i + huePhaseShift).mod(360.0).toFloat(),
-                            saturation = 0.6f,
-                            value = 0.8f,
-                        )
-                    )
+                    add(Color(ColorProviderUtil.hueToColorInt(i.toDouble())))
                 }
             }
             BrushSlider(

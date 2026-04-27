@@ -52,10 +52,11 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOpti
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 
 @Singleton
@@ -209,7 +210,7 @@ constructor(
                                             // slider updates
                                             viewModel.colorPickerViewModel2
                                                 .tempOverridingColorOption
-                                                .debounce(200),
+                                                .sample(250.milliseconds),
                                             viewModel.colorPickerViewModel2.overridingStyle,
                                             viewModel.darkModeViewModel.overridingIsDarkMode,
                                             ::Quadruple,

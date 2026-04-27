@@ -42,7 +42,6 @@ android_library {
         "guava",
         "monet",
         "libmonet",
-        "renderscript_toolkit",
         "WallpaperPicker2Lib",
         "SettingsLibSettingsTheme",
         "SystemUI-statsd",
@@ -85,10 +84,6 @@ java_defaults {
     static_libs: [
         "ThemePickerLib",
         "hilt_android",
-    ],
-
-    jni_libs: [
-        "librenderscript-toolkit",
     ],
 
     required: ["android.software.theme_picker.xml"],

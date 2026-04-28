@@ -293,10 +293,17 @@ fun ColorFloatingSheetLanding(
                         item { OptionListGroupDivider() }
                     }
                     itemsIndexed(colorList) { idx, option ->
+                        val coroutineScope: CoroutineScope = rememberCoroutineScope()
                         ColorSeedOption(
                             isDarkMode = uiDarkMode,
-                            optionItem = option,
+                            isSelectable = true,
                             isSelected = option.key == selectedColorSeedKey,
+                            onClick = {
+                                option.onClick?.invoke()
+                                coroutineScope.launch { option.clickBounceAnimate() }
+                            },
+                            colorIcon = option.icon,
+                            enableDrillDown = option.enableDrillDown,
                             navigateToVariantPicker = navigateToVariantPicker,
                             modifier =
                                 Modifier.size(
@@ -376,25 +383,26 @@ fun OptionListGroupDivider(modifier: Modifier = Modifier) {
 @Composable
 fun ColorSeedOption(
     isDarkMode: Boolean,
-    optionItem: ColorOptionViewModel,
+    isSelectable: Boolean,
     isSelected: Boolean,
+    onClick: () -> Unit,
+    colorIcon: ColorOptionIconViewModel,
+    enableDrillDown: Boolean,
     navigateToVariantPicker: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
-    val coroutineScope: CoroutineScope = rememberCoroutineScope()
-    val colorIcon: ColorOptionIconViewModel = optionItem.icon
-    val enableVariantPicker: Boolean = isSelected && optionItem.enableDrillDown
+    val enableVariantPicker: Boolean = isSelected && enableDrillDown
 
     Box(modifier = modifier) {
         ColorOption(
+            isSelectable = isSelectable,
             isSelected = isSelected,
             onClick = {
                 if (enableVariantPicker) {
                     navigateToVariantPicker()
                 } else if (!isSelected) {
-                    optionItem.onClick?.invoke()
-                    coroutineScope.launch { optionItem.clickBounceAnimate() }
+                    onClick()
                 }
             },
         ) {

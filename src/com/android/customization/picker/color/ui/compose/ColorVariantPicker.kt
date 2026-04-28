@@ -53,6 +53,7 @@ import com.android.customization.picker.color.ui.compose.Shader.CUSTOM_SHADER
 import com.android.systemui.monet.ColorScheme
 import com.android.themepicker.R
 import com.android.wallpaper.picker.option.ui.compose.OptionBounceable
+import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme
 import com.google.ux.material.libmonet.dynamiccolor.MaterialDynamicColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -147,7 +148,7 @@ fun ColorVariantPicker(
                         } else null
                     }
                 Column(modifier = Modifier.width(68.dp)) {
-                    ColorOption(
+                    GradientOption(
                         modifier =
                             Modifier.fillMaxWidth()
                                 .height(68.dp)
@@ -160,55 +161,15 @@ fun ColorVariantPicker(
                                         else null,
                                     orientation = Horizontal,
                                 ),
+                        isSelectable = true,
                         isSelected = isSelected,
                         onClick = {
                             onClick(option.style)
                             coroutineScope.launch { option.clickBounceAnimate() }
                         },
-                    ) {
-                        val materialColors = MaterialDynamicColors()
-                        val colors =
-                            scheme?.let {
-                                when (option.style) {
-                                    ThemeStyle.SPRITZ ->
-                                        VariantColors(
-                                            background =
-                                                materialColors.secondaryFixed().getArgb(scheme),
-                                            midLayer =
-                                                materialColors.secondaryFixed().getArgb(scheme),
-                                            topLayer = materialColors.primaryFixed().getArgb(scheme),
-                                        )
-                                    else ->
-                                        VariantColors(
-                                            background =
-                                                materialColors.tertiaryFixed().getArgb(scheme),
-                                            midLayer =
-                                                materialColors.secondaryFixed().getArgb(scheme),
-                                            topLayer = materialColors.primaryFixed().getArgb(scheme),
-                                        )
-                                }
-                            }
-                        val shader = RuntimeShader(CUSTOM_SHADER)
-                        val shaderBrush = ShaderBrush(shader)
-                        shader.setFloatUniform("resolution", size.width, size.height)
-                        onDrawBehind {
-                            colors?.let {
-                                shader.setColorUniform(
-                                    "backgroundColor",
-                                    android.graphics.Color.valueOf(colors.background),
-                                )
-                                shader.setColorUniform(
-                                    "squareColor",
-                                    android.graphics.Color.valueOf(colors.midLayer),
-                                )
-                                shader.setColorUniform(
-                                    "circleColor",
-                                    android.graphics.Color.valueOf(colors.topLayer),
-                                )
-                                drawRect(brush = shaderBrush)
-                            }
-                        }
-                    }
+                        scheme = scheme,
+                        style = option.style,
+                    )
 
                     Spacer(modifier = Modifier.height(3.dp))
 
@@ -236,6 +197,62 @@ fun ColorVariantPicker(
                         textAlign = TextAlign.Center,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun GradientOption(
+    modifier: Modifier,
+    isSelectable: Boolean,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    scheme: DynamicScheme?,
+    @ThemeStyle.Type style: Int,
+) {
+    ColorOption(
+        modifier = modifier,
+        isSelectable = isSelectable,
+        isSelected = isSelected,
+        onClick = onClick,
+    ) {
+        val materialColors = MaterialDynamicColors()
+        val colors =
+            scheme?.let {
+                when (style) {
+                    ThemeStyle.SPRITZ ->
+                        VariantColors(
+                            background = materialColors.secondaryFixed().getArgb(scheme),
+                            midLayer = materialColors.secondaryFixed().getArgb(scheme),
+                            topLayer = materialColors.primaryFixed().getArgb(scheme),
+                        )
+                    else ->
+                        VariantColors(
+                            background = materialColors.tertiaryFixed().getArgb(scheme),
+                            midLayer = materialColors.secondaryFixed().getArgb(scheme),
+                            topLayer = materialColors.primaryFixed().getArgb(scheme),
+                        )
+                }
+            }
+        val shader = RuntimeShader(CUSTOM_SHADER)
+        val shaderBrush = ShaderBrush(shader)
+        shader.setFloatUniform("resolution", size.width, size.height)
+        onDrawBehind {
+            colors?.let {
+                shader.setColorUniform(
+                    "backgroundColor",
+                    android.graphics.Color.valueOf(colors.background),
+                )
+                shader.setColorUniform(
+                    "squareColor",
+                    android.graphics.Color.valueOf(colors.midLayer),
+                )
+                shader.setColorUniform(
+                    "circleColor",
+                    android.graphics.Color.valueOf(colors.topLayer),
+                )
+                drawRect(brush = shaderBrush)
             }
         }
     }

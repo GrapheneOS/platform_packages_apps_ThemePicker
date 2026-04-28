@@ -22,8 +22,10 @@ import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.theming.FieldColorSource
 import android.content.theming.IThemeSettingsCallback
 import android.content.theming.ThemeSettings
+import android.content.theming.ThemeSettingsBuilder
 import android.content.theming.ThemeStyle
 import android.graphics.Color
 import android.os.Handler
@@ -48,7 +50,6 @@ import com.android.wallpaper.module.WallpaperPreferences
 import com.android.wallpaper.picker.customization.data.content.WallpaperClient
 import com.android.wallpaper.picker.di.modules.BackgroundDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
@@ -280,7 +281,9 @@ constructor(
                     themeSettings?.let {
                         ColorOptionImpl.buildSimplifiedSeedOption(
                             title = null,
-                            source = it.colorSource(),
+                            source =
+                                if (it.isWallpaperSeed) FieldColorSource.VALUE_HOME_WALLPAPER
+                                else FieldColorSource.VALUE_PRESET,
                             seedColors = it.seedColors().map { it.toArgb() },
                             defaultStyle = it.themeStyle(),
                             // ColorType does not matter here since it's not used for comparison
@@ -373,13 +376,7 @@ constructor(
 
     override suspend fun apply(colorOption: ColorOption): Boolean {
         if (isUsingThemeService) {
-            val settings =
-                ThemeSettings.Builder()
-                    .setSeedColors(colorOption.seedColors.map { Color.valueOf(it) })
-                    .setThemeStyle(colorOption.style)
-                    .setColorSource(colorOption.source)
-                    .setAppliedTimestamp(Instant.now())
-                    .build()
+            val settings = buildThemeSettings(colorOption)
             Log.d(TAG, "Applying theme using theme service: $settings")
             val success = themeManager!!.updateThemeSettings(settings)
             if (!success) {
@@ -446,6 +443,34 @@ constructor(
     override fun saveFreeformColor(hue: Float) {
         (wallpaperPreferences as CustomizationPreferences).setFreeformColorHue(hue)
         _freeformColorHue.value = hue
+    }
+
+    private fun buildThemeSettings(colorOption: ColorOption): ThemeSettings {
+        val isFromWallpaper = colorOption.source == FieldColorSource.VALUE_HOME_WALLPAPER
+        val seeds = colorOption.seedColors.map { Color.valueOf(it) }
+        val styleSelector = ThemeSettings.builder()
+
+        val step =
+            when (colorOption.style) {
+                ThemeStyle.SPRITZ -> styleSelector.spritz()
+                ThemeStyle.TONAL_SPOT -> styleSelector.tonalSpot()
+                ThemeStyle.VIBRANT -> styleSelector.vibrant()
+                ThemeStyle.EXPRESSIVE -> styleSelector.expressive()
+                ThemeStyle.RAINBOW -> styleSelector.rainbow()
+                ThemeStyle.FRUIT_SALAD -> styleSelector.fruitSalad()
+                ThemeStyle.MONOCHROMATIC -> styleSelector.monochromatic()
+                ThemeStyle.CMF -> styleSelector.cmf()
+                else -> styleSelector.tonalSpot()
+            }
+
+        return when (step) {
+            is ThemeSettingsBuilder.SeedConfiguration ->
+                if (isFromWallpaper) step.buildFromWallpaper(seeds[0]) else step.buildPreset(seeds[0])
+            is ThemeSettingsBuilder.DualSeedConfiguration ->
+                if (isFromWallpaper) step.buildFromWallpaper(seeds[0], seeds[1])
+                else step.buildPreset(seeds[0], seeds[1])
+            else -> throw IllegalStateException("Unknown builder step type: ${step.javaClass}")
+        }
     }
 
     companion object {

@@ -337,14 +337,51 @@ object ColorProviderUtil {
         }
     }
 
-    fun hueToColorOption(hue: Float): ColorOption {
-        return ColorOptionImpl.buildSimplifiedSeedOption(
+    fun buildPresetColorSeedOption(
+        title: String,
+        colors: List<Int>,
+        @ThemeStyle.Type style: Int,
+        type: ColorType,
+        index: Int,
+        isUsingThemeService: Boolean,
+        isColorPickerUpdateEnabled: Boolean,
+    ): ColorOption {
+        return if (isUsingThemeService) {
+            ColorOptionImpl.buildSimplifiedSeedOption(
+                title = title,
+                source = COLOR_SOURCE_PRESET,
+                seedColors = colors,
+                defaultStyle = style,
+                type = type,
+            )
+        } else {
+            buildPreset(
+                title = title,
+                colors = colors,
+                // Color option index value starts from 1.
+                index = index + 1,
+                style = style,
+                type = type,
+                isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
+            )
+        }
+    }
+
+    fun hueToColorOption(
+        hue: Float,
+        isUsingThemeService: Boolean,
+        isColorPickerUpdateEnabled: Boolean,
+    ): ColorOption {
+        return buildPresetColorSeedOption(
             // TODO(b/441279631): string needed for accessibility
             title = "",
-            source = COLOR_SOURCE_PRESET,
-            seedColors = listOf(hueToColorInt(hue.toDouble())),
-            defaultStyle = DEFAULT_FREEFORM_COLOR_STYLE,
+            colors = listOf(hueToColorInt(hue.toDouble())),
+            // Color option index value starts from 1.
+            index = -1,
+            style = DEFAULT_FREEFORM_COLOR_STYLE,
             type = ColorType.FREEFORM_COLOR,
+            isUsingThemeService = isUsingThemeService,
+            isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
         )
     }
 

@@ -729,18 +729,11 @@ class ColorPickerViewModelTest {
             // freeform picker color should match the previewing color
             val expectedHue = ColorProviderUtil.colorIntToHue(1).toFloat()
             assertThat(hueSliderPosition()).isEqualTo(expectedHue)
-            assertThat(
-                    tempOverridingColorOption()
-                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(expectedHue))
-                )
+            assertThat(tempOverridingColorOption()?.isEquivalent(hueToColorOption(expectedHue)))
                 .isTrue()
 
             underTest.updateHue(50f)
-            assertThat(
-                    tempOverridingColorOption()
-                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(50f))
-                )
-                .isTrue()
+            assertThat(tempOverridingColorOption()?.isEquivalent(hueToColorOption(50f))).isTrue()
         }
 
     @Test
@@ -763,10 +756,7 @@ class ColorPickerViewModelTest {
             // Hue should match seed color 2
             val expectedHue = ColorProviderUtil.colorIntToHue(2).toFloat()
             assertThat(hueSliderPosition()).isEqualTo(expectedHue)
-            assertThat(
-                    tempOverridingColorOption()
-                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(expectedHue))
-                )
+            assertThat(tempOverridingColorOption()?.isEquivalent(hueToColorOption(expectedHue)))
                 .isTrue()
         }
 
@@ -845,10 +835,7 @@ class ColorPickerViewModelTest {
 
             // Now it should preview the freeform color matching the previewing color
             val expectedHue = ColorProviderUtil.colorIntToHue(1).toFloat()
-            assertThat(
-                    tempPreviewingColorOption()
-                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(expectedHue))
-                )
+            assertThat(tempPreviewingColorOption()?.isEquivalent(hueToColorOption(expectedHue)))
                 .isTrue()
         }
 
@@ -866,11 +853,7 @@ class ColorPickerViewModelTest {
             underTest.updateHue(50f)
 
             // It should immediately reflect the updated hue
-            assertThat(
-                    tempPreviewingColorOption()
-                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(50f))
-                )
-                .isTrue()
+            assertThat(tempPreviewingColorOption()?.isEquivalent(hueToColorOption(50f))).isTrue()
         }
 
     @Test
@@ -931,8 +914,7 @@ class ColorPickerViewModelTest {
             applySelection()
 
             assertThat(hueSliderPosition()).isEqualTo(50f)
-            assertThat(selectedColorOption()?.isEquivalent(ColorProviderUtil.hueToColorOption(50f)))
-                .isTrue()
+            assertThat(selectedColorOption()?.isEquivalent(hueToColorOption(50f))).isTrue()
         }
 
     @Test
@@ -1200,5 +1182,13 @@ class ColorPickerViewModelTest {
         colorType: ColorType,
     ): List<ColorOptionViewModel>? {
         return colorTypesToOptions?.find { it.first == colorType }?.second
+    }
+
+    private fun hueToColorOption(hue: Float): ColorOption {
+        return ColorProviderUtil.hueToColorOption(
+            hue = hue,
+            isUsingThemeService = interactor.isUsingThemeService,
+            isColorPickerUpdateEnabled = BaseFlags.get(context).isColorPickerUpdateEnabled(),
+        )
     }
 }

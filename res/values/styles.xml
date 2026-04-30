@@ -14,10 +14,10 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-<resources>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Main themes -->
-    <style name="CustomizationTheme" parent="@android:style/Theme.DeviceDefault.Settings">
+    <style name="CustomizationTheme" parent="CustomizationThemeBase">
         <item name="colorPrimary">?android:colorPrimary</item>
 
         <item name="android:navigationBarColor">?android:colorPrimaryDark</item>

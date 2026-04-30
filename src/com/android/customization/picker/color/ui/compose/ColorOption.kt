@@ -17,13 +17,16 @@
 package com.android.customization.picker.color.ui.compose
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.DrawResult
@@ -48,9 +51,8 @@ fun ColorOption(
                 modifier.selectable(
                     selected = isSelected,
                     onClick = onClick,
-                    interactionSource = null,
-                    // Remove default ripple animation
-                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(focusRingShape = roundedCornerShape),
                 )
             } else {
                 modifier

@@ -22,7 +22,9 @@ import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleDefaults.InsetFocusRingRippleThemeConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -31,6 +33,8 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme
 import com.google.ux.material.libmonet.dynamiccolor.MaterialDynamicColors
@@ -90,13 +94,21 @@ val LocalAnimatedColorScheme = compositionLocalOf { defaultCustomColorScheme }
 @Composable
 fun ColorPreviewTheme(scheme: ColorScheme, content: @Composable () -> Unit) {
     val colorTransitionData = updateTransitionData(scheme)
+    val context = LocalContext.current
+    val isFocusRingsEnabled = remember { BaseFlags.get(context).isFocusRingsEnabled() }
 
     // Done at the root so that the whole content tree will receive the LocalAnimatedColorScheme.
     MaterialTheme(colorScheme = scheme) {
-        CompositionLocalProvider(
-            value = LocalAnimatedColorScheme provides colorTransitionData,
-            content = content,
-        )
+        val providers =
+            if (isFocusRingsEnabled) {
+                arrayOf(
+                    LocalAnimatedColorScheme provides colorTransitionData,
+                    LocalRippleThemeConfiguration provides InsetFocusRingRippleThemeConfiguration,
+                )
+            } else {
+                arrayOf(LocalAnimatedColorScheme provides colorTransitionData)
+            }
+        CompositionLocalProvider(values = providers, content = content)
     }
 }
 

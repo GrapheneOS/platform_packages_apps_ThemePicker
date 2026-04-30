@@ -151,16 +151,9 @@ fun ColorFloatingSheet(
                                 colorPickerViewModel.isUiColorPreviewEnabled(LocalContext.current),
                             colorSeedOptions = colorSeedOptions,
                             selectedColorSeedKey = previewingColorOptionKey,
-                            navigateToVariantPicker = {
-                                colorPickerViewModel.setScreen(
-                                    ColorPickerViewModel.Screen.VARIANT_PICKER
-                                )
-                            },
-                            navigateToFreeformPicker = {
-                                colorPickerViewModel.setScreen(
-                                    ColorPickerViewModel.Screen.FREEFORM_PICKER
-                                )
-                            },
+                            navigateToVariantPicker = colorPickerViewModel::navigateToVariantPicker,
+                            navigateToFreeformPicker =
+                                colorPickerViewModel::navigateToFreeformPicker,
                             modifier = modifier,
                         )
                     ColorPickerViewModel.Screen.VARIANT_PICKER ->
@@ -172,9 +165,7 @@ fun ColorFloatingSheet(
                             onClick = colorPickerViewModel::onStyleOptionClick,
                             onCancel = colorPickerViewModel::cancelStyleOptionSelection,
                             onConfirm = colorPickerViewModel::confirmStyleOptionSelection,
-                            navigateToLanding = {
-                                colorPickerViewModel.setScreen(ColorPickerViewModel.Screen.LANDING)
-                            },
+                            navigateToLanding = colorPickerViewModel::navigateToLanding,
                             modifier = modifier,
                         )
                     ColorPickerViewModel.Screen.FREEFORM_PICKER ->
@@ -183,9 +174,7 @@ fun ColorFloatingSheet(
                             onHueChange = colorPickerViewModel::updateHue,
                             onCancel = colorPickerViewModel::cancelFreeformColor,
                             onConfirm = colorPickerViewModel::confirmFreeformColor,
-                            navigateToLanding = {
-                                colorPickerViewModel.setScreen(ColorPickerViewModel.Screen.LANDING)
-                            },
+                            navigateToLanding = colorPickerViewModel::navigateToLanding,
                             modifier = modifier,
                         )
                 }

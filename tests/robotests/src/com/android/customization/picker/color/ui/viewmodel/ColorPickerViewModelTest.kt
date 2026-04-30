@@ -721,13 +721,17 @@ class ColorPickerViewModelTest {
     fun freeformPicker_preview_colorPickerUpdate() =
         testScope.runTest {
             setupColorPickerUpdateTest()
+            val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
             val tempOverridingColorOption = collectLastValue(underTest.tempOverridingColorOption)
             assertThat(tempOverridingColorOption()).isNull()
 
-            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+            underTest.navigateToFreeformPicker()
+            // freeform picker color should match the previewing color
+            val expectedHue = ColorProviderUtil.colorIntToHue(1).toFloat()
+            assertThat(hueSliderPosition()).isEqualTo(expectedHue)
             assertThat(
                     tempOverridingColorOption()
-                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(180f))
+                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(expectedHue))
                 )
                 .isTrue()
 
@@ -737,6 +741,82 @@ class ColorPickerViewModelTest {
                         ?.isEquivalent(ColorProviderUtil.hueToColorOption(50f))
                 )
                 .isTrue()
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun freeformPicker_preview_afterColorSelection_colorPickerUpdate() =
+        testScope.runTest {
+            setupColorPickerUpdateTest()
+            val colorOptions = collectLastValue(underTest.colorSeedOptions)
+            val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
+            val tempOverridingColorOption = collectLastValue(underTest.tempOverridingColorOption)
+
+            // Select the second wallpaper color option (seed color 2)
+            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
+                ?.get(1)
+                ?.onClick
+                ?.invoke()
+
+            underTest.navigateToFreeformPicker()
+
+            // Hue should match seed color 2
+            val expectedHue = ColorProviderUtil.colorIntToHue(2).toFloat()
+            assertThat(hueSliderPosition()).isEqualTo(expectedHue)
+            assertThat(
+                    tempOverridingColorOption()
+                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(expectedHue))
+                )
+                .isTrue()
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun freeformPicker_previewStyle_afterColorSelection_colorPickerUpdate() =
+        testScope.runTest {
+            setupColorPickerUpdateTest()
+            val colorOptions = collectLastValue(underTest.colorSeedOptions)
+            val previewingStyle = collectLastValue(underTest.previewingStyle)
+
+            // Select the second wallpaper color option (seed color 2) which has VIBRANT style
+            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
+                ?.get(1)
+                ?.onClick
+                ?.invoke()
+            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+            underTest.navigateToFreeformPicker()
+            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+            underTest.updateHue(50f)
+            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+            underTest.confirmFreeformColor()
+            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun freeformPicker_previewStyle_afterStyleSelection_colorPickerUpdate() =
+        testScope.runTest {
+            setupColorPickerUpdateTest()
+            val previewingStyle = collectLastValue(underTest.previewingStyle)
+
+            // Initially, style is TONAL_SPOT from the selected wallpaper option
+            assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+
+            // Change style in Landing and then go to Freeform, it should follow.
+            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+            underTest.navigateToFreeformPicker()
+            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+            underTest.updateHue(50f)
+            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+            underTest.confirmFreeformColor()
+            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
         }
 
     @Test
@@ -761,13 +841,13 @@ class ColorPickerViewModelTest {
             val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
 
             // Change screen to freeform picker, which sets a temp overriding color
-            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+            underTest.navigateToFreeformPicker()
 
-            // Now it should preview the freeform color (hue 180f by default)
+            // Now it should preview the freeform color matching the previewing color
+            val expectedHue = ColorProviderUtil.colorIntToHue(1).toFloat()
             assertThat(
                     tempPreviewingColorOption()
-                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(
-                          ColorPickerViewModel.HUE_INIT_VALUE))
+                        ?.isEquivalent(ColorProviderUtil.hueToColorOption(expectedHue))
                 )
                 .isTrue()
         }
@@ -780,7 +860,7 @@ class ColorPickerViewModelTest {
 
             val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
 
-            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+            underTest.navigateToFreeformPicker()
 
             // Update hue in freeform picker
             underTest.updateHue(50f)
@@ -802,11 +882,11 @@ class ColorPickerViewModelTest {
 
             val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
 
-            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+            underTest.navigateToFreeformPicker()
             underTest.updateHue(50f)
 
             // Change screen back to landing
-            underTest.setScreen(ColorPickerViewModel.Screen.LANDING)
+            underTest.navigateToLanding()
 
             // It should go back to previewing the selected option
             assertThat(tempPreviewingColorOption()?.isEquivalent(selectedOption)).isTrue()
@@ -818,15 +898,16 @@ class ColorPickerViewModelTest {
         testScope.runTest {
             setupColorPickerUpdateTest()
             val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
-            assertThat(hueSliderPosition()).isEqualTo(180f)
+            val expectedInitialHue = ColorProviderUtil.colorIntToHue(1).toFloat()
+            assertThat(hueSliderPosition()).isEqualTo(expectedInitialHue)
 
-            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+            underTest.navigateToFreeformPicker()
             underTest.updateHue(50f)
             underTest.confirmFreeformColor()
 
             assertThat(hueSliderPosition()).isEqualTo(50f)
 
-            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+            underTest.navigateToFreeformPicker()
             underTest.updateHue(90f)
             underTest.cancelFreeformColor()
 
@@ -838,11 +919,13 @@ class ColorPickerViewModelTest {
     fun freeformPicker_apply_colorPickerUpdate() =
         testScope.runTest {
             setupColorPickerUpdateTest()
+            val colorOptions = collectLastValue(underTest.colorSeedOptions)
             val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
             val selectedColorOption = collectLastValue(underTest.selectedColorOption)
-            assertThat(hueSliderPosition()).isEqualTo(180f)
+            val expectedInitialHue = ColorProviderUtil.colorIntToHue(1).toFloat()
+            assertThat(hueSliderPosition()).isEqualTo(expectedInitialHue)
 
-            underTest.setScreen(ColorPickerViewModel.Screen.FREEFORM_PICKER)
+            underTest.navigateToFreeformPicker()
             underTest.updateHue(50f)
             underTest.confirmFreeformColor()
             applySelection()

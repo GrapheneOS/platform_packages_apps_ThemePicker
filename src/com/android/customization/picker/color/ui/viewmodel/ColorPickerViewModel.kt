@@ -20,6 +20,7 @@ import android.content.theming.ThemeStyle
 import android.util.Log
 import com.android.customization.model.color.ColorOption
 import com.android.customization.model.color.ColorOptionImpl
+import com.android.customization.model.color.ColorProviderUtil
 import com.android.customization.model.color.ColorProviderUtil.hueToColorOption
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.color.domain.interactor.ColorPickerInteractor
@@ -44,6 +45,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -114,16 +116,32 @@ constructor(
     private val _currentScreen = MutableStateFlow(Screen.LANDING)
     val currentScreen = _currentScreen.asStateFlow()
 
-    fun setScreen(screen: Screen) {
+    private fun setScreen(screen: Screen) {
         _currentScreen.value = screen
+    }
+
+    fun navigateToLanding() {
+        setScreen(Screen.LANDING)
     }
 
     // Slider values, used in freeform picker
     private val selectedHue = interactor.freeformColorHue
     private val overrideHue = MutableStateFlow<Float?>(null)
     val hueSliderPosition =
-        combine(selectedHue, overrideHue) { selected, override ->
-            override ?: selected ?: HUE_INIT_VALUE
+        combine(previewingColorOption, selectedHue, overrideHue) {
+            previewingColorOption,
+            selected,
+            override ->
+            val initialHue =
+                if ((previewingColorOption as ColorOptionImpl?)?.type == ColorType.FREEFORM_COLOR) {
+                    selected
+                } else {
+                    val previewingColor = previewingColorOption?.seedColors?.get(0)
+                    previewingColor?.let {
+                        ColorProviderUtil.colorIntToHue(previewingColor).toFloat()
+                    }
+                }
+            override ?: initialHue ?: HUE_INIT_VALUE
         }
     // The freeform color selected but not yet confirmed by user
     private val tempFreeformColorOption = hueSliderPosition.map { hue -> hueToColorOption(hue) }
@@ -142,18 +160,34 @@ constructor(
             }
             .distinctUntilChanged()
 
+    fun navigateToFreeformPicker() {
+        val style = previewingStyle.value
+        _tempOverridingStyle.value =
+            if (styleOptions.contains(style)) style
+            else ColorProviderUtil.DEFAULT_FREEFORM_COLOR_STYLE
+        setScreen(Screen.FREEFORM_PICKER)
+    }
+
     fun updateHue(hue: Float) {
         overrideHue.value = hue
     }
 
     fun cancelFreeformColor() {
+        _tempOverridingStyle.value = null
         overrideHue.value = null
     }
 
     fun confirmFreeformColor() {
         val hue = overrideHue.value ?: if (selectedHue.value == null) HUE_INIT_VALUE else null
         hue?.let {
+            // Keep style the same when applying freeform color
+            var newStyle = _tempOverridingStyle.value
+            if (newStyle == ColorProviderUtil.DEFAULT_FREEFORM_COLOR_STYLE) {
+                newStyle = null
+            }
             interactor.saveFreeformColor(it)
+            _overridingStyle.value = newStyle
+            _tempOverridingStyle.value = null
             _overridingColorOption.value = hueToColorOption(it)
         }
     }
@@ -175,7 +209,7 @@ constructor(
                 overridingColor ->
                 getPreviewingStyle(selectedStyle, overridingStyle, selectedColor, overridingColor)
             }
-            .distinctUntilChanged()
+            .stateIn(scope = viewModelScope, started = SharingStarted.Lazily, initialValue = null)
 
     @ThemeStyle.Type
     fun getPreviewingStyle(
@@ -196,6 +230,10 @@ constructor(
                 // Otherwise, use the system selected style
                 selectedStyle
             }
+    }
+
+    fun navigateToVariantPicker() {
+        setScreen(Screen.VARIANT_PICKER)
     }
 
     fun onStyleOptionClick(@ThemeStyle.Type style: Int) {

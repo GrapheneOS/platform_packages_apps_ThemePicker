@@ -27,14 +27,23 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.customization.model.color.ColorOptionImpl
@@ -45,6 +54,8 @@ import com.android.customization.picker.clock.ui.view.ClockViewFactory
 import com.android.customization.picker.color.ui.binder.ColorOptionIconBinder
 import com.android.customization.picker.color.ui.binder.ColorsFloatingSheetBinder
 import com.android.customization.picker.color.ui.compose.ColorFloatingSheet
+import com.android.customization.picker.color.ui.compose.ColorSeedOption
+import com.android.customization.picker.color.ui.compose.GradientOption
 import com.android.customization.picker.color.ui.view.ColorOptionIconView
 import com.android.customization.picker.color.ui.viewmodel.ColorOptionIconViewModel
 import com.android.customization.picker.grid.ui.binder.GridFloatingSheetBinder
@@ -54,6 +65,7 @@ import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
 import com.android.customization.picker.quickaffordance.ui.binder.ShortcutFloatingSheetBinder
 import com.android.customization.picker.quickaffordance.ui.compose.ShortcutsFloatingSheet
 import com.android.customization.picker.settings.ui.binder.ColorContrastSectionViewBinder2
+import com.android.systemui.monet.ColorScheme
 import com.android.systemui.plugins.keyguard.ui.clocks.ClockAxisStyle
 import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
@@ -267,6 +279,61 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
             } else null
         val optionColorsIcon: ColorOptionIconView? =
             optionColors?.requireViewById(R.id.option_entry_icon)
+        val optionColorsIconCompose: ComposeView? =
+            optionColors?.requireViewById(R.id.option_entry_icon_compose)
+        if (customizationOptionsData.isColorCustomizationAvailable && isColorPickerUpdateEnabled) {
+            optionColorsIconCompose?.apply {
+                visibility = View.VISIBLE
+                setContent {
+                    val colorOption by
+                        optionsViewModel.colorPickerViewModel2.selectedColorOption
+                            .collectAsStateWithLifecycle(initialValue = null)
+                    val style by
+                        optionsViewModel.colorPickerViewModel2.selectedStyle
+                            .collectAsStateWithLifecycle(initialValue = null)
+                    val styleOptions = optionsViewModel.colorPickerViewModel2.styleOptions
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        colorOption?.let { color ->
+                            style?.let {
+                                val scheme =
+                                    if (!color.seedColors.isNullOrEmpty()) {
+                                        ColorScheme(
+                                                color.seedColors,
+                                                LocalConfiguration.current.isNightModeActive,
+                                                it,
+                                            )
+                                            .materialScheme
+                                    } else null
+                                if (styleOptions.contains(style)) {
+                                    GradientOption(
+                                        modifier = Modifier.size(50.dp),
+                                        isSelectable = false,
+                                        isSelected = false,
+                                        onClick = {},
+                                        scheme = scheme,
+                                        style = it,
+                                    )
+                                } else {
+                                    ColorSeedOption(
+                                        isDarkMode = LocalConfiguration.current.isNightModeActive,
+                                        isSelectable = false,
+                                        isSelected = false,
+                                        onClick = {},
+                                        colorIcon =
+                                            ColorOptionIconViewModel.fromColorOption(
+                                                color as ColorOptionImpl
+                                            ),
+                                        enableDrillDown = false,
+                                        navigateToVariantPicker = {},
+                                        modifier = Modifier.size(50.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         val optionAppIcons: View? =
             if (customizationOptionsData.isIconCustomizationAvailable) {
@@ -475,24 +542,26 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 }
 
                 if (customizationOptionsData.isColorCustomizationAvailable) {
-                    launch {
-                        var binding: ColorOptionIconBinder.Binding? = null
-                        optionsViewModel.colorPickerViewModel2.selectedColorOption.collect {
-                            colorOption ->
-                            (colorOption as? ColorOptionImpl)?.let {
-                                optionColorsIcon?.let {
-                                    binding?.destroy()
-                                    binding =
-                                        ColorOptionIconBinder.bind(
-                                            view = optionColorsIcon,
-                                            viewModel =
-                                                ColorOptionIconViewModel.fromColorOption(
-                                                    colorOption
-                                                ),
-                                            colorUpdateViewModel = colorUpdateViewModel,
-                                            shouldAnimateColor = isOnMainScreen,
-                                            lifecycleOwner = lifecycleOwner,
-                                        )
+                    if (!isColorPickerUpdateEnabled) {
+                        launch {
+                            var binding: ColorOptionIconBinder.Binding? = null
+                            optionsViewModel.colorPickerViewModel2.selectedColorOption.collect {
+                                colorOption ->
+                                (colorOption as? ColorOptionImpl)?.let {
+                                    optionColorsIcon?.let {
+                                        binding?.destroy()
+                                        binding =
+                                            ColorOptionIconBinder.bind(
+                                                view = optionColorsIcon,
+                                                viewModel =
+                                                    ColorOptionIconViewModel.fromColorOption(
+                                                        colorOption
+                                                    ),
+                                                colorUpdateViewModel = colorUpdateViewModel,
+                                                shouldAnimateColor = isOnMainScreen,
+                                                lifecycleOwner = lifecycleOwner,
+                                            )
+                                    }
                                 }
                             }
                         }

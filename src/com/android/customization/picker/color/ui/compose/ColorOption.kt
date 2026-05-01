@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ColorOption(
+    isSelectable: Boolean,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -43,13 +44,17 @@ fun ColorOption(
     val roundedCornerShape = RoundedCornerShape(18.dp)
     Box(
         modifier =
-            modifier.selectable(
-                selected = isSelected,
-                onClick = onClick,
-                interactionSource = null,
-                // Remove default ripple animation
-                indication = null,
-            )
+            if (isSelectable) {
+                modifier.selectable(
+                    selected = isSelected,
+                    onClick = onClick,
+                    interactionSource = null,
+                    // Remove default ripple animation
+                    indication = null,
+                )
+            } else {
+                modifier
+            }
     ) {
         // selection ring
         if (isSelected) {

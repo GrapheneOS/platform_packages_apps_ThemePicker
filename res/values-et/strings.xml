@@ -148,28 +148,19 @@
     <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Taustapildi värvid"</string>
     <string name="cmf_color_title" msgid="3224736567184119951">"Riistvara värvid"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Süsteemi värvid"</string>
-    <!-- no translation found for freeform_color_picker_button (6106162554762380742) -->
-    <skip />
-    <!-- no translation found for freeform_color_picker_hue_slider (4324178962501034240) -->
-    <skip />
+    <string name="freeform_color_picker_button" msgid="6106162554762380742">"Ava vabavormiline värvivalija"</string>
+    <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Värvitoon: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Värvid"</string>
     <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
     <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"WiFi"</string>
     <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"Tehke esitlus valmis"</string>
-    <!-- no translation found for skeleton_widget_picker_title (5013511124876366417) -->
-    <skip />
-    <!-- no translation found for skeleton_widget_picker_featured_title (1664931780631777047) -->
-    <skip />
-    <!-- no translation found for skeleton_widget_picker_featured_subtitle (7012273906348224625) -->
-    <skip />
-    <!-- no translation found for skeleton_widget_picker_contacts (1780582269645729016) -->
-    <skip />
-    <!-- no translation found for skeleton_widget_picker_calendar (8710041420207821715) -->
-    <skip />
-    <!-- no translation found for skeleton_widget_picker_calendar_title (6297352857318942091) -->
-    <skip />
-    <!-- no translation found for skeleton_widget_picker_drive (722962931985040416) -->
-    <skip />
+    <string name="skeleton_widget_picker_title" msgid="5013511124876366417">"Vidinad"</string>
+    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"Esiletõstetud"</string>
+    <string name="skeleton_widget_picker_featured_subtitle" msgid="7012273906348224625">"4 vidinat"</string>
+    <string name="skeleton_widget_picker_contacts" msgid="1780582269645729016">"Kontaktid"</string>
+    <string name="skeleton_widget_picker_calendar" msgid="8710041420207821715">"Kalender"</string>
+    <string name="skeleton_widget_picker_calendar_title" msgid="6297352857318942091">"Jaanuar"</string>
+    <string name="skeleton_widget_picker_drive" msgid="722962931985040416">"Drive"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"Ekraanisäästja"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"Vasak otsetee"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"Parem otsetee"</string>

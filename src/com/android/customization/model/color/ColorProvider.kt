@@ -30,7 +30,7 @@ import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_SECONDARY_
 import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX
 import com.android.customization.model.ResourcesApkProvider
 import com.android.customization.model.color.ColorProviderUtil.COLOR_SOURCE_HOME
-import com.android.customization.model.color.ColorProviderUtil.COLOR_SOURCE_PRESET
+import com.android.customization.model.color.ColorProviderUtil.buildPresetColorSeedOption
 import com.android.customization.picker.color.shared.model.ColorType
 import com.android.systemui.monet.ColorScheme
 import com.android.wallpaper.config.BaseFlags
@@ -275,25 +275,15 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                         ColorType.HARDWARE_COLOR
                     else ColorType.PRESET_COLOR
                 bundles.add(
-                    if (isUsingThemeService) {
-                        ColorOptionImpl.buildSimplifiedSeedOption(
-                            title = title,
-                            source = COLOR_SOURCE_PRESET,
-                            seedColors = colors,
-                            defaultStyle = style,
-                            type = type,
-                        )
-                    } else {
-                        ColorProviderUtil.buildPreset(
-                            title = title,
-                            colors = colors,
-                            // Color option index value starts from 1.
-                            index = i + 1,
-                            style = style,
-                            type = type,
-                            isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
-                        )
-                    }
+                    buildPresetColorSeedOption(
+                        title = title,
+                        colors = colors,
+                        style = style,
+                        type = type,
+                        index = i,
+                        isUsingThemeService = isUsingThemeService,
+                        isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
+                    )
                 )
             }
             if (!hasMonochrome) {

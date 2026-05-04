@@ -34,6 +34,8 @@ import kotlinx.coroutines.flow.asStateFlow
 @Singleton
 class FakeColorPickerRepository @Inject constructor(private val baseFlags: BaseFlags) :
     ColorPickerRepository {
+    override val isUsingThemeService =
+        baseFlags.isColorPickerUpdateEnabled() && baseFlags.isThemeServiceEnabled()
 
     private val _selectedColorOption = MutableStateFlow<ColorOption?>(null)
     override val selectedColorOption = _selectedColorOption.asStateFlow()

@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.Flow
 /** Single entry-point for all application state and business logic related to system color. */
 @Singleton
 class ColorPickerInteractor @Inject constructor(private val repository: ColorPickerRepository) {
+    val isUsingThemeService = repository.isUsingThemeService
+
     val selectedColorOption = repository.selectedColorOption
 
     /** List of wallpaper and preset color options on the device, categorized by Color Type */

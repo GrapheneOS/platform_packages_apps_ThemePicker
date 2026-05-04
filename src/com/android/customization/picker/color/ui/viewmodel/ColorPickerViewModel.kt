@@ -71,6 +71,7 @@ constructor(
     baseFlags: BaseFlags,
     @Assisted private val viewModelScope: CoroutineScope,
 ) {
+    private val isColorPickerUpdateEnabled = baseFlags.isColorPickerUpdateEnabled()
     val selectedColorOption = interactor.selectedColorOption
 
     // The overriding color on the color picker landing screen
@@ -144,7 +145,14 @@ constructor(
             override ?: initialHue ?: HUE_INIT_VALUE
         }
     // The freeform color selected but not yet confirmed by user
-    private val tempFreeformColorOption = hueSliderPosition.map { hue -> hueToColorOption(hue) }
+    private val tempFreeformColorOption =
+        hueSliderPosition.map { hue ->
+            hueToColorOption(
+                hue = hue,
+                isUsingThemeService = interactor.isUsingThemeService,
+                isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
+            )
+        }
     // The overriding color across screens, including the freeform color screen
     val tempOverridingColorOption =
         currentScreen.flatMapLatest {
@@ -188,7 +196,12 @@ constructor(
             interactor.saveFreeformColor(it)
             _overridingStyle.value = newStyle
             _tempOverridingStyle.value = null
-            _overridingColorOption.value = hueToColorOption(it)
+            _overridingColorOption.value =
+                hueToColorOption(
+                    hue = it,
+                    isUsingThemeService = interactor.isUsingThemeService,
+                    isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
+                )
         }
     }
 
@@ -389,7 +402,7 @@ constructor(
      * change updates, which are applied with a latency.
      */
     val onApply: Flow<(suspend () -> Unit)?> =
-        if (baseFlags.isColorPickerUpdateEnabled()) {
+        if (isColorPickerUpdateEnabled) {
             combine(selectedColorOption, overridingColorOption, selectedStyle, overridingStyle) {
                 selectedColor,
                 overridingColor,

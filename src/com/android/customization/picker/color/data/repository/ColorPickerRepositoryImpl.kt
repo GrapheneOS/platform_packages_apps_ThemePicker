@@ -79,10 +79,9 @@ constructor(
     client: WallpaperClient,
     private val baseFlags: BaseFlags,
 ) : ColorPickerRepository {
-
-    // ThemeManager is only non-null when theme service flag is enabled
     private val isColorPickerUpdateEnabled = baseFlags.isColorPickerUpdateEnabled()
-    private val shouldUseThemeService =
+    // ThemeManager is only non-null when theme service flag is enabled
+    override val isUsingThemeService =
         isColorPickerUpdateEnabled &&
             themeManager != null &&
             appContext.checkSelfPermission(permission.UPDATE_THEME_SETTINGS) ==
@@ -91,7 +90,7 @@ constructor(
         ColorProvider(appContext, appContext.getString(R.string.themes_stub_package))
 
     init {
-        if (shouldUseThemeService) {
+        if (isUsingThemeService) {
             Log.d(TAG, "Using theme service")
         }
     }
@@ -124,7 +123,7 @@ constructor(
             .map { (_, colors) -> colors }
 
     private val _colorOptions: Flow<List<Pair<ColorType, List<ColorOption>>>> =
-        if (shouldUseThemeService) {
+        if (isUsingThemeService) {
             homeWallpaperColors
                 .map { homeColors ->
                     val optionMap =
@@ -231,7 +230,15 @@ constructor(
                     options.toMutableList().apply {
                         add(
                             index = 0,
-                            element = ColorType.FREEFORM_COLOR to listOf(hueToColorOption(hue)),
+                            element =
+                                ColorType.FREEFORM_COLOR to
+                                    listOf(
+                                        hueToColorOption(
+                                            hue = hue,
+                                            isUsingThemeService = isUsingThemeService,
+                                            isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
+                                        )
+                                    ),
                         )
                     }
                 } ?: options
@@ -268,7 +275,7 @@ constructor(
             .shareIn(scope = scope, started = SharingStarted.WhileSubscribed(), replay = 1)
 
     override val selectedColorOption =
-        if (shouldUseThemeService) {
+        if (isUsingThemeService) {
                 selectedThemeSettings.map { themeSettings ->
                     themeSettings?.let {
                         ColorOptionImpl.buildSimplifiedSeedOption(
@@ -356,7 +363,7 @@ constructor(
     }
 
     override val selectedStyle: Flow<Int?> =
-        if (shouldUseThemeService) {
+        if (isUsingThemeService) {
             selectedThemeSettings.map { it?.themeStyle() }
         } else {
             settingsChanged.map {
@@ -365,7 +372,7 @@ constructor(
         }
 
     override suspend fun apply(colorOption: ColorOption): Boolean {
-        if (shouldUseThemeService) {
+        if (isUsingThemeService) {
             val settings =
                 ThemeSettings.Builder()
                     .setSeedColors(colorOption.seedColors.map { Color.valueOf(it) })
@@ -403,7 +410,7 @@ constructor(
         val colorOptionForApply =
             if (style == colorOption.style) {
                 colorOption
-            } else if (shouldUseThemeService) {
+            } else if (isUsingThemeService) {
                 colorOption as ColorOptionImpl
                 ColorOptionImpl.buildSimplifiedSeedOption(
                     title = colorOption.title,

@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.StateFlow
  * system color.
  */
 interface ColorPickerRepository {
+    /** Whether the repository is using theme service */
+    val isUsingThemeService: Boolean
     /** List of wallpaper and preset color options on the device, categorized by Color Type */
     val colorOptions: Flow<List<Pair<ColorType, List<ColorOption>>>>
 

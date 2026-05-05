@@ -17,14 +17,19 @@
 package com.android.customization.picker.color.ui.compose
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.Orientation.Horizontal
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,9 +61,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -69,6 +76,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.animation.bounceable
@@ -81,6 +89,7 @@ import com.android.customization.picker.color.ui.viewmodel.ColorPickerViewModel
 import com.android.customization.picker.mode.ui.viewmodel.DarkModeViewModel
 import com.android.systemui.monet.ColorScheme
 import com.android.themepicker.R
+import com.android.wallpaper.config.BaseFlags
 import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -197,6 +206,8 @@ fun ColorFloatingSheetLanding(
 ) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     val lazyListState: LazyListState = rememberLazyListState()
+    val context = LocalContext.current
+    val isDesktopUi = remember(context) { BaseFlags.get(context).shouldShowDesktopUi(context) }
     val textResId: Int by
         remember(colorSeedOptions) {
             derivedStateOf {
@@ -234,22 +245,25 @@ fun ColorFloatingSheetLanding(
         Column(modifier = Modifier.padding(top = 16.dp, bottom = 20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement =
+                    if (isDesktopUi) Arrangement.End else Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AnimatedContent(
-                    targetState = textResId,
-                    transitionSpec = {
-                        fadeIn(
-                            animationSpec = tween(durationMillis = 200, delayMillis = 200)
-                        ) togetherWith fadeOut(animationSpec = tween(durationMillis = 200))
-                    },
-                ) { text ->
-                    Text(
-                        text = stringResource(text),
-                        color = colorScheme.onSurface,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                if (!isDesktopUi) {
+                    AnimatedContent(
+                        targetState = textResId,
+                        transitionSpec = {
+                            fadeIn(
+                                animationSpec = tween(durationMillis = 200, delayMillis = 200)
+                            ) togetherWith fadeOut(animationSpec = tween(durationMillis = 200))
+                        },
+                    ) { text ->
+                        Text(
+                            text = stringResource(text),
+                            color = colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
                 }
 
                 IconButton(
@@ -281,49 +295,22 @@ fun ColorFloatingSheetLanding(
                     LocalConfiguration.current.isNightModeActive
                 }
             // TODO (b/441279631): implement scroll to selected color option
-            LazyRow(
-                state = lazyListState,
-                verticalAlignment = Alignment.CenterVertically,
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                modifier =
-                    Modifier.semantics { testTagsAsResourceId = true }
-                        .testTag("com.google.android.apps.wallpaper:id/colors_horizontal_list"),
-            ) {
-                colorSeedOptions.forEachIndexed { colorTypeIdx, colorTypeToOptions ->
-                    val colorList = colorTypeToOptions.second
-                    if (colorTypeIdx != 0 && colorList.isNotEmpty()) {
-                        item { OptionListGroupDivider() }
-                    }
-                    itemsIndexed(colorList) { idx, option ->
-                        val coroutineScope: CoroutineScope = rememberCoroutineScope()
-                        ColorSeedOption(
-                            isDarkMode = uiDarkMode,
-                            isSelectable = true,
-                            isSelected = option.key == selectedColorSeedKey,
-                            onClick = {
-                                option.onClick?.invoke()
-                                coroutineScope.launch { option.clickBounceAnimate() }
-                            },
-                            colorIcon = option.icon,
-                            enableDrillDown = option.enableDrillDown,
-                            navigateToVariantPicker = navigateToVariantPicker,
-                            modifier =
-                                Modifier.size(
-                                        dimensionResource(R.dimen.floating_sheet_color_option_size)
-                                    )
-                                    .bounceable(
-                                        bounceable = colorList[idx],
-                                        previousBounceable =
-                                            if (idx > 0) colorList[idx - 1] else null,
-                                        nextBounceable =
-                                            if (idx < colorList.lastIndex) colorList[idx + 1]
-                                            else null,
-                                        orientation = Horizontal,
-                                    ),
-                        )
-                    }
-                }
+            if (isDesktopUi) {
+                DesktopColorSeedRow(
+                    colorSeedOptions = colorSeedOptions,
+                    selectedColorSeedKey = selectedColorSeedKey,
+                    lazyListState = lazyListState,
+                    uiDarkMode = uiDarkMode,
+                    navigateToVariantPicker = navigateToVariantPicker,
+                )
+            } else {
+                ColorSeedRow(
+                    colorSeedOptions = colorSeedOptions,
+                    selectedColorSeedKey = selectedColorSeedKey,
+                    lazyListState = lazyListState,
+                    uiDarkMode = uiDarkMode,
+                    navigateToVariantPicker = navigateToVariantPicker,
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -477,6 +464,235 @@ fun ColorSeedOption(
                     painter = painterResource(R.drawable.edit_icon_foreground),
                     tint = Color.White,
                     contentDescription = null,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DesktopColorSeedRow(
+    colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>>,
+    selectedColorSeedKey: String?,
+    lazyListState: LazyListState,
+    uiDarkMode: Boolean,
+    navigateToVariantPicker: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
+    val visibleGroups =
+        remember(colorSeedOptions) { colorSeedOptions.filter { it.second.isNotEmpty() } }
+    val coroutineScope = rememberCoroutineScope()
+    val getCurrentWidth = { lazyListState.layoutInfo.viewportSize.width.toFloat() }
+
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        AnimatedVisibility(
+            visible = lazyListState.canScrollBackward,
+            enter = fadeIn() + expandHorizontally(),
+            exit = fadeOut() + shrinkHorizontally(),
+        ) {
+            IconButton(
+                onClick = {
+                    coroutineScope.launch {
+                        lazyListState.animateScrollBy(-getCurrentWidth() * 0.8f)
+                    }
+                },
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = colorScheme.surfaceDim.copy(alpha = 0.8f),
+                        contentColor = colorScheme.onSurface,
+                    ),
+                modifier = Modifier.padding(start = 20.dp, end = 8.dp, bottom = 9.dp).size(36.dp),
+            ) {
+                Icon(
+                    painter = painterResource(com.android.wallpaper.R.drawable.ic_arrow_back_24px),
+                    contentDescription =
+                        stringResource(
+                            com.android.wallpaper.R.string.previous_page_content_description
+                        ),
+                )
+            }
+        }
+
+        LazyRow(
+            state = lazyListState,
+            verticalAlignment = Alignment.Top,
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            modifier =
+                Modifier.weight(1f)
+                    .drawWithContent {
+                        drawContent()
+                        val fadeWidth = 20.dp.toPx()
+                        val surfaceBright = colorScheme.surfaceBright
+                        if (lazyListState.canScrollBackward) {
+                            drawRect(
+                                brush =
+                                    Brush.horizontalGradient(
+                                        colors = listOf(surfaceBright, Color.Transparent),
+                                        startX = 0f,
+                                        endX = fadeWidth,
+                                    ),
+                                size = Size(fadeWidth, size.height),
+                            )
+                        }
+                        if (lazyListState.canScrollForward) {
+                            drawRect(
+                                brush =
+                                    Brush.horizontalGradient(
+                                        colors = listOf(Color.Transparent, surfaceBright),
+                                        startX = size.width - fadeWidth,
+                                        endX = size.width,
+                                    ),
+                                topLeft = Offset(size.width - fadeWidth, 0f),
+                                size = Size(fadeWidth, size.height),
+                            )
+                        }
+                    }
+                    .semantics { testTagsAsResourceId = true }
+                    .testTag("com.google.android.apps.wallpaper:id/colors_horizontal_list"),
+        ) {
+            itemsIndexed(items = visibleGroups, key = { _, item -> item.first }) {
+                visibleGroupIdx,
+                colorTypeToOptions ->
+                val colorList = colorTypeToOptions.second
+                Column(modifier = Modifier.width(IntrinsicSize.Min)) {
+                    Text(
+                        text =
+                            stringResource(
+                                when (colorTypeToOptions.first) {
+                                    ColorType.FREEFORM_COLOR ->
+                                        R.string.freeform_color_title_desktop
+                                    ColorType.WALLPAPER_COLOR ->
+                                        R.string.wallpaper_color_title_2_desktop
+                                    ColorType.HARDWARE_COLOR -> R.string.cmf_color_title_desktop
+                                    ColorType.PRESET_COLOR -> R.string.preset_color_tab_2_desktop
+                                }
+                            ),
+                        color = colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        colorList.forEachIndexed { idx, option ->
+                            val coroutineScope: CoroutineScope = rememberCoroutineScope()
+                            ColorSeedOption(
+                                isDarkMode = uiDarkMode,
+                                isSelectable = true,
+                                isSelected = option.key == selectedColorSeedKey,
+                                onClick = {
+                                    option.onClick?.invoke()
+                                    coroutineScope.launch { option.clickBounceAnimate() }
+                                },
+                                colorIcon = option.icon,
+                                enableDrillDown = option.enableDrillDown,
+                                navigateToVariantPicker = navigateToVariantPicker,
+                                modifier =
+                                    Modifier.size(
+                                            dimensionResource(
+                                                R.dimen.floating_sheet_color_option_size
+                                            )
+                                        )
+                                        .bounceable(
+                                            bounceable = colorList[idx],
+                                            previousBounceable =
+                                                if (idx > 0) colorList[idx - 1] else null,
+                                            nextBounceable =
+                                                if (idx < colorList.lastIndex) colorList[idx + 1]
+                                                else null,
+                                            orientation = Horizontal,
+                                        ),
+                            )
+                        }
+                        if (visibleGroupIdx != visibleGroups.lastIndex) {
+                            OptionListGroupDivider()
+                        }
+                    }
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = lazyListState.canScrollForward,
+            enter = fadeIn() + expandHorizontally(),
+            exit = fadeOut() + shrinkHorizontally(),
+        ) {
+            IconButton(
+                onClick = {
+                    coroutineScope.launch {
+                        lazyListState.animateScrollBy(getCurrentWidth() * 0.8f)
+                    }
+                },
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = colorScheme.surfaceDim.copy(alpha = 0.8f),
+                        contentColor = colorScheme.onSurface,
+                    ),
+                modifier = Modifier.padding(start = 8.dp, end = 20.dp, bottom = 9.dp).size(36.dp),
+            ) {
+                Icon(
+                    painter =
+                        painterResource(com.android.wallpaper.R.drawable.ic_arrow_forward_24px),
+                    contentDescription =
+                        stringResource(com.android.wallpaper.R.string.next_page_content_description),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColorSeedRow(
+    colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>>,
+    selectedColorSeedKey: String?,
+    lazyListState: LazyListState,
+    uiDarkMode: Boolean,
+    navigateToVariantPicker: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyRow(
+        state = lazyListState,
+        verticalAlignment = Alignment.CenterVertically,
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier =
+            modifier
+                .semantics { testTagsAsResourceId = true }
+                .testTag("com.google.android.apps.wallpaper:id/colors_horizontal_list"),
+    ) {
+        colorSeedOptions.forEachIndexed { colorTypeIdx, colorTypeToOptions ->
+            val colorList = colorTypeToOptions.second
+            if (colorTypeIdx != 0 && colorList.isNotEmpty()) {
+                item { OptionListGroupDivider() }
+            }
+            itemsIndexed(colorList) { idx, option ->
+                val coroutineScope: CoroutineScope = rememberCoroutineScope()
+                ColorSeedOption(
+                    isDarkMode = uiDarkMode,
+                    isSelectable = true,
+                    isSelected = option.key == selectedColorSeedKey,
+                    onClick = {
+                        option.onClick?.invoke()
+                        coroutineScope.launch { option.clickBounceAnimate() }
+                    },
+                    colorIcon = option.icon,
+                    enableDrillDown = option.enableDrillDown,
+                    navigateToVariantPicker = navigateToVariantPicker,
+                    modifier =
+                        Modifier.size(dimensionResource(R.dimen.floating_sheet_color_option_size))
+                            .bounceable(
+                                bounceable = colorList[idx],
+                                previousBounceable = if (idx > 0) colorList[idx - 1] else null,
+                                nextBounceable =
+                                    if (idx < colorList.lastIndex) colorList[idx + 1] else null,
+                                orientation = Horizontal,
+                            ),
                 )
             }
         }

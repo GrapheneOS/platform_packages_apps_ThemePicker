@@ -263,7 +263,10 @@ fun ColorFloatingSheetLanding(
                 ) {
                     Icon(
                         modifier = Modifier.size(20.dp),
-                        painter = painterResource(R.drawable.ic_palette_filled_24px),
+                        painter =
+                            painterResource(
+                                com.android.wallpaper.R.drawable.ic_palette_filled_24px
+                            ),
                         contentDescription = stringResource(R.string.freeform_color_picker_button),
                     )
                 }

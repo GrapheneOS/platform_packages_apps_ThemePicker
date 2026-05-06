@@ -155,7 +155,7 @@
     <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"WiFi"</string>
     <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"Dovršite prezentaciju"</string>
     <string name="skeleton_widget_picker_title" msgid="5013511124876366417">"Vidžeti"</string>
-    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"Istaknuti"</string>
+    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"Istaknuto"</string>
     <string name="skeleton_widget_picker_featured_subtitle" msgid="7012273906348224625">"4 vidžeta"</string>
     <string name="skeleton_widget_picker_contacts" msgid="1780582269645729016">"Kontakti"</string>
     <string name="skeleton_widget_picker_calendar" msgid="8710041420207821715">"Kalendar"</string>

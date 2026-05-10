@@ -18,11 +18,15 @@ package com.android.customization.picker.quickaffordance.ui.viewmodel
 
 import android.content.Context
 import android.os.Looper
+import android.platform.test.annotations.DisableFlags
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SmallTest
 import com.android.customization.module.logging.TestThemesUserEventLogger
 import com.android.customization.picker.quickaffordance.data.repository.KeyguardQuickAffordancePickerRepository
 import com.android.customization.picker.quickaffordance.domain.interactor.KeyguardQuickAffordancePickerInteractor
+import com.android.systemui.shared.Flags.FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION
 import com.android.systemui.shared.customization.data.content.CustomizationProviderClient
 import com.android.systemui.shared.customization.data.content.FakeCustomizationProviderClient
 import com.android.systemui.shared.keyguard.shared.model.KeyguardQuickAffordanceSlots
@@ -46,6 +50,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -54,6 +59,8 @@ import org.robolectric.RobolectricTestRunner
 @SmallTest
 @RunWith(RobolectricTestRunner::class)
 class KeyguardQuickAffordancePickerViewModel2Test {
+
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     private val logger = TestThemesUserEventLogger()
 
@@ -230,6 +237,61 @@ class KeyguardQuickAffordancePickerViewModel2Test {
                 text = "Right shortcut",
                 isSelected = true,
             )
+        }
+
+    @Test
+    @EnableFlags(FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION)
+    fun disabledAffordanceClick_flagOn_customHeadlineApplied() =
+        testScope.runTest {
+            val title = "Title"
+            client.addAffordance(
+                CustomizationProviderClient.Affordance(
+                    id = "disabled_affordance",
+                    name = "Disabled Affordance",
+                    iconResourceId = 10,
+                    isEnabled = false,
+                    enablementTitle = title,
+                )
+            )
+
+            val quickAffordances = collectLastValue(underTest.quickAffordances)
+            val disabledAffordance = quickAffordances()?.get(4)
+            assertThat(disabledAffordance).isNotNull()
+            val onClick = collectLastValue(disabledAffordance!!.onClicked)
+            onClick()?.invoke()
+
+            val dialog = collectLastValue(underTest.dialog)
+            assertThat(dialog()).isNotNull()
+            assertThat(dialog()?.headline?.asString(context)).isEqualTo(title)
+        }
+
+    @Test
+    @DisableFlags(FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION)
+    fun disabledAffordanceClick_flagOff_customHeadlineIgnored() =
+        testScope.runTest {
+            val title = "Title"
+            client.addAffordance(
+                CustomizationProviderClient.Affordance(
+                    id = "disabled_affordance",
+                    name = "Disabled Affordance",
+                    iconResourceId = 10,
+                    isEnabled = false,
+                    enablementTitle = title,
+                )
+            )
+
+            val quickAffordances = collectLastValue(underTest.quickAffordances)
+            val disabledAffordance = quickAffordances()?.get(4)
+            assertThat(disabledAffordance).isNotNull()
+            val onClick = collectLastValue(disabledAffordance!!.onClicked)
+            onClick()?.invoke()
+
+            val dialog = collectLastValue(underTest.dialog)
+            assertThat(dialog()).isNotNull()
+            assertThat(dialog()?.headline?.asString(context))
+                .isEqualTo(
+                    context.getString(R.string.keyguard_affordance_enablement_dialog_headline)
+                )
         }
 
     @Test

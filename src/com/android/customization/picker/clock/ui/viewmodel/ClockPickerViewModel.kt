@@ -110,7 +110,7 @@ constructor(
                 FloatingToolbarTabViewModel(
                     icon =
                         Icon.Resource(
-                            res = R.drawable.ic_palette_filled_24px,
+                            res = com.android.wallpaper.R.drawable.ic_palette_filled_24px,
                             contentDescription = Text.Resource(R.string.clock_color),
                         ),
                     text = context.getString(R.string.clock_color),

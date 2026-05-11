@@ -33,9 +33,6 @@ import androidx.compose.ui.draw.DrawResult
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -48,21 +45,17 @@ fun ColorOption(
 ) {
     val colorScheme = LocalAnimatedColorScheme.current
     val roundedCornerShape = RoundedCornerShape(18.dp)
-    val baseModifier =
-        modifier
-            .semantics { testTagsAsResourceId = true }
-            .testTag("com.google.android.apps.wallpaper:id/color_option")
     Box(
         modifier =
             if (isSelectable) {
-                baseModifier.selectable(
+                modifier.selectable(
                     selected = isSelected,
                     onClick = onClick,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = ripple(focusRingShape = roundedCornerShape),
                 )
             } else {
-                baseModifier
+                modifier
             }
     ) {
         // selection ring

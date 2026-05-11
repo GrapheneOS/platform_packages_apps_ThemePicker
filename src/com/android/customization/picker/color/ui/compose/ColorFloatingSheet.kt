@@ -456,19 +456,18 @@ fun ColorSeedOption(
 
         if (enableVariantPicker) {
             // Edit icon
-            IconButton(
+            Box(
                 modifier =
                     Modifier.size(dimensionResource(R.dimen.floating_sheet_clock_edit_icon_size))
                         .align(Alignment.TopEnd)
-                        .offset(x = 9.dp, y = (-9).dp)
+                        .offset(x = 15.dp, y = (-15).dp)
                         .drawBehind {
                             drawCircle(color = colorScheme.surfaceBright, radius = 18.dp.toPx())
                             drawCircle(
                                 color = colorScheme.onPrimaryFixedVariant,
                                 radius = 14.dp.toPx(),
                             )
-                        },
-                onClick = navigateToVariantPicker,
+                        }
             ) {
                 Icon(
                     modifier = Modifier.fillMaxSize(),

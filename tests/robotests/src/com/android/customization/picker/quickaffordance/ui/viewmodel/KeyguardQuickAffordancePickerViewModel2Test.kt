@@ -17,6 +17,7 @@
 package com.android.customization.picker.quickaffordance.ui.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import android.os.Looper
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
@@ -255,7 +256,7 @@ class KeyguardQuickAffordancePickerViewModel2Test {
             )
 
             val quickAffordances = collectLastValue(underTest.quickAffordances)
-            val disabledAffordance = quickAffordances()?.get(4)
+            val disabledAffordance = quickAffordances()?.lastOrNull()
             assertThat(disabledAffordance).isNotNull()
             val onClick = collectLastValue(disabledAffordance!!.onClicked)
             onClick()?.invoke()
@@ -267,9 +268,10 @@ class KeyguardQuickAffordancePickerViewModel2Test {
 
     @Test
     @DisableFlags(FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION)
-    fun disabledAffordanceClick_flagOff_customHeadlineIgnored() =
+    fun disabledAffordanceClick_flagOff_customHeadlineAndCancelIntentIgnored() =
         testScope.runTest {
             val title = "Title"
+            val cancelIntent = Intent("action_cancel")
             client.addAffordance(
                 CustomizationProviderClient.Affordance(
                     id = "disabled_affordance",
@@ -277,11 +279,12 @@ class KeyguardQuickAffordancePickerViewModel2Test {
                     iconResourceId = 10,
                     isEnabled = false,
                     enablementTitle = title,
+                    enablementCancelIntent = cancelIntent,
                 )
             )
 
             val quickAffordances = collectLastValue(underTest.quickAffordances)
-            val disabledAffordance = quickAffordances()?.get(4)
+            val disabledAffordance = quickAffordances()?.lastOrNull()
             assertThat(disabledAffordance).isNotNull()
             val onClick = collectLastValue(disabledAffordance!!.onClicked)
             onClick()?.invoke()
@@ -292,6 +295,73 @@ class KeyguardQuickAffordancePickerViewModel2Test {
                 .isEqualTo(
                     context.getString(R.string.keyguard_affordance_enablement_dialog_headline)
                 )
+
+            dialog()?.onCanceled?.invoke()
+            val activityStartRequest = collectLastValue(underTest.activityStartRequests)
+            assertThat(activityStartRequest()).isNull()
+
+            val cancelButton = dialog()?.buttons?.firstOrNull()
+            assertThat(cancelButton).isNotNull()
+            cancelButton?.onClicked?.invoke()
+            assertThat(activityStartRequest()).isNull()
+        }
+
+    @Test
+    @EnableFlags(FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION)
+    fun disabledAffordanceClick_withCancelIntent_dialogCanceled_launchesCancelIntent() =
+        testScope.runTest {
+            val cancelIntent = Intent("action_cancel")
+            client.addAffordance(
+                CustomizationProviderClient.Affordance(
+                    id = "disabled_affordance",
+                    name = "Disabled Affordance",
+                    iconResourceId = 10,
+                    isEnabled = false,
+                    enablementCancelIntent = cancelIntent,
+                )
+            )
+
+            val quickAffordances = collectLastValue(underTest.quickAffordances)
+            val disabledAffordance = quickAffordances()?.lastOrNull()
+            assertThat(disabledAffordance).isNotNull()
+            val onClick = collectLastValue(disabledAffordance!!.onClicked)
+            onClick()?.invoke()
+            val dialog = collectLastValue(underTest.dialog)
+            assertThat(dialog()).isNotNull()
+            dialog()?.onCanceled?.invoke()
+
+            val activityStartRequest = collectLastValue(underTest.activityStartRequests)
+            assertThat(activityStartRequest()).isEqualTo(cancelIntent)
+        }
+
+    @Test
+    @EnableFlags(FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION)
+    fun disabledAffordanceClick_withCancelIntent_cancelClicked_launchesCancelIntent() =
+        testScope.runTest {
+            val cancelIntent = Intent("action_cancel")
+            client.addAffordance(
+                CustomizationProviderClient.Affordance(
+                    id = "disabled_affordance",
+                    name = "Disabled Affordance",
+                    iconResourceId = 10,
+                    isEnabled = false,
+                    enablementCancelIntent = cancelIntent,
+                )
+            )
+
+            val quickAffordances = collectLastValue(underTest.quickAffordances)
+            val disabledAffordance = quickAffordances()?.lastOrNull()
+            assertThat(disabledAffordance).isNotNull()
+            val onClick = collectLastValue(disabledAffordance!!.onClicked)
+            onClick()?.invoke()
+            val dialog = collectLastValue(underTest.dialog)
+            assertThat(dialog()).isNotNull()
+            val cancelButton = dialog()?.buttons?.firstOrNull()
+            assertThat(cancelButton).isNotNull()
+            cancelButton?.onClicked?.invoke()
+
+            val activityStartRequest = collectLastValue(underTest.activityStartRequests)
+            assertThat(activityStartRequest()).isEqualTo(cancelIntent)
         }
 
     @Test

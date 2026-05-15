@@ -267,6 +267,7 @@ constructor(
                                         explanation = affordance.enablementExplanation,
                                         actionText = affordance.enablementActionText,
                                         actionIntent = affordance.enablementActionIntent,
+                                        cancelIntent = affordance.enablementCancelIntent,
                                         title = affordance.enablementTitle,
                                     )
                                 }
@@ -355,6 +356,7 @@ constructor(
         explanation: String,
         actionText: String?,
         actionIntent: Intent?,
+        cancelIntent: Intent?,
         title: String?,
     ) {
         val isCustomizationEnabled = enableLockscreenShortcutEnablementDialogCustomization()
@@ -368,6 +370,11 @@ constructor(
                         Text.Resource(R.string.keyguard_affordance_enablement_dialog_headline)
                     },
                 message = Text.Loaded(explanation),
+                onCanceled = {
+                    if (isCustomizationEnabled) {
+                        cancelIntent?.let { intent -> requestActivityStart(intent) }
+                    }
+                },
                 buttons =
                     buildList {
                         add(
@@ -384,6 +391,11 @@ constructor(
                                         }
                                     ),
                                 style = ButtonStyle.Secondary,
+                                onClicked = {
+                                    if (isCustomizationEnabled) {
+                                        cancelIntent?.let { intent -> requestActivityStart(intent) }
+                                    }
+                                },
                             )
                         )
 

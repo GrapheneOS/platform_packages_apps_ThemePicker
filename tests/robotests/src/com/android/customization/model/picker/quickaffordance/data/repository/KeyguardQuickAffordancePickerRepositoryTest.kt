@@ -17,6 +17,7 @@
 
 package com.android.customization.model.picker.quickaffordance.data.repository
 
+import android.content.Intent
 import androidx.test.filters.SmallTest
 import com.android.customization.picker.quickaffordance.data.repository.KeyguardQuickAffordancePickerRepository
 import com.android.systemui.shared.customization.data.content.CustomizationProviderClient
@@ -93,10 +94,15 @@ class KeyguardQuickAffordancePickerRepositoryTest {
         }
 
     @Test
-    fun affordances_mapsEnablementDialogTitleField() =
+    fun affordances_mapsEnablementFields() =
         testScope.runTest {
             val id = "affordance_id"
             val title = "Title"
+            val explanation = "Explanation"
+            val actionText = "Action"
+            val actionIntent = Intent("action")
+            val cancelIntent = Intent("cancel")
+            val configureIntent = Intent("configure")
             client.addAffordance(
                 CustomizationProviderClient.Affordance(
                     id = id,
@@ -104,6 +110,11 @@ class KeyguardQuickAffordancePickerRepositoryTest {
                     iconResourceId = 10,
                     isEnabled = false,
                     enablementTitle = title,
+                    enablementExplanation = explanation,
+                    enablementActionText = actionText,
+                    enablementActionIntent = actionIntent,
+                    enablementCancelIntent = cancelIntent,
+                    configureIntent = configureIntent,
                 )
             )
 
@@ -112,5 +123,10 @@ class KeyguardQuickAffordancePickerRepositoryTest {
             val affordance = repository.affordances.first().find { it.id == id }
             assertThat(affordance).isNotNull()
             assertThat(affordance?.enablementTitle).isEqualTo(title)
+            assertThat(affordance?.enablementExplanation).isEqualTo(explanation)
+            assertThat(affordance?.enablementActionText).isEqualTo(actionText)
+            assertThat(affordance?.enablementActionIntent).isEqualTo(actionIntent)
+            assertThat(affordance?.enablementCancelIntent).isEqualTo(cancelIntent)
+            assertThat(affordance?.configureIntent).isEqualTo(configureIntent)
         }
 }

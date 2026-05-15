@@ -75,6 +75,7 @@ constructor(
             enablementExplanation = enablementExplanation ?: "",
             enablementActionText = enablementActionText,
             enablementActionIntent = enablementActionIntent,
+            enablementCancelIntent = enablementCancelIntent,
             configureIntent = configureIntent,
         )
     }

@@ -93,6 +93,7 @@ object ClockFloatingSheetBinder {
         val tabContainer =
             tabs.findViewById<ViewGroup>(com.android.wallpaper.R.id.floating_toolbar_tab_container)
         val isDesktopUi: Boolean = BaseFlags.get(appContext).shouldShowDesktopUi(view.context)
+        val enableFocusRings: Boolean = BaseFlags.get(appContext).isFocusRingsEnabled()
         ColorUpdateBinder.bind(
             setColor = { color ->
                 DrawableCompat.setTint(DrawableCompat.wrap(tabContainer.background), color)
@@ -110,6 +111,11 @@ object ClockFloatingSheetBinder {
 
         val floatingSheetContainer: ViewGroup =
             view.requireViewById(R.id.floating_sheet_content_container)
+        if (enableFocusRings) {
+            floatingSheetContainer.setBackgroundResource(
+                com.android.wallpaper.R.drawable.floating_sheet_content_background_focus_rings
+            )
+        }
         ColorUpdateBinder.bind(
             setColor = { color ->
                 DrawableCompat.setTint(
@@ -406,6 +412,17 @@ object ClockFloatingSheetBinder {
                                 toContent,
                             )
                             currentTab = selectedTab
+
+                            val isSizeTabActive = selectedTab == Tab.SIZE && enableFocusRings
+                            floatingSheetContainer.isClickable = isSizeTabActive
+                            floatingSheetContainer.isFocusable = isSizeTabActive
+                            if (isSizeTabActive) {
+                                floatingSheetContainer.setOnClickListener {
+                                    clockSizeSwitch.toggle()
+                                }
+                            } else {
+                                floatingSheetContainer.setOnClickListener(null)
+                            }
                         }
                 }
 

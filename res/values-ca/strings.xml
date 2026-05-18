@@ -141,12 +141,20 @@
     <string name="wallpaper_color_title" msgid="5687965239180986458">"Color de fons de pantalla"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"Colors bàsics"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"Altres colors"</string>
+    <!-- no translation found for preset_color_tab_2_desktop (7154525120740454700) -->
+    <skip />
     <string name="preset_color_subheader" msgid="8230588536141279371">"Tria qualsevol color per a les icones, per al rellotge i més"</string>
     <string name="color_changed" msgid="7029571720331641235">"S\'ha canviat el color"</string>
     <string name="adaptive_color_title" msgid="1336508599235896205">"Dinàmic"</string>
     <string name="freeform_color_title" msgid="7237399756373189892">"Els teus colors"</string>
+    <!-- no translation found for freeform_color_title_desktop (7024330018915389359) -->
+    <skip />
     <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Els colors del teu fons de pantalla"</string>
+    <!-- no translation found for wallpaper_color_title_2_desktop (6943827919181495825) -->
+    <skip />
     <string name="cmf_color_title" msgid="3224736567184119951">"Colors del maquinari"</string>
+    <!-- no translation found for cmf_color_title_desktop (1089687868478363300) -->
+    <skip />
     <string name="color_picker_title" msgid="6666830057938082864">"Colors del sistema"</string>
     <string name="freeform_color_picker_button" msgid="6106162554762380742">"Selector de color d\'introducció lliure"</string>
     <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"To: <xliff:g id="ID_1">%1$s</xliff:g>"</string>

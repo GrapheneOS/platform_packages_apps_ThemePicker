@@ -141,12 +141,20 @@
     <string name="wallpaper_color_title" msgid="5687965239180986458">"ವಾಲ್‌ಪೇಪರ್ ಬಣ್ಣ"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"ಮೂಲ ಬಣ್ಣಗಳು"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"ಇತರ ಬಣ್ಣಗಳು"</string>
+    <!-- no translation found for preset_color_tab_2_desktop (7154525120740454700) -->
+    <skip />
     <string name="preset_color_subheader" msgid="8230588536141279371">"ನಿಮ್ಮ ಐಕಾನ್‌ಗಳು, ಗಡಿಯಾರ ಮತ್ತು ಹೆಚ್ಚಿನವುಗಳಿಗಾಗಿ ಯಾವುದೇ ಬಣ್ಣವನ್ನು ಆರಿಸಿ"</string>
     <string name="color_changed" msgid="7029571720331641235">"ಬಣ್ಣ ಬದಲಾಗಿದೆ"</string>
     <string name="adaptive_color_title" msgid="1336508599235896205">"ಡೈನಾಮಿಕ್"</string>
     <string name="freeform_color_title" msgid="7237399756373189892">"ನಿಮ್ಮ ಬಣ್ಣಗಳು"</string>
+    <!-- no translation found for freeform_color_title_desktop (7024330018915389359) -->
+    <skip />
     <string name="wallpaper_color_title_2" msgid="5292059876778066808">"ನಿಮ್ಮ ವಾಲ್‌ಪೇಪರ್‌ ಬಣ್ಣಗಳು"</string>
+    <!-- no translation found for wallpaper_color_title_2_desktop (6943827919181495825) -->
+    <skip />
     <string name="cmf_color_title" msgid="3224736567184119951">"ಹಾರ್ಡ್‌ವೇರ್ ಬಣ್ಣಗಳು"</string>
+    <!-- no translation found for cmf_color_title_desktop (1089687868478363300) -->
+    <skip />
     <string name="color_picker_title" msgid="6666830057938082864">"ಸಿಸ್ಟಂ ಬಣ್ಣಗಳು"</string>
     <string name="freeform_color_picker_button" msgid="6106162554762380742">"ಫ್ರೀಫಾರ್ಮ್ ಬಣ್ಣದ ಆಯ್ಕೆಮಾಡುವಿಕೆಯನ್ನು ನಮೂದಿಸಿ"</string>
     <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"ಹ್ಯೂ: <xliff:g id="ID_1">%1$s</xliff:g>"</string>

@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -371,14 +372,15 @@ constructor(
 
     val shouldShowToolbar =
         combine(selectedOption, colorPickerViewModel2.currentScreen) {
-            selectedOption,
-            colorPickerScreen ->
-            val isInDrillDown =
-                selectedOption == COLORS &&
-                    (colorPickerScreen == ColorPickerViewModel.Screen.VARIANT_PICKER ||
-                        colorPickerScreen == ColorPickerViewModel.Screen.FREEFORM_PICKER)
-            !isInDrillDown
-        }
+                selectedOption,
+                colorPickerScreen ->
+                val isInDrillDown =
+                    selectedOption == COLORS &&
+                        (colorPickerScreen == ColorPickerViewModel.Screen.VARIANT_PICKER ||
+                            colorPickerScreen == ColorPickerViewModel.Screen.FREEFORM_PICKER)
+                !isInDrillDown
+            }
+            .distinctUntilChanged()
 
     @ViewModelScoped
     @AssistedFactory

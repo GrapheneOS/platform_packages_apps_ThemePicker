@@ -16,11 +16,9 @@
 
 package com.android.wallpaper.customization.ui.binder
 
-import android.view.View.MeasureSpec
-import android.view.ViewGroup.LayoutParams
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toolbar
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.animation.Animator
 import androidx.core.animation.ValueAnimator
 import androidx.core.graphics.ColorUtils
@@ -50,7 +48,11 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewMo
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOptionsViewModel
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 @Singleton
@@ -61,8 +63,11 @@ constructor(
     private val baseFlags: BaseFlags,
 ) : ToolbarBinder {
 
+    private val _toolbarHeight: MutableStateFlow<Int?> = MutableStateFlow(null)
+    private val toolbarHeight: Flow<Int> = _toolbarHeight.asStateFlow().filterNotNull()
+
     override fun bind(
-        toolbarContainer: LinearLayout,
+        toolbarContainer: ConstraintLayout,
         viewModel: CustomizationOptionsViewModel,
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,
@@ -114,6 +119,12 @@ constructor(
             lifecycleOwner = lifecycleOwner,
         )
 
+        toolbarContainer.doOnLayout {
+            if (toolbarContainer.height > 0) {
+                _toolbarHeight.value = toolbarContainer.height
+            }
+        }
+
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -154,35 +165,24 @@ constructor(
                 if (baseFlags.isColorPickerUpdateEnabled()) {
                     launch {
                         var valueAnimator: ValueAnimator? = null
-                        var isInitialValue = true
-                        viewModel.shouldShowToolbar.collect { shouldShowToolbar ->
-                            toolbarContainer.doOnLayout {
+                        combine(toolbarHeight, viewModel.shouldShowToolbar) {
+                                toolbarHeight,
+                                shouldShowToolbar ->
+                                toolbarHeight to shouldShowToolbar
+                            }
+                            .collect { (toolbarHeight, shouldShowToolbar) ->
+                                val initialHeight = toolbarContainer.height
+                                val targetHeight = if (shouldShowToolbar) toolbarHeight else 0
                                 valueAnimator?.cancel()
-                                val initialHeight = toolbarContainer.measuredHeight
-                                val targetHeight =
-                                    if (shouldShowToolbar) {
-                                        toolbarContainer.measure(
-                                            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
-                                            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
-                                        )
-                                        toolbarContainer.measuredHeight
-                                    } else {
-                                        0
-                                    }
                                 val setFinalHeight = {
                                     if (shouldShowToolbar) {
-                                        toolbarContainer.layoutParams.height =
-                                            LayoutParams.WRAP_CONTENT
+                                        toolbarContainer.layoutParams.height = toolbarHeight
                                     } else {
                                         toolbarContainer.layoutParams.height = 0
                                     }
                                 }
 
-                                // Skip animation for the first emitted value to avoid jank on start
-                                if (isInitialValue) {
-                                    setFinalHeight()
-                                    isInitialValue = false
-                                } else if (initialHeight != targetHeight) {
+                                if (initialHeight != targetHeight) {
                                     valueAnimator =
                                         ValueAnimator.ofInt(initialHeight, targetHeight).apply {
                                             addUpdateListener { animation ->
@@ -218,7 +218,6 @@ constructor(
                                         }
                                 }
                             }
-                        }
                     }
                 }
             }

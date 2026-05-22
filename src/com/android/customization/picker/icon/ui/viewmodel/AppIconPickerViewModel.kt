@@ -183,7 +183,9 @@ constructor(
         }
 
     private val isHideAppLabelsEnabled: Boolean =
-        BaseFlags.get(applicationContext).isHideAppLabelEnabled()
+        with(BaseFlags.get(applicationContext)) {
+            isHideAppLabelEnabled() && !applicationContext.packageManager.hasSystemFeature("com.google.desktop.gms")
+        }
 
     val tabs: Flow<List<FloatingToolbarTabViewModel>> =
         combine(isIconStyleAvailable, isShapeOptionsAvailable, selectedTab) {

@@ -318,33 +318,20 @@ constructor(
                                 }
                             }
 
-                            if (BaseFlags.get(context).isExtendibleThemeManager()) {
-                                launch {
-                                    viewModel.appIconPickerViewModel.previewingIconStyle.collect {
-                                        safeSendMessage(
-                                            workspaceCallback,
-                                            MESSAGE_ID_UPDATE_ICON_THEMED,
-                                            Bundle().apply {
-                                                putBoolean(
-                                                    KEY_BOOLEAN_VALUE,
-                                                    it == ThemePickerIconStyle.MONOCHROME,
-                                                )
-                                            },
-                                        )
-                                    }
-                                }
-                            } else {
-                                launch {
-                                    viewModel.appIconPickerViewModel.previewingIsThemeIconEnabled
-                                        .collect {
-                                            safeSendMessage(
-                                                workspaceCallback,
-                                                MESSAGE_ID_UPDATE_ICON_THEMED,
-                                                Bundle().apply { putBoolean(KEY_BOOLEAN_VALUE, it) },
-                                            )
-                                        }
-                                }
-                            }
+                             launch {
+                                 viewModel.appIconPickerViewModel.previewingIconStyle.collect {
+                                     safeSendMessage(
+                                         workspaceCallback,
+                                         MESSAGE_ID_UPDATE_ICON_THEMED,
+                                         Bundle().apply {
+                                             putBoolean(
+                                                 KEY_BOOLEAN_VALUE,
+                                                 it == ThemePickerIconStyle.MONOCHROME,
+                                             )
+                                         },
+                                     )
+                                 }
+                             }
 
                             launch {
                                 viewModel.appIconPickerViewModel.previewingShouldShowAppLabels

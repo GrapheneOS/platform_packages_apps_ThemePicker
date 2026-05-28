@@ -16,6 +16,7 @@
 
 package com.android.wallpaper.customization.ui.binder
 
+import android.text.TextUtils
 import android.widget.TextView
 import android.widget.Toolbar
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -156,6 +157,9 @@ constructor(
                             val child = toolbar.getChildAt(i)
                             if (child is TextView && child.text == toolbar.title) {
                                 child.isAccessibilityHeading = true
+                                child.ellipsize = TextUtils.TruncateAt.MARQUEE
+                                child.marqueeRepeatLimit = -1
+                                child.isSelected = true
                                 break
                             }
                         }

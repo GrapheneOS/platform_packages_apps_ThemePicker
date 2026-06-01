@@ -27,6 +27,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -124,6 +125,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
         navigateToPackThemeActivity: (Intent) -> Unit,
         navigateToScreenSaverSettingsActivity: () -> Unit,
         iconStyleViewUtil: IconStyleViewUtil,
+        clockEditorlauncher: ActivityResultLauncher<Intent>?,
     ) {
         defaultCustomizationOptionsBinder.bind(
             customizationOptionsData,
@@ -141,6 +143,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
             navigateToPackThemeActivity,
             navigateToScreenSaverSettingsActivity,
             iconStyleViewUtil,
+            clockEditorlauncher,
         )
 
         customizationOptionsData as ThemePickerCustomizationOptionsData
@@ -399,6 +402,12 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 launch {
                     optionsViewModel.clockPickerViewModel.selectedClock.collect {
                         optionClockIcon.setImageDrawable(it.thumbnail)
+                    }
+                }
+
+                launch {
+                    optionsViewModel.clockPickerViewModel.clockEditorNavigationRequest.collect {
+                        clockEditorlauncher?.launch(it)
                     }
                 }
 

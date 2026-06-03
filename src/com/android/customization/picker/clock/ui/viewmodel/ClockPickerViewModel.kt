@@ -16,6 +16,7 @@
 package com.android.customization.picker.clock.ui.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Resources
 import android.stats.style.StyleEnums
 import androidx.core.graphics.ColorUtils
@@ -52,7 +53,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -64,6 +67,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** View model for the clock customization screen. */
 class ClockPickerViewModel
@@ -190,6 +194,9 @@ constructor(
 
     private suspend fun getUdfpsLocation() = clockPickerInteractor.getUdfpsLocation()
 
+    private val _clockEditorNavigationRequest = MutableSharedFlow<Intent>()
+    val clockEditorNavigationRequest: SharedFlow<Intent> = _clockEditorNavigationRequest
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val clockStyleOptions: StateFlow<List<OptionItemViewModel2<ClockStyleModel>>> =
         clockPickerInteractor.allClocks
@@ -203,7 +210,10 @@ constructor(
                 buildList {
                     var index = 0
                     val customClockStyleThumbnail =
-                        clockStyleViewUtil.getEntryPointOptionViewModel(context)
+                        clockStyleViewUtil.getClockEditorEntryPointOptionViewModel(context) {
+                            intent: Intent ->
+                            viewModelScope.launch { _clockEditorNavigationRequest.emit(intent) }
+                        }
 
                     if (customClockStyleThumbnail != null) {
                         add(customClockStyleThumbnail)

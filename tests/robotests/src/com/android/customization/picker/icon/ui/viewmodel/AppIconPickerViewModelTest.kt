@@ -147,22 +147,6 @@ class AppIconPickerViewModelTest {
         }
 
     @Test
-    fun shapeAndThemedIconOnApply_shouldBeNonnull_whenClickOnCircleOption() =
-        testScope.runTest {
-            val shapeOptions = collectLastValue(underTest.shapeOptions)
-            val circleOption = shapeOptions()?.firstOrNull { it.key.value == "circle" }
-            val onCircleOptionClicked = circleOption?.onClicked?.let { collectLastValue(it) }
-            val onApply = collectLastValue(underTest.shapeAndThemedIconOnApply)
-            checkNotNull(onCircleOptionClicked)
-
-            assertThat(onApply()).isNull()
-
-            onCircleOptionClicked()?.invoke()
-
-            assertThat(onApply()).isNotNull()
-        }
-
-    @Test
     fun iconStyleAndShapeOnApply_shouldBeNonnull_whenClickOnCircleOption() =
         testScope.runTest {
             val shapeOptions = collectLastValue(underTest.shapeOptions)
@@ -192,55 +176,27 @@ class AppIconPickerViewModelTest {
         }
 
     @Test
-    fun isThemeIconEnabled_shouldBeFalseByDefault() =
-        testScope.runTest {
-            val isThemeIconEnabled = collectLastValue(underTest.isThemedIconEnabled)
-
-            assertThat(isThemeIconEnabled()).isFalse()
-        }
-
-    @Test
-    fun previewingIsThemeIconEnabled_shouldBeFalseByDefault() =
-        testScope.runTest {
-            val previewingIsThemeIconEnabled =
-                collectLastValue(underTest.previewingIsThemeIconEnabled)
-
-            assertThat(previewingIsThemeIconEnabled()).isFalse()
-        }
-
-    @Test
-    fun previewingIsThemeIconEnabled_shouldBeTrue_whenToggle() =
-        testScope.runTest {
-            val toggleThemedIcon = collectLastValue(underTest.toggleThemedIcon)
-            val previewingIsThemeIconEnabled =
-                collectLastValue(underTest.previewingIsThemeIconEnabled)
-
-            assertThat(previewingIsThemeIconEnabled()).isFalse()
-
-            toggleThemedIcon()?.invoke()
-
-            assertThat(previewingIsThemeIconEnabled()).isTrue()
-        }
-
-    @Test
-    fun shapeAndThemedIconOnApply_shouldBeNonnull_whenToggleThemedIcon() =
-        testScope.runTest {
-            val toggleThemedIcon = collectLastValue(underTest.toggleThemedIcon)
-            val onApply = collectLastValue(underTest.shapeAndThemedIconOnApply)
-
-            assertThat(onApply()).isNull()
-
-            toggleThemedIcon()?.invoke()
-
-            assertThat(onApply()).isNotNull()
-        }
-
-    @Test
     fun previewingIconStyle_shouldBeDefault() =
         testScope.runTest {
             val previewingIconStyle = collectLastValue(underTest.previewingIconStyle)
 
             assertThat(previewingIconStyle()).isEqualTo(ThemePickerIconStyle.DEFAULT)
+        }
+
+    @Test
+    fun previewingIconStyle_updates_whenStyleOptionClicked() =
+        testScope.runTest {
+            val previewingIconStyle = collectLastValue(underTest.previewingIconStyle)
+            assertThat(previewingIconStyle()).isEqualTo(ThemePickerIconStyle.DEFAULT)
+
+            val styleOptions = collectLastValue(underTest.styleOptions)
+            val onMinimalOptionClick =
+                styleOptions()?.get(1)?.onClicked?.let { collectLastValue(it) }
+            checkNotNull(onMinimalOptionClick)
+
+            onMinimalOptionClick()?.invoke()
+
+            assertThat(previewingIconStyle()).isEqualTo(ThemePickerIconStyle.MONOCHROME)
         }
 
     @Test
@@ -400,7 +356,7 @@ class AppIconPickerViewModelTest {
         testScope.runTest {
             val selectedShapeOption = collectLastValue(underTest.selectedShape)
             val optionItems = collectLastValue(underTest.shapeOptions)
-            val onApply = collectLastValue(underTest.shapeAndThemedIconOnApply)
+            val onApply = collectLastValue(underTest.iconStyleAndShapeOnApply)
             val on4SidedCookieOptionClick =
                 optionItems()?.get(FakeShapeGridManager.FOUR_SIDED_COOKIE_IDX)?.onClicked?.let {
                     collectLastValue(it)
@@ -426,41 +382,25 @@ class AppIconPickerViewModelTest {
         }
 
     @Test
-    fun isThemedIconEnabled_shouldUpdate_afterOnApply() =
-        testScope.runTest {
-            val isEnabled = collectLastValue(underTest.isThemedIconEnabled)
-            val toggleThemedIcon = collectLastValue(underTest.toggleThemedIcon)
-            val onApply = collectLastValue(underTest.shapeAndThemedIconOnApply)
-            assertThat(isEnabled()).isFalse()
-
-            toggleThemedIcon()?.invoke()
-            onApply()?.invoke()
-
-            assertThat(isEnabled()).isTrue()
-
-            toggleThemedIcon()?.invoke()
-            onApply()?.invoke()
-
-            assertThat(isEnabled()).isFalse()
-        }
-
-    @Test
-    fun shapeAndThemedIcon_shouldUpdate_afterOnApply() =
+    fun shapeAndIconStyle_shouldUpdate_afterOnApply() =
         testScope.runTest {
             val selectedShapeOption = collectLastValue(underTest.selectedShape)
             val optionItems = collectLastValue(underTest.shapeOptions)
-            val onApply = collectLastValue(underTest.shapeAndThemedIconOnApply)
+            val onApply = collectLastValue(underTest.iconStyleAndShapeOnApply)
             val on4SidedCookieOptionClick =
                 optionItems()?.get(FakeShapeGridManager.FOUR_SIDED_COOKIE_IDX)?.onClicked?.let {
                     collectLastValue(it)
                 }
             checkNotNull(on4SidedCookieOptionClick)
-            val isEnabled = collectLastValue(underTest.isThemedIconEnabled)
-            val toggleThemedIcon = collectLastValue(underTest.toggleThemedIcon)
-            assertThat(isEnabled()).isFalse()
+            val styleOptions = collectLastValue(underTest.styleOptions)
+            val onMinimalOptionClick =
+                styleOptions()?.get(1)?.onClicked?.let { collectLastValue(it) }
+            checkNotNull(onMinimalOptionClick)
+            val selectedIconStyle = collectLastValue(underTest.selectedIconStyle)
+            assertThat(selectedIconStyle()).isEqualTo(ThemePickerIconStyle.DEFAULT)
 
             on4SidedCookieOptionClick()?.invoke()
-            toggleThemedIcon()?.invoke()
+            onMinimalOptionClick()?.invoke()
             onApply()?.invoke()
 
             assertShapeItem(
@@ -476,7 +416,7 @@ class AppIconPickerViewModelTest {
                 isSelected = true,
                 isEnabled = true,
             )
-            assertThat(isEnabled()).isTrue()
+            assertThat(selectedIconStyle()).isEqualTo(ThemePickerIconStyle.MONOCHROME)
         }
 
     @Test
@@ -558,57 +498,6 @@ class AppIconPickerViewModelTest {
             assertThat(resultTabs[0].text).isEqualTo(appContext.getString(R.string.app_icons_style))
             assertThat(resultTabs[1].isSelected).isFalse()
             assertThat(resultTabs[1].text).isEqualTo(appContext.getString(R.string.app_names))
-        }
-
-    @Test
-    fun shapeAndThemedIconSummary_shouldUpdate_afterOnApply() =
-        testScope.runTest {
-            val summary = collectLastValue(underTest.shapeAndThemedIconSummary)
-            val optionItems = collectLastValue(underTest.shapeOptions)
-            val onApply = collectLastValue(underTest.shapeAndThemedIconOnApply)
-            val on4SidedCookieOptionClick =
-                optionItems()?.get(FakeShapeGridManager.FOUR_SIDED_COOKIE_IDX)?.onClicked?.let {
-                    collectLastValue(it)
-                }
-            checkNotNull(on4SidedCookieOptionClick)
-            val isEnabled = collectLastValue(underTest.isThemedIconEnabled)
-            val toggleThemedIcon = collectLastValue(underTest.toggleThemedIcon)
-            assertThat(isEnabled()).isFalse()
-
-            on4SidedCookieOptionClick()?.invoke()
-            toggleThemedIcon()?.invoke()
-            onApply()?.invoke()
-
-            val currentSummary = summary()
-            assertThat(currentSummary?.iconShape)
-                .isEqualTo(
-                    ShapeIconViewModel(
-                        FakeShapeGridManager.FOUR_SIDED_COOKIE_KEY,
-                        FakeShapeGridManager.FOUR_SIDED_COOKIE_PATH,
-                    )
-                )
-            assertThat(currentSummary?.description?.asString(appContext)).matches(".+,.+")
-            assertThat(currentSummary?.isThemed).isEqualTo(true)
-        }
-
-    @Test
-    fun shapeAndThemedIconSummary_shouldOnlyShowTheme_ifNoShapes() =
-        testScope.runTest {
-            shapeManager.setShapeOptions(emptyList())
-            interactor.applyShape("")
-            val summary = collectLastValue(underTest.shapeAndThemedIconSummary)
-            val currentSummary = summary()
-            assertThat(currentSummary?.description?.asString(appContext)).doesNotMatch(".+,.+")
-        }
-
-    @Test
-    fun shapeAndThemedIconSummary_shouldOnlyShowTheme_ifOnlyOneShape() =
-        testScope.runTest {
-            shapeManager.setShapeOptions(shapeManager.getShapeOptions().subList(0, 1))
-            interactor.applyShape("")
-            val summary = collectLastValue(underTest.shapeAndThemedIconSummary)
-            val currentSummary = summary()
-            assertThat(currentSummary?.description?.asString(appContext)).doesNotMatch(".+,.+")
         }
 
     @Test

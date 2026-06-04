@@ -318,20 +318,20 @@ constructor(
                                 }
                             }
 
-                             launch {
-                                 viewModel.appIconPickerViewModel.previewingIconStyle.collect {
-                                     safeSendMessage(
-                                         workspaceCallback,
-                                         MESSAGE_ID_UPDATE_ICON_THEMED,
-                                         Bundle().apply {
-                                             putBoolean(
-                                                 KEY_BOOLEAN_VALUE,
-                                                 it == ThemePickerIconStyle.MONOCHROME,
-                                             )
-                                         },
-                                     )
-                                 }
-                             }
+                            launch {
+                                viewModel.appIconPickerViewModel.previewingIconStyle.collect {
+                                    safeSendMessage(
+                                        workspaceCallback,
+                                        MESSAGE_ID_UPDATE_ICON_THEMED,
+                                        Bundle().apply {
+                                            putBoolean(
+                                                KEY_BOOLEAN_VALUE,
+                                                it == ThemePickerIconStyle.MONOCHROME,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
 
                             launch {
                                 viewModel.appIconPickerViewModel.previewingShouldShowAppLabels

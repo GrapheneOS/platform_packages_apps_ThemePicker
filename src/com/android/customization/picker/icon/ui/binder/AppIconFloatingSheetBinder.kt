@@ -17,7 +17,6 @@
 package com.android.customization.picker.icon.ui.binder
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
@@ -71,9 +70,7 @@ object AppIconFloatingSheetBinder {
         val tabAdapter: FloatingToolbarTabAdapter?
         tabs.isVisible = true
         val tabContainer =
-            tabs.findViewById<ViewGroup>(
-                com.android.wallpaper.R.id.floating_toolbar_tab_container
-            )
+            tabs.findViewById<ViewGroup>(com.android.wallpaper.R.id.floating_toolbar_tab_container)
         ColorUpdateBinder.bind(
             setColor = { color ->
                 DrawableCompat.setTint(DrawableCompat.wrap(tabContainer.background), color)
@@ -136,10 +133,6 @@ object AppIconFloatingSheetBinder {
         val styleIcon = styleOption.findViewById<View>(R.id.option_icon)
         val styleIconHeight: MutableStateFlow<Int?> = MutableStateFlow(null)
 
-        val themedIconsSwitch = view.requireViewById<MaterialSwitch>(R.id.themed_icon_toggle)
-        val themedIconEntry = view.requireViewById<ViewGroup>(R.id.themed_icon_toggle_entry)
-        val themedIconTitle = view.requireViewById<TextView>(R.id.themed_icon_toggle_title)
-        val themedIconBetaLabel = view.requireViewById<TextView>(R.id.themed_icon_beta_title)
         val showAppLabelsTitle = view.requireViewById<TextView>(R.id.show_app_labels_title)
         val showAppLabelsSwitch = view.requireViewById<MaterialSwitch>(R.id.show_app_labels_switch)
         ColorUpdateBinder.bind(
@@ -227,15 +220,14 @@ object AppIconFloatingSheetBinder {
                     }
                 }
 
-                themedIconEntry.isVisible = false
-
                 launch {
                     viewModel.styleOptions.collect { options ->
                         styleOptionListAdapter.setItems(options) {
                             val indexToFocus =
                                 options.indexOfFirst { it.isSelected.value }.coerceAtLeast(0)
-                            (styleOptionList.layoutManager as LinearLayoutManager)
-                                .scrollToPosition(indexToFocus)
+                            (styleOptionList.layoutManager as LinearLayoutManager).scrollToPosition(
+                                indexToFocus
+                            )
                         }
                     }
                 }
@@ -243,11 +235,7 @@ object AppIconFloatingSheetBinder {
                 launch {
                     combine(viewModel.styleOptions, styleIconHeight.filterNotNull(), ::Pair)
                         .collect { (options, iconHeight) ->
-                            iconStyleViewUtil.bindListDivider(
-                                options,
-                                styleOptionList,
-                                iconHeight,
-                            )
+                            iconStyleViewUtil.bindListDivider(options, styleOptionList, iconHeight)
                         }
                 }
 
@@ -269,8 +257,7 @@ object AppIconFloatingSheetBinder {
                     var currentTab: Tab? = null
                     combine(floatingSheetHeights, viewModel.selectedTab, ::Pair).collect {
                         (heights, selectedTab) ->
-                        val (styleContentHeight, shapeContentHeight, labelContentHeight) =
-                            heights
+                        val (styleContentHeight, shapeContentHeight, labelContentHeight) = heights
                         styleContentHeight ?: return@collect
                         shapeContentHeight ?: return@collect
                         labelContentHeight ?: return@collect

@@ -203,7 +203,7 @@ constructor(
 
         keyguardQuickAffordancePickerViewModel2.resetPreview()
         gridPickerViewModel.resetPreview()
-        appIconPickerViewModel.resetPreview2()
+        appIconPickerViewModel.resetPreview()
         clockPickerViewModel.resetPreview()
         // resetPreview happens when transition back to the primary screen ends. Show the keyguard
         // preview renderer's smartspace and the clock.
@@ -287,8 +287,7 @@ constructor(
                     CLOCK -> clockPickerViewModel.onApply
                     SHORTCUTS -> keyguardQuickAffordancePickerViewModel2.onApply
                     GRID -> gridPickerViewModel.onApply
-                    APP_ICONS ->
-                        appIconPickerViewModel.iconStyleAndShapeOnApply
+                    APP_ICONS -> appIconPickerViewModel.iconStyleAndShapeOnApply
                     COLORS ->
                         combine(colorPickerViewModel2.onApply, darkModeViewModel.onApply) {
                             colorOnApply,

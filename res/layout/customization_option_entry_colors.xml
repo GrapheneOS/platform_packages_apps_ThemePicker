@@ -46,10 +46,17 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
 
-        <com.android.customization.picker.color.ui.view.ColorOptionIconView2
+        <com.android.customization.picker.color.ui.view.ColorOptionIconView
             android:id="@+id/option_entry_icon"
             android:layout_width="@dimen/customization_option_entry_color_icon_size"
             android:layout_height="@dimen/customization_option_entry_color_icon_size"
             android:layout_gravity="center"/>
+
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/option_entry_icon_compose"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

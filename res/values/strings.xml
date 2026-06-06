@@ -111,8 +111,14 @@
     <!-- Description for clock font editor axis revert button. [CHAR LIMIT=NONE] -->
     <string name="clock_font_editor_revert">Undo clock font changes</string>
 
-    <!-- Description for a clock style setting that toggles the clock font between one with rounded corners and one without. [CHAR LIMIT=NONE] -->
+    <!-- Description for a round clock style. [CHAR LIMIT=NONE] -->
     <string name="clock_style_round_clock">Round clock</string>
+
+    <!-- Description for a clock style setting for a clock font with sharp corners. [CHAR LIMIT=NONE] -->
+    <string name="clock_style_sharp_clock">Sharp clock</string>
+
+    <!-- Content description for the clock face to announce the current style and the action to change it. [CHAR LIMIT=NONE] -->
+    <string name="change_clock_style_content_description"><xliff:g name="clock_style" example="Round clock">%1$s</xliff:g>. Tap to change clock style.</string>
 
     <!-- Toast message to notify that the clock style is updated when they tap on the clock face. They can tap again to undo. [CHAR LIMIT=NONE] -->
     <string name="clock_style_update_toast">Style changed to <xliff:g name="font_name">%1$s</xliff:g>. Tap again to undo.</string>
@@ -162,6 +168,15 @@
     <!-- Title of a tab to change the app icon shape [CHAR LIMIT=15] -->
     <string name="app_icons_shape">Shape</string>
 
+    <!-- Title of a toggle to show or hide the app labels. Show when toggled on [CHAR LIMIT=35] -->
+    <string name="app_labels">App labels</string>
+
+    <!-- Title of a tab to show or hide the app names on the home screen [CHAR LIMIT=15] -->
+    <string name="app_names">Names</string>
+
+    <!-- Title of a toggle to show or hide the app names on the home scree. Show when toggled on [CHAR LIMIT=35] -->
+    <string name="show_app_names">Show app names</string>
+
     <!-- Title of a tab to change the app icon theme [CHAR LIMIT=15] -->
     <string name="app_icons_style">Style</string>
 
@@ -182,9 +197,6 @@
 
     <!-- Content description of grid preview card. [CHAR_LIMIT=30]-->
     <string name="grid_preview_card_content_description">Grid preview</string>
-
-    <!-- Content description of theme preview card. [CHAR_LIMIT=30]-->
-    <string name="pack_theme_preview_card_content_description">Content Description</string>
 
     <!-- Content description of font preview. [CHAR_LIMIT=30]-->
     <string name="font_preview_content_description">Font preview</string>
@@ -395,16 +407,8 @@
 
     <!-- Title of a section of the customization where the user can select color override for icon. [CHAR LIMIT=40] -->
     <string name="themed_icon_beta_title">Themed icons (beta)</string>
-
-    <!-- Title of a section of the pack theme where the user enter the theme app. [CHAR LIMIT=30] -->
-    <string name="pack_theme_title">Title</string>
-
     <!-- Title of the tag to indicate beta version. [CHAR LIMIT=6] -->
     <string name="beta_title">Beta</string>
-
-    <!-- The description of theme picker entry. [CHAR LIMIT=30] -->
-    <string name="theme_packs_description">Description</string>
-
     <!-- The content description of grid picker entry. [CHAR LIMIT=NONE] -->
     <string name="gird_picker_entry_content_description" msgid="7538418512525897691">Change app grid</string>
 
@@ -419,6 +423,7 @@
     <string name="preset_color_tab">Basic colors</string>
     <!-- The revised title for the tab with a default set of color options. [CHAR_LIMIT=20]-->
     <string name="preset_color_tab_2">Other colors</string>
+    <string name="preset_color_tab_2_desktop">Other</string>
     <!-- The subheader for the tab with a default set of color options. [CHAR_LIMIT=55]-->
     <string name="preset_color_subheader">Choose any color for your icons, clock, and more</string>
     <!-- The text for A11y announcement when color changes. -->
@@ -426,12 +431,29 @@
     <!-- Title of a section of color selection option that obtains colors automatically from the
         wallpaper instead of a set color [CHAR LIMIT=15] -->
     <string name="adaptive_color_title">Dynamic</string>
+    <!-- The title for the list of color options custom created by the user. [CHAR_LIMIT=32]-->
+    <string name="freeform_color_title">Your colors</string>
+    <string name="freeform_color_title_desktop">Custom</string>
+    <!-- The title for the list of color options generated based on the user's wallpaper.
+        [CHAR_LIMIT=32]-->
+    <string name="wallpaper_color_title_2">Your wallpaper colors</string>
+    <string name="wallpaper_color_title_2_desktop">Wallpaper</string>
+    <!-- The title for the list of preset color options offered based on the user's device color.
+        [CHAR_LIMIT=32]-->
+    <string name="cmf_color_title">Hardware colors</string>
+    <string name="cmf_color_title_desktop">Hardware</string>
     <!--
     Title for a screen where the user can configure the system colors by selecting from a list of
     color options.
     [CHAR LIMIT=32].
     -->
     <string name="color_picker_title">System colors</string>
+    <!-- The content description for a button that navigates the user to a page where they can
+    freely select colors from a hue slider. [CHAR_LIMIT=NONE]-->
+    <string name="freeform_color_picker_button">Enter freeform color picker</string>
+    <!-- The state description for the hue slider within the freeform color picker.
+    [CHAR_LIMIT=NONE]-->
+    <string name="freeform_color_picker_hue_slider">Hue: <xliff:g name="hue_value" example="68">%1$s</xliff:g></string>
 
     <!--
     Title for a customization picker section where the user can configure the system colors by
@@ -439,6 +461,45 @@
     [CHAR LIMIT=32].
     -->
     <string name="system_colors_title">Colors</string>
+
+    <!-- Mock text on the notifications shade preview in the color picker, shown as the wifi name in
+     the wifi quick settings. [CHAR LIMIT=32] -->
+    <string name="color_picker_skeleton_shade_home">HomeStudio</string>
+
+    <!-- Mock text on the notifications shade preview in the color picker, shown as the title of the
+    wifi quick settings. [CHAR LIMIT=32] -->
+    <string name="color_picker_skeleton_shade_wifi">Wifi</string>
+
+    <!-- Mock text on the notifications shade preview in the color picker, shown in a notification.
+    [CHAR LIMIT=32] -->
+    <string name="color_picker_skeleton_shade_notification">Finalize presentation</string>
+
+    <!-- Title text on the mock widget picker preview in the color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_title">Widgets</string>
+
+    <!-- Section header title for the suggested (featured) widgets, shown in the mock widget picker
+    preview in the color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_featured_title">Featured</string>
+
+    <!-- Section header subtitle for the suggested (featured) widgets, shown in the mock widget
+    picker preview in the color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_featured_subtitle">4 widgets</string>
+
+    <!-- Label for the mock Contacts widget, shown in the mock widget picker preview in the color
+    picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_contacts">Contacts</string>
+
+    <!-- Label for the mock Google Calendar widget, shown in the mock widget picker preview in the
+    color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_calendar">Calendar</string>
+
+    <!-- Title in the mock Google Calendar widget, shown in the mock widget picker preview in the
+     color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_calendar_title">January</string>
+
+    <!-- Label for the mock Google Drive widget, shown in the mock widget picker preview in the
+    color picker. [CHAR LIMIT=32] -->
+    <string name="skeleton_widget_picker_drive">Drive</string>
 
     <!--
     Title for a customization picker section where the user can navigate to screen saver setting.
@@ -633,6 +694,51 @@
     <string name="content_description_expressive_color_option">Primary expressive theme</string>
 
     <!--
+    Label for an option in the color variant editor that applies a neutral theme style.
+    [CHAR LIMIT=16].
+    -->
+    <string name="color_variant_option_label_neutral">Neutral</string>
+
+    <!--
+    Label for an option in the color variant editor that applies a soft theme style.
+    [CHAR LIMIT=16].
+    -->
+    <string name="color_variant_option_label_soft">Soft</string>
+
+    <!--
+    Label for an option in the color variant editor that applies a bright theme style.
+    [CHAR LIMIT=16].
+    -->
+    <string name="color_variant_option_label_bright">Bright</string>
+
+    <!--
+    Label for an option in the color variant editor that applies a bold theme style.
+    [CHAR LIMIT=16].
+    -->
+    <string name="color_variant_option_label_bold">Bold</string>
+
+    <!-- Content description for a color variant editor apply button. The editor provides different
+     color scheme options for theming the device based on a user-selected color seed.
+
+     [CHAR LIMIT=NONE]
+     -->
+    <string name="color_variant_editor_apply">Apply theme style change</string>
+
+    <!-- Content description for a color variant editor revert button. The editor provides different
+     color scheme options for theming the device based on a user-selected color seed.
+
+     [CHAR LIMIT=NONE]
+     -->
+    <string name="color_variant_editor_revert">Undo theme style change</string>
+
+    <!--
+    Description shown in the freeform color editor of the system colors setting, which enables users
+    to select a hue and tone to create a custom system color.
+    [CHAR LIMIT=55].
+    -->
+    <string name="color_freeform_editor_description">Select a color</string>
+
+    <!--
     Accessibility string for a button that allows the user to select the default color for their
     lock screen clock on the device. This is shown next to other buttons that allow the user to
     select from a set of custom colors.
@@ -674,9 +780,17 @@
     <string name="clock_face_width">Clock face width</string>
 
     <!--
-    Accessibility announcement template for a numerical range.
-    %1$d is the current value, %1$d is the minimum value, %2$d is the maximum value.
-    Example: "value 3, range from 1 to 7". [CHAR LIMIT=none]
+    Accessibility announcement template for a numerical range for an enabled slider.
+    %1$d is the current value, %2$d is the minimum value, %3$d is the maximum value.
+    Example: "enabled 3, range from 1 to 7". [CHAR LIMIT=none]
     -->
-    <string name="slider_state_description_template">%1$d, range from %2$d to %3$d</string>
+    <string name="enabled_slider_state_description_template">%1$d, range from %2$d to %3$d</string>
+
+    <!--
+    Accessibility announcement template for a numerical range for a disabled slider.
+    %1$d is the current value, %2$d is the minimum value, %3$d is the maximum value.
+    Example: "disabled 3, range from 1 to 7". [CHAR LIMIT=none]
+    -->
+    <string name="disabled_slider_state_description_template">disabled, %1$d, range from %2$d to %3$d</string>
+
 </resources>

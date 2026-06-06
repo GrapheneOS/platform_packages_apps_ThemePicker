@@ -39,7 +39,7 @@
         app:layout_constraintEnd_toEndOf="@id/background"
         app:layout_constraintTop_toTopOf="@id/background"
         app:layout_constraintBottom_toBottomOf="@id/background"
-        android:tint="@color/system_on_surface"
+        android:tint="@color/materialColorOnSurface"
         android:importantForAccessibility="no" />
 
     <TextView
@@ -51,8 +51,9 @@
         app:layout_constraintTop_toBottomOf="@id/background"
         app:layout_constraintBottom_toBottomOf="parent"
         android:gravity="center_horizontal"
-        android:textColor="@color/system_on_surface"
+        android:textColor="@color/materialColorOnSurface"
         android:lines="2"
-        android:hyphenationFrequency="normal"
+        android:breakStrategy="simple"
+        android:hyphenationFrequency="none"
         android:ellipsize="end" />
 </androidx.constraintlayout.widget.ConstraintLayout>

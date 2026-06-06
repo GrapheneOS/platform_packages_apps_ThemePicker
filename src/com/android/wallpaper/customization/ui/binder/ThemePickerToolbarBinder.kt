@@ -16,9 +16,14 @@
 
 package com.android.wallpaper.customization.ui.binder
 
-import android.widget.FrameLayout
+import android.text.TextUtils
+import android.widget.TextView
 import android.widget.Toolbar
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.animation.Animator
+import androidx.core.animation.ValueAnimator
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.doOnLayout
 import androidx.core.view.isInvisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -26,6 +31,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.themepicker.R as ThemePickerR
 import com.android.wallpaper.R
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.APP_ICONS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.COLORS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.GRID
@@ -43,32 +49,41 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewMo
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOptionsViewModel
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 @Singleton
 class ThemePickerToolbarBinder
 @Inject
-constructor(private val defaultToolbarBinder: DefaultToolbarBinder) : ToolbarBinder {
+constructor(
+    private val defaultToolbarBinder: DefaultToolbarBinder,
+    private val baseFlags: BaseFlags,
+) : ToolbarBinder {
+
+    private val _toolbarHeight: MutableStateFlow<Int?> = MutableStateFlow(null)
+    private val toolbarHeight: Flow<Int> = _toolbarHeight.asStateFlow().filterNotNull()
 
     override fun bind(
-        navButton: FrameLayout,
-        toolbar: Toolbar,
-        applyButton: ApplyButton,
+        toolbarContainer: ConstraintLayout,
         viewModel: CustomizationOptionsViewModel,
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,
         onNavBack: () -> Unit,
     ) {
         defaultToolbarBinder.bind(
-            navButton,
-            toolbar,
-            applyButton,
+            toolbarContainer,
             viewModel,
             colorUpdateViewModel,
             lifecycleOwner,
             onNavBack,
         )
+
+        val toolbar: Toolbar = toolbarContainer.requireViewById(R.id.toolbar)
+        val applyButton: ApplyButton = toolbarContainer.requireViewById(R.id.apply_button)
 
         if (viewModel !is ThemePickerCustomizationOptionsViewModel) {
             throw IllegalArgumentException(
@@ -105,6 +120,12 @@ constructor(private val defaultToolbarBinder: DefaultToolbarBinder) : ToolbarBin
             lifecycleOwner = lifecycleOwner,
         )
 
+        toolbarContainer.doOnLayout {
+            if (toolbarContainer.height > 0) {
+                _toolbarHeight.value = toolbarContainer.height
+            }
+        }
+
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -132,6 +153,75 @@ constructor(private val defaultToolbarBinder: DefaultToolbarBinder) : ToolbarBin
                                 else -> R.string.app_name
                             }
                         toolbar.title = toolbar.resources.getString(stringResId)
+                        for (i in 0 until toolbar.childCount) {
+                            val child = toolbar.getChildAt(i)
+                            if (child is TextView && child.text == toolbar.title) {
+                                child.isAccessibilityHeading = true
+                                child.ellipsize = TextUtils.TruncateAt.MARQUEE
+                                child.marqueeRepeatLimit = -1
+                                child.isSelected = true
+                                break
+                            }
+                        }
+                    }
+                }
+
+                if (baseFlags.isColorPickerUpdateEnabled()) {
+                    launch {
+                        var valueAnimator: ValueAnimator? = null
+                        combine(toolbarHeight, viewModel.shouldShowToolbar) {
+                                toolbarHeight,
+                                shouldShowToolbar ->
+                                toolbarHeight to shouldShowToolbar
+                            }
+                            .collect { (toolbarHeight, shouldShowToolbar) ->
+                                val initialHeight = toolbarContainer.height
+                                val targetHeight = if (shouldShowToolbar) toolbarHeight else 0
+                                valueAnimator?.cancel()
+                                val setFinalHeight = {
+                                    if (shouldShowToolbar) {
+                                        toolbarContainer.layoutParams.height = toolbarHeight
+                                    } else {
+                                        toolbarContainer.layoutParams.height = 0
+                                    }
+                                }
+
+                                if (initialHeight != targetHeight) {
+                                    valueAnimator =
+                                        ValueAnimator.ofInt(initialHeight, targetHeight).apply {
+                                            addUpdateListener { animation ->
+                                                toolbarContainer.layoutParams.height =
+                                                    (animation as ValueAnimator).animatedValue
+                                                        as Int
+                                            }
+                                            addListener(
+                                                object : Animator.AnimatorListener {
+                                                    override fun onAnimationStart(
+                                                        animation: Animator
+                                                    ) {}
+
+                                                    override fun onAnimationEnd(
+                                                        animation: Animator
+                                                    ) {
+                                                        setFinalHeight()
+                                                    }
+
+                                                    override fun onAnimationCancel(
+                                                        animation: Animator
+                                                    ) {
+                                                        setFinalHeight()
+                                                    }
+
+                                                    override fun onAnimationRepeat(
+                                                        animation: Animator
+                                                    ) {}
+                                                }
+                                            )
+                                            duration = ANIMATION_DURATION
+                                            start()
+                                        }
+                                }
+                            }
                     }
                 }
             }

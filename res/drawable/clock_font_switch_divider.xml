@@ -21,5 +21,5 @@
     android:viewportHeight="48">
   <path
       android:pathData="M2,11C2,10.448 2.448,10 3,10C3.552,10 4,10.448 4,11V37C4,37.552 3.552,38 3,38C2.448,38 2,37.552 2,37V11Z"
-      android:fillColor="@color/system_outline"/>
+      android:fillColor="@color/materialColorOutline"/>
 </vector>

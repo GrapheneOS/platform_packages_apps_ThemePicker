@@ -49,6 +49,8 @@
     <string name="clock_font_editor_apply" msgid="5965611025879105293">"Anvend ændringerne af urets skrifttype"</string>
     <string name="clock_font_editor_revert" msgid="5307491447405753061">"Fortryd ændringerne af urets skrifttype"</string>
     <string name="clock_style_round_clock" msgid="1694787561051568664">"Rundt ur"</string>
+    <string name="clock_style_sharp_clock" msgid="1534034367317255693">"Kantet ur"</string>
+    <string name="change_clock_style_content_description" msgid="5831805715265928702">"<xliff:g id="ID_1">%1$s</xliff:g>. Tryk for at ændre urets stil."</string>
     <string name="clock_style_update_toast" msgid="6933583129162805444">"Stilen er ændret til <xliff:g id="ID_1">%1$s</xliff:g>. Tryk igen for at fortryde."</string>
     <string name="clock_style_round" msgid="261319982647730366">"runde"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"skarp"</string>
@@ -62,13 +64,15 @@
     <string name="app_icons_style_default" msgid="2568057806991656437">"Standard"</string>
     <string name="app_icons_style_minimal" msgid="4905227469969513136">"Minimal"</string>
     <string name="app_icons_shape" msgid="2539949450435849188">"Form"</string>
+    <string name="app_labels" msgid="4290052401987798752">"Appetiketter"</string>
+    <string name="app_names" msgid="708691253698583169">"Navne"</string>
+    <string name="show_app_names" msgid="522703901790555973">"Vis appnavne"</string>
     <string name="app_icons_style" msgid="993356162262531521">"Stil"</string>
     <string name="apply_theme_btn" msgid="6293081192321303991">"Anvend"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"Tryk for at redigere"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"Behold den aktuelle baggrund"</string>
     <string name="theme_preview_card_content_description" msgid="5989222908619535533">"Forhåndsvisning af stil"</string>
     <string name="grid_preview_card_content_description" msgid="8449383777584714842">"Forhåndsvisning af gitter"</string>
-    <string name="pack_theme_preview_card_content_description" msgid="4283911770796247345">"Indholdsbeskrivelse"</string>
     <string name="font_preview_content_description" msgid="128230439293337891">"Forhåndsvisning af skrifttype"</string>
     <string name="icon_preview_content_description" msgid="7761101284351952890">"Forhåndsvisning af ikon"</string>
     <string name="color_preview_content_description" msgid="4879120462082058124">"Forhåndsvisning af farve"</string>
@@ -106,7 +110,7 @@
     <string name="icon_component_title" msgid="5779787138399083903">"Vælg ikoner"</string>
     <string name="color_component_title" msgid="1194089273921078816">"Vælg farve"</string>
     <string name="shape_component_title" msgid="8366847436022025538">"Vælg form"</string>
-    <string name="name_component_title" msgid="532425087968663437">"Giv din typografi et navn"</string>
+    <string name="name_component_title" msgid="532425087968663437">"Giv din stil et navn"</string>
     <string name="icon_component_label" msgid="2625784884001407944">"Ikoner <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="delete_custom_theme_confirmation" msgid="4452137183628769394">"Vil du slette din tilpassede stil?"</string>
     <string name="delete_custom_theme_button" msgid="5102462988130208824">"Slet"</string>
@@ -130,20 +134,37 @@
     <string name="mode_disabled_msg" msgid="9196245518435936512">"Midlertidigt deaktiveret på grund af Batterisparefunktion"</string>
     <string name="themed_icon_title" msgid="7312460430471956558">"Temaikoner"</string>
     <string name="themed_icon_beta_title" msgid="5433087142610402812">"Temaikoner (beta)"</string>
-    <string name="pack_theme_title" msgid="8859400282820047298">"Titel"</string>
     <string name="beta_title" msgid="8703819523760746458">"Beta"</string>
-    <string name="theme_packs_description" msgid="7214401664119395771">"Beskrivelse"</string>
     <string name="gird_picker_entry_content_description" msgid="9087651470212293439">"Juster appgitter"</string>
     <string name="wallpaper_color_tab" msgid="1447926591721403840">"Baggrundsfarver"</string>
     <string name="wallpaper_color_subheader" msgid="4044464573669965670">"Ikoner, tekst og flere matchende farver på din baggrund"</string>
     <string name="wallpaper_color_title" msgid="5687965239180986458">"Baggrundsfarve"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"Standardfarver"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"Andre farver"</string>
+    <string name="preset_color_tab_2_desktop" msgid="7154525120740454700">"Andet"</string>
     <string name="preset_color_subheader" msgid="8230588536141279371">"Vælg farver til bl.a. ikoner og uret"</string>
     <string name="color_changed" msgid="7029571720331641235">"Farven er ændret"</string>
     <string name="adaptive_color_title" msgid="1336508599235896205">"Dynamisk"</string>
+    <string name="freeform_color_title" msgid="7237399756373189892">"Dine farver"</string>
+    <string name="freeform_color_title_desktop" msgid="7024330018915389359">"Tilpasset"</string>
+    <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Dine baggrundsfarver"</string>
+    <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"Baggrund"</string>
+    <string name="cmf_color_title" msgid="3224736567184119951">"Hardwarefarver"</string>
+    <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Hardware"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Systemfarver"</string>
+    <string name="freeform_color_picker_button" msgid="6106162554762380742">"Åbn farvevælger i frit format"</string>
+    <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Farvetone: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Farver"</string>
+    <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"Hjemmestudie"</string>
+    <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"Wi-Fi"</string>
+    <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"Færdiggør præsentation"</string>
+    <string name="skeleton_widget_picker_title" msgid="5013511124876366417">"Widgets"</string>
+    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"Udvalgt"</string>
+    <string name="skeleton_widget_picker_featured_subtitle" msgid="7012273906348224625">"4 widgets"</string>
+    <string name="skeleton_widget_picker_contacts" msgid="1780582269645729016">"Kontakter"</string>
+    <string name="skeleton_widget_picker_calendar" msgid="8710041420207821715">"Kalender"</string>
+    <string name="skeleton_widget_picker_calendar_title" msgid="6297352857318942091">"Januar"</string>
+    <string name="skeleton_widget_picker_drive" msgid="722962931985040416">"Drev"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"Pauseskærm"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"Venstre genvej"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"Højre genvej"</string>
@@ -170,11 +191,19 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"Primært neutralt tema"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"Primært farverigt tema"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"Primært varieret tema"</string>
+    <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Neutral"</string>
+    <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Blød"</string>
+    <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Lys"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Fed"</string>
+    <string name="color_variant_editor_apply" msgid="6735218825751029812">"Anvend ændring af temastil"</string>
+    <string name="color_variant_editor_revert" msgid="1786509144393262567">"Fortryd ændring af temastil"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Vælg en farve"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"Standardfarve"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"Farvevalg <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"Stryg til venstre for at vælge en anden urskive"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"Stryg til højre for at vælge en anden urskive"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"Tilpassede urskiver"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"Bredde på urskive"</string>
-    <string name="slider_state_description_template" msgid="1028160527998877233">"%1$d, interval fra %2$d til %3$d"</string>
+    <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, interval fra %2$d til %3$d"</string>
+    <string name="disabled_slider_state_description_template" msgid="660230299054431711">"deaktiveret, %1$d, interval fra %2$d til %3$d"</string>
 </resources>

@@ -17,20 +17,20 @@ package com.android.customization.model.color
 
 import android.app.WallpaperColors
 import android.content.Context
+import android.content.theming.ThemeStyle
 import android.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import com.android.customization.model.CustomizationManager
 import com.android.customization.model.ResourceConstants.OVERLAY_CATEGORY_COLOR
 import com.android.customization.model.ResourceConstants.OVERLAY_CATEGORY_SYSTEM_PALETTE
-import com.android.customization.model.color.ColorOptionsProvider.COLOR_SOURCE_HOME
-import com.android.customization.model.color.ColorOptionsProvider.COLOR_SOURCE_PRESET
-import com.android.customization.model.color.ColorOptionsProvider.OVERLAY_COLOR_BOTH
-import com.android.customization.model.color.ColorOptionsProvider.OVERLAY_COLOR_INDEX
-import com.android.customization.model.color.ColorOptionsProvider.OVERLAY_COLOR_SOURCE
-import com.android.customization.model.color.ColorOptionsProvider.OVERLAY_THEME_STYLE
+import com.android.customization.model.color.ColorProviderUtil.COLOR_SOURCE_HOME
+import com.android.customization.model.color.ColorProviderUtil.COLOR_SOURCE_PRESET
+import com.android.customization.model.color.ColorProviderUtil.OVERLAY_COLOR_BOTH
+import com.android.customization.model.color.ColorProviderUtil.OVERLAY_COLOR_INDEX
+import com.android.customization.model.color.ColorProviderUtil.OVERLAY_COLOR_SOURCE
+import com.android.customization.model.color.ColorProviderUtil.OVERLAY_THEME_STYLE
 import com.android.customization.model.theme.OverlayManagerCompat
 import com.android.customization.picker.color.shared.model.ColorType
-import com.android.systemui.monet.Style
 import com.google.common.truth.Truth.assertThat
 import com.google.common.util.concurrent.MoreExecutors
 import org.json.JSONObject
@@ -50,7 +50,7 @@ class ColorCustomizationManagerTest {
 
     @get:Rule val rule: MockitoRule = MockitoJUnit.rule()
 
-    @Mock private lateinit var provider: ColorOptionsProvider
+    @Mock private lateinit var provider: ColorProvider
     @Mock private lateinit var mockOM: OverlayManagerCompat
 
     private lateinit var manager: ColorCustomizationManager
@@ -71,7 +71,7 @@ class ColorCustomizationManagerTest {
     @Test
     fun testParseSettings() {
         val source = COLOR_SOURCE_HOME
-        @Style.Type val style = Style.SPRITZ
+        @ThemeStyle.Type val style = ThemeStyle.SPRITZ
         val someColor = "aabbcc"
         val someOtherColor = "bbccdd"
         val settings =
@@ -79,7 +79,7 @@ class ColorCustomizationManagerTest {
                 OVERLAY_CATEGORY_SYSTEM_PALETTE to someColor,
                 OVERLAY_CATEGORY_COLOR to someOtherColor,
                 OVERLAY_COLOR_SOURCE to source,
-                OVERLAY_THEME_STYLE to Style.toString(style),
+                OVERLAY_THEME_STYLE to ThemeStyle.toString(style),
                 ColorOption.TIMESTAMP_FIELD to "12345",
             )
         val json = JSONObject(settings).toString()
@@ -87,7 +87,7 @@ class ColorCustomizationManagerTest {
         manager.parseSettings(json)
 
         assertThat(manager.currentColorSource).isEqualTo(source)
-        assertThat(manager.currentStyle).isEqualTo(Style.toString(style))
+        assertThat(manager.currentStyle).isEqualTo(ThemeStyle.toString(style))
         assertThat(manager.currentOverlays.size).isEqualTo(2)
         assertThat(manager.currentOverlays[OVERLAY_CATEGORY_COLOR]).isEqualTo(someOtherColor)
         assertThat(manager.currentOverlays[OVERLAY_CATEGORY_SYSTEM_PALETTE]).isEqualTo(someColor)
@@ -140,29 +140,31 @@ class ColorCustomizationManagerTest {
 
     private fun getPresetColorOption(index: Int): ColorOptionImpl {
         return ColorOptionImpl(
-            "fake color",
-            mapOf("fake_package" to "fake_color"),
-            /* isDefault= */ false,
-            COLOR_SOURCE_PRESET,
-            12345,
-            Style.TONAL_SPOT,
-            index,
-            ColorOptionImpl.PreviewInfo(intArrayOf(0), intArrayOf(0)),
-            ColorType.PRESET_COLOR,
+            title = "fake color",
+            source = COLOR_SOURCE_PRESET,
+            seedColors = listOf(12345),
+            style = ThemeStyle.TONAL_SPOT,
+            isThemeServiceEnabled = false,
+            overlayPackages = mapOf("fake_package" to "fake_color"),
+            isDefault = false,
+            index = index,
+            previewInfo = ColorOptionImpl.PreviewInfo(intArrayOf(0), intArrayOf(0)),
+            type = ColorType.PRESET_COLOR,
         )
     }
 
     private fun getWallpaperColorOption(index: Int): ColorOptionImpl {
         return ColorOptionImpl(
-            "fake color",
-            mapOf("fake_package" to "fake_color"),
-            /* isDefault= */ false,
-            COLOR_SOURCE_HOME,
-            12345,
-            Style.TONAL_SPOT,
-            index,
-            ColorOptionImpl.PreviewInfo(intArrayOf(0), intArrayOf(0)),
-            ColorType.WALLPAPER_COLOR,
+            title = "fake color",
+            source = COLOR_SOURCE_HOME,
+            seedColors = listOf(12345),
+            style = ThemeStyle.TONAL_SPOT,
+            isThemeServiceEnabled = false,
+            overlayPackages = mapOf("fake_package" to "fake_color"),
+            isDefault = false,
+            index = index,
+            previewInfo = ColorOptionImpl.PreviewInfo(intArrayOf(0), intArrayOf(0)),
+            type = ColorType.WALLPAPER_COLOR,
         )
     }
 

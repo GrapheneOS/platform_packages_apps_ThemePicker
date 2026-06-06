@@ -16,31 +16,24 @@
 package com.android.customization.model.color
 
 import android.app.WallpaperColors
-import android.app.WallpaperManager
 import android.content.Context
-import android.content.res.ColorStateList
 import android.content.res.Resources
-import androidx.annotation.ColorInt
-import androidx.core.graphics.ColorUtils.setAlphaComponent
+import android.content.theming.ThemeStyle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.android.customization.model.CustomizationManager.OptionsFetchedListener
 import com.android.customization.model.ResourceConstants.COLOR_BUNDLES_ARRAY_NAME
-import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_MAIN_COLOR_PREFIX
+import com.android.customization.model.ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
 import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_NAME_PREFIX
+import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX
+import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX
 import com.android.customization.model.ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX
-import com.android.customization.model.ResourceConstants.OVERLAY_CATEGORY_COLOR
-import com.android.customization.model.ResourceConstants.OVERLAY_CATEGORY_SYSTEM_PALETTE
 import com.android.customization.model.ResourcesApkProvider
-import com.android.customization.model.color.ColorOptionsProvider.COLOR_SOURCE_HOME
-import com.android.customization.model.color.ColorOptionsProvider.COLOR_SOURCE_LOCK
-import com.android.customization.model.color.ColorUtils.toColorString
+import com.android.customization.model.color.ColorProviderUtil.COLOR_SOURCE_HOME
+import com.android.customization.model.color.ColorProviderUtil.buildPresetColorSeedOption
 import com.android.customization.picker.color.shared.model.ColorType
 import com.android.systemui.monet.ColorScheme
-import com.android.systemui.monet.Style
-import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
-import com.android.wallpaper.module.InjectorProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,71 +42,73 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Default implementation of {@link ColorOptionsProvider} that reads preset colors from a stub APK.
- * TODO (b/311212666): Make [ColorProvider] and [ColorCustomizationManager] injectable
+ * Creates dynamic and preset color options. Reads preset colors from a stub APK. TODO
+ * (b/311212666): Make [ColorProvider] and [ColorCustomizationManager] injectable
  */
-class ColorProvider(private val context: Context, stubPackageName: String) :
-    ResourcesApkProvider(context, stubPackageName), ColorOptionsProvider {
+open class ColorProvider(private val context: Context, stubPackageName: String) {
 
-    companion object {
-        const val themeStyleEnabled = true
-        val styleSize = if (themeStyleEnabled) Style.values().size else 1
-        private const val TAG = "ColorProvider"
-        private const val MAX_SEED_COLORS = 4
-        private const val MAX_PRESET_COLORS = 4
-        private const val ALPHA_MASK = 0xFF
-    }
+    internal open val resourcesApkProvider = ResourcesApkProvider(context, stubPackageName)
 
     private var loaderJob: Job? = null
-    private val monetEnabled = ColorUtils.isMonetEnabled(context)
-    // TODO(b/202145216): Use style method to fetch the list of style.
-    @Style.Type
-    private var styleList =
-        if (themeStyleEnabled)
-            arrayOf(Style.TONAL_SPOT, Style.SPRITZ, Style.VIBRANT, Style.EXPRESSIVE)
-        else arrayOf(Style.TONAL_SPOT)
+    internal open val monetEnabled = ColorUtils.isMonetEnabled(context)
 
     private var monochromeBundleName: String? = null
 
     private val scope =
-        if (mContext is LifecycleOwner) {
-            mContext.lifecycleScope
+        if (context is LifecycleOwner) {
+            context.lifecycleScope
         } else {
             CoroutineScope(Dispatchers.Default + SupervisorJob())
         }
+
+    private val isColorPickerUpdateEnabled = BaseFlags.get(context).isColorPickerUpdateEnabled()
+    private val isThemeServiceEnabled = BaseFlags.get(context).isThemeServiceEnabled()
 
     private var colorsAvailable = true
     private var presetColorBundles: List<ColorOption>? = null
     private var wallpaperColorBundles: List<ColorOption>? = null
     private var homeWallpaperColors: WallpaperColors? = null
-    private var lockWallpaperColors: WallpaperColors? = null
 
-    override fun isAvailable(): Boolean {
-        return monetEnabled && super.isAvailable() && colorsAvailable
+    @ThemeStyle.Type
+    val styleList: List<Int> = ColorProviderUtil.getStyleList(isColorPickerUpdateEnabled)
+
+    fun isAvailable(): Boolean {
+        return monetEnabled && resourcesApkProvider.isAvailable && colorsAvailable
     }
 
-    override fun fetch(
+    suspend fun fetchThemeServiceCompatibleOptions(
+        homeWallpaperColors: WallpaperColors?
+    ): List<ColorOption> {
+        if (!isThemeServiceEnabled)
+            throw IllegalStateException(
+                "fetchThemeServiceCompatibleOptions should not be used when theme service flag is off"
+            )
+        val wallpaperColorsChanged = this.homeWallpaperColors != homeWallpaperColors
+        if (wallpaperColorsChanged) {
+            loadWallpaperOptions(
+                homeWallpaperColors = homeWallpaperColors,
+                isUsingThemeService = true,
+            )
+            this.homeWallpaperColors = homeWallpaperColors
+        }
+
+        loaderJob?.join()
+        if (presetColorBundles == null) {
+            loaderJob = scope.launch { loadPresetOptions(isUsingThemeService = true) }
+        }
+        loaderJob?.join()
+        return buildFinalList()
+    }
+
+    fun fetch(
         callback: OptionsFetchedListener<ColorOption>?,
         reload: Boolean,
         homeWallpaperColors: WallpaperColors?,
-        lockWallpaperColors: WallpaperColors?,
     ) {
-        val isNewPickerUi = BaseFlags.get().isNewPickerUi()
-        if (isNewPickerUi) {
-            val wallpaperColorsChanged = this.homeWallpaperColors != homeWallpaperColors
-            if (wallpaperColorsChanged || reload) {
-                loadSeedColors(homeWallpaperColors)
-                this.homeWallpaperColors = homeWallpaperColors
-            }
-        } else {
-            val wallpaperColorsChanged =
-                this.homeWallpaperColors != homeWallpaperColors ||
-                    this.lockWallpaperColors != lockWallpaperColors
-            if (wallpaperColorsChanged || reload) {
-                loadSeedColors(homeWallpaperColors, lockWallpaperColors)
-                this.homeWallpaperColors = homeWallpaperColors
-                this.lockWallpaperColors = lockWallpaperColors
-            }
+        val wallpaperColorsChanged = this.homeWallpaperColors != homeWallpaperColors
+        if (wallpaperColorsChanged || reload) {
+            loadWallpaperOptions(homeWallpaperColors)
+            this.homeWallpaperColors = homeWallpaperColors
         }
 
         scope.launch {
@@ -123,283 +118,173 @@ class ColorProvider(private val context: Context, stubPackageName: String) :
             if (presetColorBundles == null || reload) {
                 loaderJob = launch {
                     try {
-                        loadPreset(isNewPickerUi)
-                        callback?.onOptionsLoaded(buildFinalList(isNewPickerUi))
+                        loadPresetOptions()
+                        callback?.onOptionsLoaded(buildFinalList())
                     } catch (e: Throwable) {
                         colorsAvailable = false
                         callback?.onError(e)
                     }
                 }
             } else {
-                callback?.onOptionsLoaded(buildFinalList(isNewPickerUi))
+                callback?.onOptionsLoaded(buildFinalList())
             }
         }
     }
 
-    private fun isLockScreenWallpaperLastApplied(): Boolean {
-        // The WallpaperId increases every time a new wallpaper is set, so the larger wallpaper id
-        // is the most recently set wallpaper
-        val manager = WallpaperManager.getInstance(mContext)
-        return manager.getWallpaperId(WallpaperManager.FLAG_LOCK) >
-            manager.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
-    }
-
-    private fun loadSeedColors(
+    private fun loadWallpaperOptions(
         homeWallpaperColors: WallpaperColors?,
-        lockWallpaperColors: WallpaperColors? = null,
+        isUsingThemeService: Boolean = false,
     ) {
         if (homeWallpaperColors == null) return
 
-        val bundles: MutableList<ColorOption> = ArrayList()
-        val colorsPerSource =
-            if (lockWallpaperColors == null) {
-                MAX_SEED_COLORS
+        wallpaperColorBundles =
+            if (isColorPickerUpdateEnabled) {
+                buildColorSeedOptions(
+                    wallpaperColors = homeWallpaperColors,
+                    isUsingThemeService = isUsingThemeService,
+                )
             } else {
-                MAX_SEED_COLORS / 2
+                buildColorAndStyleOptions(wallpaperColors = homeWallpaperColors)
             }
-
-        if (lockWallpaperColors != null) {
-            val shouldLockColorsGoFirst = isLockScreenWallpaperLastApplied()
-            // First half of the colors
-            buildColorSeeds(
-                if (shouldLockColorsGoFirst) lockWallpaperColors else homeWallpaperColors,
-                colorsPerSource,
-                if (shouldLockColorsGoFirst) COLOR_SOURCE_LOCK else COLOR_SOURCE_HOME,
-                true,
-                bundles,
-            )
-            // Second half of the colors
-            buildColorSeeds(
-                if (shouldLockColorsGoFirst) homeWallpaperColors else lockWallpaperColors,
-                MAX_SEED_COLORS - bundles.size / styleSize,
-                if (shouldLockColorsGoFirst) COLOR_SOURCE_HOME else COLOR_SOURCE_LOCK,
-                false,
-                bundles,
-            )
-        } else {
-            buildColorSeeds(homeWallpaperColors, colorsPerSource, COLOR_SOURCE_HOME, true, bundles)
-        }
-        wallpaperColorBundles = bundles
     }
 
-    private fun buildColorSeeds(
-        wallpaperColors: WallpaperColors,
-        maxColors: Int,
-        source: String,
-        containsDefault: Boolean,
-        bundles: MutableList<ColorOption>,
-    ) {
+    private fun buildColorAndStyleOptions(
+        wallpaperColors: WallpaperColors
+    ): MutableList<ColorOption> {
+        val bundles: MutableList<ColorOption> = ArrayList()
         val seedColors = ColorScheme.getSeedColors(wallpaperColors)
-        val defaultSeed = seedColors.first()
-        buildBundle(defaultSeed, 0, containsDefault, source, bundles)
-        for ((i, colorInt) in seedColors.drop(1).take(maxColors - 1).withIndex()) {
-            buildBundle(colorInt, i + 1, false, source, bundles)
+        for ((i, colorInt) in seedColors.take(MAX_SEED_COLORS).withIndex()) {
+            // TODO(b/202145216): Measure time cost in the loop.
+            for (style in styleList) {
+                val colorOption =
+                    ColorProviderUtil.buildBundle(
+                        context = context,
+                        colors = listOf(colorInt),
+                        // Color option index value starts from 1.
+                        index = i + 1,
+                        style = style,
+                        // The first seed color is the default.
+                        isDefault = i == 0,
+                        isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
+                        isThemeServiceEnabled = isThemeServiceEnabled,
+                    )
+                bundles.add(colorOption)
+            }
         }
+        return bundles
     }
 
-    private fun buildBundle(
-        colorInt: Int,
-        i: Int,
-        isDefault: Boolean,
-        source: String,
-        bundles: MutableList<ColorOption>,
-    ) {
-        // TODO(b/202145216): Measure time cost in the loop.
-        for (style in styleList) {
-            val lightColorScheme = ColorScheme(colorInt, /* darkTheme= */ false, style)
-            val darkColorScheme = ColorScheme(colorInt, /* darkTheme= */ true, style)
-            val builder = ColorOptionImpl.Builder()
-            builder.lightColors = getLightColorPreview(lightColorScheme)
-            builder.darkColors = getDarkColorPreview(darkColorScheme)
-            builder.seedColor = colorInt
-            builder.addOverlayPackage(
-                OVERLAY_CATEGORY_SYSTEM_PALETTE,
-                if (isDefault) "" else toColorString(colorInt),
-            )
-            builder.title =
-                when (style) {
-                    Style.TONAL_SPOT ->
-                        context.getString(R.string.content_description_dynamic_color_option)
-                    Style.SPRITZ ->
-                        context.getString(R.string.content_description_neutral_color_option)
-                    Style.VIBRANT ->
-                        context.getString(R.string.content_description_vibrant_color_option)
-                    Style.EXPRESSIVE ->
-                        context.getString(R.string.content_description_expressive_color_option)
-                    else -> context.getString(R.string.content_description_dynamic_color_option)
+    private fun buildColorSeedOptions(
+        wallpaperColors: WallpaperColors,
+        isUsingThemeService: Boolean,
+    ): MutableList<ColorOption> {
+        val bundles: MutableList<ColorOption> = ArrayList()
+        val seedColors = ColorScheme.getSeedColors(wallpaperColors)
+        for ((i, colorInt) in seedColors.take(MAX_SEED_COLORS).withIndex()) {
+            // TODO (b/441279631): enable updating color titles
+            val colorOption =
+                if (isUsingThemeService) {
+                    ColorOptionImpl.buildSimplifiedSeedOption(
+                        title = "",
+                        source = COLOR_SOURCE_HOME,
+                        seedColors = listOf(colorInt),
+                        defaultStyle = ThemeStyle.TONAL_SPOT,
+                        type = ColorType.WALLPAPER_COLOR,
+                    )
+                } else {
+                    ColorProviderUtil.buildBundle(
+                        context = context,
+                        colors = listOf(colorInt),
+                        // Color option index value starts from 1.
+                        index = i + 1,
+                        style = ThemeStyle.TONAL_SPOT,
+                        // The first seed color is the default.
+                        isDefault = i == 0,
+                        isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
+                        isThemeServiceEnabled = isThemeServiceEnabled,
+                    )
                 }
-            builder.source = source
-            builder.style = style
-            // Color option index value starts from 1.
-            builder.index = i + 1
-            builder.isDefault = isDefault
-            builder.type = ColorType.WALLPAPER_COLOR
-            bundles.add(builder.build())
+            bundles.add(colorOption)
         }
+        return bundles
     }
 
-    /**
-     * Returns the light theme preview of a dynamic ColorScheme based on this order: top left, top
-     * right, bottom left, bottom right
-     *
-     * This color mapping corresponds to GM3 colors: Primary (light), Primary (light), Secondary
-     * LStar 85, and Tertiary LStar 70
-     */
-    @ColorInt
-    private fun getLightColorPreview(colorScheme: ColorScheme): IntArray {
-        return intArrayOf(
-            setAlphaComponent(colorScheme.accent1.s600, ALPHA_MASK),
-            setAlphaComponent(colorScheme.accent1.s600, ALPHA_MASK),
-            ColorStateList.valueOf(colorScheme.accent2.s500).withLStar(85f).colors[0],
-            setAlphaComponent(colorScheme.accent3.s300, ALPHA_MASK),
-        )
-    }
-
-    /**
-     * Returns the dark theme preview of a dynamic ColorScheme based on this order: top left, top
-     * right, bottom left, bottom right
-     *
-     * This color mapping corresponds to GM3 colors: Primary (dark), Primary (dark), Secondary LStar
-     * 35, and Tertiary LStar 70
-     */
-    @ColorInt
-    private fun getDarkColorPreview(colorScheme: ColorScheme): IntArray {
-        return intArrayOf(
-            setAlphaComponent(colorScheme.accent1.s200, ALPHA_MASK),
-            setAlphaComponent(colorScheme.accent1.s200, ALPHA_MASK),
-            ColorStateList.valueOf(colorScheme.accent2.s500).withLStar(35f).colors[0],
-            setAlphaComponent(colorScheme.accent3.s300, ALPHA_MASK),
-        )
-    }
-
-    /**
-     * Returns the light theme preview of a monochrome ColorScheme based on this order: top left,
-     * top right, bottom left, bottom right
-     *
-     * This color mapping corresponds to GM3 colors: Primary LStar 0, Primary LStar 0, Secondary
-     * LStar 85, and Tertiary LStar 70
-     */
-    @ColorInt
-    private fun getLightMonochromePreview(colorScheme: ColorScheme): IntArray {
-        return intArrayOf(
-            setAlphaComponent(colorScheme.accent1.s1000, ALPHA_MASK),
-            setAlphaComponent(colorScheme.accent1.s1000, ALPHA_MASK),
-            ColorStateList.valueOf(colorScheme.accent2.s500).withLStar(85f).colors[0],
-            setAlphaComponent(colorScheme.accent3.s300, ALPHA_MASK),
-        )
-    }
-
-    /**
-     * Returns the dark theme preview of a monochrome ColorScheme based on this order: top left, top
-     * right, bottom left, bottom right
-     *
-     * This color mapping corresponds to GM3 colors: Primary LStar 99, Primary LStar 99, Secondary
-     * LStar 35, and Tertiary LStar 70
-     */
-    @ColorInt
-    private fun getDarkMonochromePreview(colorScheme: ColorScheme): IntArray {
-        return intArrayOf(
-            setAlphaComponent(colorScheme.accent1.s10, ALPHA_MASK),
-            setAlphaComponent(colorScheme.accent1.s10, ALPHA_MASK),
-            ColorStateList.valueOf(colorScheme.accent2.s500).withLStar(35f).colors[0],
-            setAlphaComponent(colorScheme.accent3.s300, ALPHA_MASK),
-        )
-    }
-
-    /**
-     * Returns the light theme contrast-adjusted preview of a preset ColorScheme, based on this
-     * order: top left, top right, bottom left, bottom right
-     */
-    private fun getDarkPresetColorPreview(colorScheme: ColorScheme): IntArray {
-        val colors =
-            when (colorScheme.style) {
-                Style.FRUIT_SALAD -> intArrayOf(colorScheme.accent3.s100, colorScheme.accent1.s200)
-                else -> intArrayOf(colorScheme.accent1.s200, colorScheme.accent1.s200)
-            }
-        return intArrayOf(colors[0], colors[1], colors[0], colors[1])
-    }
-
-    /**
-     * Returns the light theme contrast-adjusted preview of a preset ColorScheme, based on this
-     * order: top left, top right, bottom left, bottom right
-     */
-    private fun getLightPresetColorPreview(colorScheme: ColorScheme): IntArray {
-        val colors =
-            when (colorScheme.style) {
-                Style.FRUIT_SALAD ->
-                    intArrayOf(
-                        colorScheme.accent3.getAtTone(450f),
-                        colorScheme.accent1.getAtTone(550f),
-                    )
-                else ->
-                    intArrayOf(
-                        colorScheme.accent1.getAtTone(450f),
-                        colorScheme.accent1.getAtTone(450f),
-                    )
-            }
-        return intArrayOf(colors[0], colors[1], colors[0], colors[1])
-    }
-
-    private suspend fun loadPreset(isNewPickerUi: Boolean) =
+    private suspend fun loadPresetOptions(isUsingThemeService: Boolean = false) =
         withContext(Dispatchers.IO) {
             val bundles: MutableList<ColorOption> = ArrayList()
 
+            if (!isAvailable()) {
+                presetColorBundles = bundles
+                loaderJob = null
+                return@withContext
+            }
+            val hardwareColors =
+                resourcesApkProvider.getItemsFromStub(COLOR_BUNDLES_HARDWARE_ARRAY_NAME)
+            val otherColors = resourcesApkProvider.getItemsFromStub(COLOR_BUNDLES_ARRAY_NAME)
             val bundleNames =
-                if (isAvailable) getItemsFromStub(COLOR_BUNDLES_ARRAY_NAME) else emptyArray()
-            // Color option index value starts from 1.
-            var index = 1
-            val maxPresetColors = if (themeStyleEnabled) bundleNames.size else MAX_PRESET_COLORS
+                if (hardwareColors != null && otherColors != null) {
+                    hardwareColors + otherColors
+                } else hardwareColors ?: otherColors ?: emptyArray()
 
             // keep track of whether monochrome is included in preset colors to determine
             // inclusion in wallpaper colors
             var hasMonochrome = false
-            for (bundleName in bundleNames.take(maxPresetColors)) {
-                if (themeStyleEnabled) {
-                    val styleName =
-                        try {
-                            getItemStringFromStub(COLOR_BUNDLE_STYLE_PREFIX, bundleName)
-                        } catch (e: Resources.NotFoundException) {
-                            null
-                        }
-                    @Style.Type
-                    val style =
-                        try {
-                            if (styleName != null) Style.valueOf(styleName) else Style.TONAL_SPOT
-                        } catch (e: IllegalArgumentException) {
-                            Style.TONAL_SPOT
-                        }
-
-                    if (style == Style.MONOCHROMATIC) {
-                        if (
-                            !InjectorProvider.getInjector()
-                                .getFlags()
-                                .isMonochromaticThemeEnabled(mContext)
-                        ) {
-                            continue
-                        }
-                        hasMonochrome = true
-                        monochromeBundleName = bundleName
+            for ((i, bundleName) in bundleNames.withIndex()) {
+                val title =
+                    resourcesApkProvider.getItemStringFromStub(COLOR_BUNDLE_NAME_PREFIX, bundleName)
+                val primaryColor =
+                    resourcesApkProvider.getItemColorFromStub(
+                        COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                        bundleName,
+                    )
+                val secondaryColor =
+                    resourcesApkProvider.getItemColorFromStub(
+                        COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
+                        bundleName,
+                    )
+                val colors =
+                    if (secondaryColor != primaryColor) {
+                        listOf(primaryColor, secondaryColor)
+                    } else listOf(primaryColor)
+                val styleName =
+                    try {
+                        resourcesApkProvider.getItemStringFromStub(
+                            COLOR_BUNDLE_STYLE_PREFIX,
+                            bundleName,
+                        )
+                    } catch (e: Resources.NotFoundException) {
+                        null
                     }
-                    bundles.add(
-                        buildPreset(
-                            bundleName = bundleName,
-                            index = index,
-                            style = style,
-                            isNewPickerUi = isNewPickerUi,
-                        )
-                    )
-                } else {
-                    bundles.add(
-                        buildPreset(
-                            bundleName = bundleName,
-                            index = index,
-                            style = null,
-                            isNewPickerUi = isNewPickerUi,
-                        )
-                    )
-                }
+                @ThemeStyle.Type
+                val style =
+                    try {
+                        if (styleName != null) ThemeStyle.valueOf(styleName)
+                        else ThemeStyle.TONAL_SPOT
+                    } catch (e: IllegalArgumentException) {
+                        ThemeStyle.TONAL_SPOT
+                    }
 
-                index++
+                if (style == ThemeStyle.MONOCHROMATIC) {
+                    hasMonochrome = true
+                    monochromeBundleName = bundleName
+                }
+                val type =
+                    if (
+                        isColorPickerUpdateEnabled && (hardwareColors?.contains(bundleName) == true)
+                    )
+                        ColorType.HARDWARE_COLOR
+                    else ColorType.PRESET_COLOR
+                bundles.add(
+                    buildPresetColorSeedOption(
+                        title = title,
+                        colors = colors,
+                        style = style,
+                        type = type,
+                        index = i,
+                        isUsingThemeService = isUsingThemeService,
+                        isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
+                    )
+                )
             }
             if (!hasMonochrome) {
                 monochromeBundleName = null
@@ -409,71 +294,40 @@ class ColorProvider(private val context: Context, stubPackageName: String) :
             loaderJob = null
         }
 
-    private fun buildPreset(
-        bundleName: String,
-        index: Int,
-        @Style.Type style: Int? = null,
-        type: ColorType = ColorType.PRESET_COLOR,
-        isNewPickerUi: Boolean,
-    ): ColorOptionImpl {
-        val builder = ColorOptionImpl.Builder()
-        builder.title = getItemStringFromStub(COLOR_BUNDLE_NAME_PREFIX, bundleName)
-        builder.index = index
-        builder.source = ColorOptionsProvider.COLOR_SOURCE_PRESET
-        builder.type = type
-        val colorFromStub = getItemColorFromStub(COLOR_BUNDLE_MAIN_COLOR_PREFIX, bundleName)
-        var darkColorScheme = ColorScheme(colorFromStub, /* darkTheme= */ true)
-        var lightColorScheme = ColorScheme(colorFromStub, /* darkTheme= */ false)
-        val lightColor = lightColorScheme.accentColor
-        val darkColor = darkColorScheme.accentColor
-        var lightColors = intArrayOf(lightColor, lightColor, lightColor, lightColor)
-        var darkColors = intArrayOf(darkColor, darkColor, darkColor, darkColor)
-        builder.seedColor = colorFromStub
-        builder.addOverlayPackage(OVERLAY_CATEGORY_COLOR, toColorString(colorFromStub))
-        builder.addOverlayPackage(OVERLAY_CATEGORY_SYSTEM_PALETTE, toColorString(colorFromStub))
-        if (style != null) {
-            builder.style = style
-
-            lightColorScheme = ColorScheme(colorFromStub, /* darkTheme= */ false, style)
-            darkColorScheme = ColorScheme(colorFromStub, /* darkTheme= */ true, style)
-
-            when (style) {
-                Style.MONOCHROMATIC -> {
-                    darkColors = getDarkMonochromePreview(darkColorScheme)
-                    lightColors = getLightMonochromePreview(lightColorScheme)
-                }
-                else -> {
-                    darkColors = getDarkPresetColorPreview(darkColorScheme)
-                    lightColors = getLightPresetColorPreview(lightColorScheme)
-                }
-            }
-        }
-        builder.lightColors = lightColors
-        builder.darkColors = darkColors
-        return builder.build()
-    }
-
-    private fun buildFinalList(isNewPickerUi: Boolean): List<ColorOption> {
+    private fun buildFinalList(): List<ColorOption> {
         val presetColors = presetColorBundles ?: emptyList()
         val wallpaperColors = wallpaperColorBundles?.toMutableList() ?: mutableListOf()
-        // Insert monochrome in the second position if it is enabled and included in preset
-        // colors
-        if (InjectorProvider.getInjector().getFlags().isMonochromaticThemeEnabled(mContext)) {
-            monochromeBundleName?.let {
-                if (wallpaperColors.isNotEmpty()) {
-                    wallpaperColors.add(
-                        1,
-                        buildPreset(
-                            bundleName = it,
-                            index = -1,
-                            style = Style.MONOCHROMATIC,
-                            type = ColorType.WALLPAPER_COLOR,
-                            isNewPickerUi = isNewPickerUi,
-                        ),
-                    )
-                }
-            }
+        if (!isColorPickerUpdateEnabled) {
+            insertMonochrome(wallpaperColors)
         }
         return wallpaperColors + presetColors
+    }
+
+    private fun insertMonochrome(colorList: MutableList<ColorOption>) {
+        // Insert monochrome in the second position if it is enabled and included in preset
+        // colors
+        monochromeBundleName?.let {
+            val title = resourcesApkProvider.getItemStringFromStub(COLOR_BUNDLE_NAME_PREFIX, it)
+            val color =
+                resourcesApkProvider.getItemColorFromStub(COLOR_BUNDLE_PRIMARY_COLOR_PREFIX, it)
+            if (colorList.isNotEmpty()) {
+                colorList.add(
+                    1,
+                    ColorProviderUtil.buildPreset(
+                        title = title,
+                        colors = listOf(color),
+                        index = -1,
+                        style = ThemeStyle.MONOCHROMATIC,
+                        type = ColorType.WALLPAPER_COLOR,
+                        isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
+                    ),
+                )
+            }
+        }
+    }
+
+    companion object {
+        private const val TAG = "ColorProvider"
+        private const val MAX_SEED_COLORS = 4
     }
 }

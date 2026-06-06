@@ -49,6 +49,8 @@
     <string name="clock_font_editor_apply" msgid="5965611025879105293">"تطبيق التغييرات على خط الساعة"</string>
     <string name="clock_font_editor_revert" msgid="5307491447405753061">"التراجع عن التغييرات على خط الساعة"</string>
     <string name="clock_style_round_clock" msgid="1694787561051568664">"ساعة دائرية"</string>
+    <string name="clock_style_sharp_clock" msgid="1534034367317255693">"ساعة ذات حواف حادة"</string>
+    <string name="change_clock_style_content_description" msgid="5831805715265928702">"‫<xliff:g id="ID_1">%1$s</xliff:g>، يمكنك تغيير نمط الساعة بالنقر عليها."</string>
     <string name="clock_style_update_toast" msgid="6933583129162805444">"تم تغيير النمط إلى <xliff:g id="ID_1">%1$s</xliff:g>. ويمكنك النقر مرة أخرى للتراجع."</string>
     <string name="clock_style_round" msgid="261319982647730366">"مستدير"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"مستقيم"</string>
@@ -62,13 +64,15 @@
     <string name="app_icons_style_default" msgid="2568057806991656437">"تلقائي"</string>
     <string name="app_icons_style_minimal" msgid="4905227469969513136">"مبسَّط"</string>
     <string name="app_icons_shape" msgid="2539949450435849188">"الشكل"</string>
+    <string name="app_labels" msgid="4290052401987798752">"تصنيفات التطبيقات"</string>
+    <string name="app_names" msgid="708691253698583169">"الأسماء"</string>
+    <string name="show_app_names" msgid="522703901790555973">"عرض أسماء التطبيقات"</string>
     <string name="app_icons_style" msgid="993356162262531521">"النمط"</string>
     <string name="apply_theme_btn" msgid="6293081192321303991">"تطبيق"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"انقُر للتعديل."</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"الاحتفاظ بالخلفية الحالية"</string>
     <string name="theme_preview_card_content_description" msgid="5989222908619535533">"معاينة النمط"</string>
     <string name="grid_preview_card_content_description" msgid="8449383777584714842">"معاينة الشبكة"</string>
-    <string name="pack_theme_preview_card_content_description" msgid="4283911770796247345">"وصف المحتوى"</string>
     <string name="font_preview_content_description" msgid="128230439293337891">"معاينة الخط"</string>
     <string name="icon_preview_content_description" msgid="7761101284351952890">"معاينة الرمز"</string>
     <string name="color_preview_content_description" msgid="4879120462082058124">"معاينة اللون"</string>
@@ -130,20 +134,37 @@
     <string name="mode_disabled_msg" msgid="9196245518435936512">"تم الإيقاف مؤقتًا بسبب تفعيل ميزة \"توفير شحن البطارية\"."</string>
     <string name="themed_icon_title" msgid="7312460430471956558">"رموز مستوحاة من موضوع معيّن"</string>
     <string name="themed_icon_beta_title" msgid="5433087142610402812">"رموز مستوحاة من موضوع معيّن (تجريبية)"</string>
-    <string name="pack_theme_title" msgid="8859400282820047298">"العنوان"</string>
     <string name="beta_title" msgid="8703819523760746458">"تجريبي"</string>
-    <string name="theme_packs_description" msgid="7214401664119395771">"الوصف"</string>
     <string name="gird_picker_entry_content_description" msgid="9087651470212293439">"تغيير شبكة التطبيقات"</string>
     <string name="wallpaper_color_tab" msgid="1447926591721403840">"ألوان الخلفية"</string>
     <string name="wallpaper_color_subheader" msgid="4044464573669965670">"تتطابق الرموز والنصوص والمزيد مع الألوان في الخلفية"</string>
     <string name="wallpaper_color_title" msgid="5687965239180986458">"لون الخلفية"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"الألوان الأساسية"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"ألوان أخرى"</string>
+    <string name="preset_color_tab_2_desktop" msgid="7154525120740454700">"غير ذلك"</string>
     <string name="preset_color_subheader" msgid="8230588536141279371">"يمكنك اختيار أي لون للرموز والساعة وغير ذلك"</string>
     <string name="color_changed" msgid="7029571720331641235">"تم تغيير اللون."</string>
     <string name="adaptive_color_title" msgid="1336508599235896205">"ألوان ديناميكية"</string>
+    <string name="freeform_color_title" msgid="7237399756373189892">"ألوانك"</string>
+    <string name="freeform_color_title_desktop" msgid="7024330018915389359">"مخصص"</string>
+    <string name="wallpaper_color_title_2" msgid="5292059876778066808">"ألوان الخلفية"</string>
+    <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"الخلفية"</string>
+    <string name="cmf_color_title" msgid="3224736567184119951">"ألوان الأجهزة"</string>
+    <string name="cmf_color_title_desktop" msgid="1089687868478363300">"الأجهزة"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"ألوان النظام"</string>
+    <string name="freeform_color_picker_button" msgid="6106162554762380742">"فتح علبة ألوان حرة"</string>
+    <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"درجة اللون: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"الألوان"</string>
+    <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
+    <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"شبكة Wi-Fi"</string>
+    <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"إنهاء العرض التقديمي"</string>
+    <string name="skeleton_widget_picker_title" msgid="5013511124876366417">"التطبيقات المصغَّرة"</string>
+    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"تطبيقات مصغَّرة مميّزة"</string>
+    <string name="skeleton_widget_picker_featured_subtitle" msgid="7012273906348224625">"‫٤ تطبيقات مصغَّرة"</string>
+    <string name="skeleton_widget_picker_contacts" msgid="1780582269645729016">"جهات اتصال Google"</string>
+    <string name="skeleton_widget_picker_calendar" msgid="8710041420207821715">"تقويم Google"</string>
+    <string name="skeleton_widget_picker_calendar_title" msgid="6297352857318942091">"يناير"</string>
+    <string name="skeleton_widget_picker_drive" msgid="722962931985040416">"Google Drive"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"شاشة الاستراحة"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"اختصار اليمين"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"اختصار اليسار"</string>
@@ -170,11 +191,19 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"مظهر أساسي محايد"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"مظهر أساسي نابض بالحياة"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"مظهر أساسي معبِّر"</string>
+    <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"محايد"</string>
+    <string name="color_variant_option_label_soft" msgid="5073290767548293847">"ناعم"</string>
+    <string name="color_variant_option_label_bright" msgid="3764688816491282376">"زاهٍ"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"غامق"</string>
+    <string name="color_variant_editor_apply" msgid="6735218825751029812">"تطبيق تغيير نمط المظهر"</string>
+    <string name="color_variant_editor_revert" msgid="1786509144393262567">"التراجع عن تغيير نمط المظهر"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"اختيار لون"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"خيار اللون التلقائي"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"خيار اللون <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"مرِّر سريعًا لليمين لاختيار تصميم ساعة مختلف."</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"مرِّر سريعًا لليسار لاختيار تصميم ساعة مختلف."</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"تصميمات ساعة مخصّصة"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"عرض تصميم الساعة"</string>
-    <string name="slider_state_description_template" msgid="1028160527998877233">"القيمة %1$d، تتراوح بين %2$d و%3$d"</string>
+    <string name="enabled_slider_state_description_template" msgid="110185389957126478">"القيمة %1$d، تتراوح بين %2$d و%3$d"</string>
+    <string name="disabled_slider_state_description_template" msgid="660230299054431711">"غير مفعّل، القيمة %1$d، تتراوح بين %2$d و%3$d"</string>
 </resources>

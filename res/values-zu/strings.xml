@@ -49,6 +49,8 @@
     <string name="clock_font_editor_apply" msgid="5965611025879105293">"Faka izinguquko zefonti yewashi"</string>
     <string name="clock_font_editor_revert" msgid="5307491447405753061">"Hlehlisa ushintsho lwefonti yewashi"</string>
     <string name="clock_style_round_clock" msgid="1694787561051568664">"Iwashi eliyindilinga"</string>
+    <string name="clock_style_sharp_clock" msgid="1534034367317255693">"Iwashi leSharp"</string>
+    <string name="change_clock_style_content_description" msgid="5831805715265928702">"<xliff:g id="ID_1">%1$s</xliff:g>. Thepha ukuze ushintshe isitayela sewashi."</string>
     <string name="clock_style_update_toast" msgid="6933583129162805444">"Isitayela sishintshiwe saba yi-<xliff:g id="ID_1">%1$s</xliff:g>. Phinda uthephe ukuze uhlehlise."</string>
     <string name="clock_style_round" msgid="261319982647730366">"okujikelezayo"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"i-sharp"</string>
@@ -62,13 +64,15 @@
     <string name="app_icons_style_default" msgid="2568057806991656437">"Okuzenzekelayo"</string>
     <string name="app_icons_style_minimal" msgid="4905227469969513136">"Ubuncane"</string>
     <string name="app_icons_shape" msgid="2539949450435849188">"Umumo"</string>
+    <string name="app_labels" msgid="4290052401987798752">"Amalebula e-app"</string>
+    <string name="app_names" msgid="708691253698583169">"Amagama"</string>
+    <string name="show_app_names" msgid="522703901790555973">"Bonisa amagama ama-app"</string>
     <string name="app_icons_style" msgid="993356162262531521">"Isitayela"</string>
     <string name="apply_theme_btn" msgid="6293081192321303991">"Faka"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"Thepha ukuze uhlele"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"Gcina isithombe sangemuva samanje"</string>
     <string name="theme_preview_card_content_description" msgid="5989222908619535533">"Ukubuka kuqala kwesitayela"</string>
     <string name="grid_preview_card_content_description" msgid="8449383777584714842">"Ukubuka kuqala kwe-grid"</string>
-    <string name="pack_theme_preview_card_content_description" msgid="4283911770796247345">"Incazelo Yekhontenti"</string>
     <string name="font_preview_content_description" msgid="128230439293337891">"Ukubuka kuqala ifonti"</string>
     <string name="icon_preview_content_description" msgid="7761101284351952890">"Ukubuka kuqala isithonjana"</string>
     <string name="color_preview_content_description" msgid="4879120462082058124">"Ukubuka kuqala umbala"</string>
@@ -130,20 +134,37 @@
     <string name="mode_disabled_msg" msgid="9196245518435936512">"Kukhutshaziwe okwesikhashana ngenxa Yesilondolozi Sebhethri"</string>
     <string name="themed_icon_title" msgid="7312460430471956558">"Izithonjana ezinetimu"</string>
     <string name="themed_icon_beta_title" msgid="5433087142610402812">"Izithonjana ezinetimu (i-beta)"</string>
-    <string name="pack_theme_title" msgid="8859400282820047298">"Isihloko"</string>
     <string name="beta_title" msgid="8703819523760746458">"I-beta"</string>
-    <string name="theme_packs_description" msgid="7214401664119395771">"Incazelo"</string>
     <string name="gird_picker_entry_content_description" msgid="9087651470212293439">"Shintsha igridi ye-app"</string>
     <string name="wallpaper_color_tab" msgid="1447926591721403840">"Imibala yesithombe sangemuva"</string>
     <string name="wallpaper_color_subheader" msgid="4044464573669965670">"Izithonjana, umbhalo, neminye imibala efana nesithombe sakho sangemuva"</string>
     <string name="wallpaper_color_title" msgid="5687965239180986458">"Umbala wesithombe sangemuva"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"Imibala eyisisekelo"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"Eminye imibala"</string>
+    <string name="preset_color_tab_2_desktop" msgid="7154525120740454700">"Okunye"</string>
     <string name="preset_color_subheader" msgid="8230588536141279371">"Khetha umbala wezithonjana zakho, iwashi, nokuningi"</string>
     <string name="color_changed" msgid="7029571720331641235">"Umbala ushintshiwe"</string>
     <string name="adaptive_color_title" msgid="1336508599235896205">"Okuguqukayo"</string>
+    <string name="freeform_color_title" msgid="7237399756373189892">"Imibala yakho"</string>
+    <string name="freeform_color_title_desktop" msgid="7024330018915389359">"Okomuntu ngamunye"</string>
+    <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Imibala yesithombe sakho sangemuva"</string>
+    <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"Isithombe sangemuva"</string>
+    <string name="cmf_color_title" msgid="3224736567184119951">"Imibala yehadiwe"</string>
+    <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Ihadiwe"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Imibala yesistimu"</string>
+    <string name="freeform_color_picker_button" msgid="6106162554762380742">"Ngena kusikhethi sombala esikhululekile"</string>
+    <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Hue: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Imibala"</string>
+    <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
+    <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"Wifi"</string>
+    <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"Qedela iphrezentheshini"</string>
+    <string name="skeleton_widget_picker_title" msgid="5013511124876366417">"Amawijethi"</string>
+    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"Okufakiwe"</string>
+    <string name="skeleton_widget_picker_featured_subtitle" msgid="7012273906348224625">"Amawijethi ama-4"</string>
+    <string name="skeleton_widget_picker_contacts" msgid="1780582269645729016">"Oxhumana nabo"</string>
+    <string name="skeleton_widget_picker_calendar" msgid="8710041420207821715">"Ikhalenda"</string>
+    <string name="skeleton_widget_picker_calendar_title" msgid="6297352857318942091">"Januwari"</string>
+    <string name="skeleton_widget_picker_drive" msgid="722962931985040416">"Drive"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"Isigcinisikrini"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"Isinqamuleli sangakwesokunxele"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"Isinqamuleli sangakwesokudla"</string>
@@ -170,11 +191,19 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"Itimu emaphakathi eyinhloko"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"Itimu edlidlizayo eyinhloko"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"Itimu ebizayo eyinhloko"</string>
+    <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Ngimaphakathi"</string>
+    <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Ukuthamba"</string>
+    <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Ukukhanya"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Okugqamile"</string>
+    <string name="color_variant_editor_apply" msgid="6735218825751029812">"Faka ushintsho lwesitayela setimu"</string>
+    <string name="color_variant_editor_revert" msgid="1786509144393262567">"Hlehlisa ushintsho lwesitayela setimu"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Khetha umbala"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"Okukhethwa kukho kombala okuzenzakalelayo"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"Okukhethwa kukho kombala kwe-<xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"Swayiphela kwesokunxele ukuze ukhethe ubuso bewashi obuhlukile"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"Swayiphela kwesokudla ukuze ukhethe ubuso bewashi obuhlukile"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"Amawashi Angokwezifiso"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"Ububanzi bobuso bewashi"</string>
-    <string name="slider_state_description_template" msgid="1028160527998877233">"%1$d, ibanga elisuka ku-%2$d liye ku-%3$d"</string>
+    <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ibanga elisuka ku-%2$d liye ku-%3$d"</string>
+    <string name="disabled_slider_state_description_template" msgid="660230299054431711">"kuvaliwe, %1$d, ibanga elisuka ku-%2$d liye ku-%3$d"</string>
 </resources>

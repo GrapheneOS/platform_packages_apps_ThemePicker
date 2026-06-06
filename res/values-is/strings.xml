@@ -34,7 +34,7 @@
     <string name="clock_color_orange" msgid="4175805201144275804">"Appelsínugulur"</string>
     <string name="clock_color_yellow" msgid="7391699163247349977">"Gulur"</string>
     <string name="clock_color_green" msgid="1991157556500156596">"Grænn"</string>
-    <string name="clock_color_blue" msgid="4037792003465759149">"BLÁR"</string>
+    <string name="clock_color_blue" msgid="4037792003465759149">"Blár"</string>
     <string name="clock_color_indigo" msgid="8910855386698452917">"Dimmfjólublár"</string>
     <string name="clock_color_violet" msgid="3454503847169375826">"Fjólublár"</string>
     <string name="clock_color_gray" msgid="9221530636948859231">"Grár"</string>
@@ -49,6 +49,8 @@
     <string name="clock_font_editor_apply" msgid="5965611025879105293">"Breyta leturgerð klukku"</string>
     <string name="clock_font_editor_revert" msgid="5307491447405753061">"Afturkalla breytingar á leturgerð klukku"</string>
     <string name="clock_style_round_clock" msgid="1694787561051568664">"Hringlaga klukka"</string>
+    <string name="clock_style_sharp_clock" msgid="1534034367317255693">"Beitt klukka"</string>
+    <string name="change_clock_style_content_description" msgid="5831805715265928702">"<xliff:g id="ID_1">%1$s</xliff:g>. Ýttu til að breyta stíl klukkunnar."</string>
     <string name="clock_style_update_toast" msgid="6933583129162805444">"Stíl var breytt í <xliff:g id="ID_1">%1$s</xliff:g>. Ýttu aftur til að afturkalla."</string>
     <string name="clock_style_round" msgid="261319982647730366">"hringlaga"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"skarpan"</string>
@@ -60,15 +62,17 @@
     <string name="app_icons_theme_default" msgid="4773453045331265070">"sjálfgefið"</string>
     <string name="app_icons_theme_themed" msgid="6539464818104931856">"í þema"</string>
     <string name="app_icons_style_default" msgid="2568057806991656437">"Sjálfgefið"</string>
-    <string name="app_icons_style_minimal" msgid="4905227469969513136">"Minimalískt"</string>
+    <string name="app_icons_style_minimal" msgid="4905227469969513136">"Mínimalískt"</string>
     <string name="app_icons_shape" msgid="2539949450435849188">"Form"</string>
+    <string name="app_labels" msgid="4290052401987798752">"Forritsmerki"</string>
+    <string name="app_names" msgid="708691253698583169">"Heiti"</string>
+    <string name="show_app_names" msgid="522703901790555973">"Sýna heiti forrita"</string>
     <string name="app_icons_style" msgid="993356162262531521">"Stíll"</string>
     <string name="apply_theme_btn" msgid="6293081192321303991">"Nota"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"Ýttu til að breyta"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"Halda núverandi veggfóðri"</string>
     <string name="theme_preview_card_content_description" msgid="5989222908619535533">"Forskoðun stíls"</string>
     <string name="grid_preview_card_content_description" msgid="8449383777584714842">"Forskoðun hnitanets"</string>
-    <string name="pack_theme_preview_card_content_description" msgid="4283911770796247345">"Lýsing á efni"</string>
     <string name="font_preview_content_description" msgid="128230439293337891">"Forskoðun leturgerðar"</string>
     <string name="icon_preview_content_description" msgid="7761101284351952890">"Forskoðun tákns"</string>
     <string name="color_preview_content_description" msgid="4879120462082058124">"Forskoðun litar"</string>
@@ -130,20 +134,37 @@
     <string name="mode_disabled_msg" msgid="9196245518435936512">"Slökkt tímabundið vegna rafhlöðusparnaðar"</string>
     <string name="themed_icon_title" msgid="7312460430471956558">"Þematákn"</string>
     <string name="themed_icon_beta_title" msgid="5433087142610402812">"Þematengd tákn (betaútgáfa)"</string>
-    <string name="pack_theme_title" msgid="8859400282820047298">"Titill"</string>
     <string name="beta_title" msgid="8703819523760746458">"Beta"</string>
-    <string name="theme_packs_description" msgid="7214401664119395771">"Lýsing"</string>
     <string name="gird_picker_entry_content_description" msgid="9087651470212293439">"Breyta forritatöflu"</string>
     <string name="wallpaper_color_tab" msgid="1447926591721403840">"Veggfóðurslitir"</string>
-    <string name="wallpaper_color_subheader" msgid="4044464573669965670">"Tákn, texti og fleira passar við liti veggfóðursins"</string>
+    <string name="wallpaper_color_subheader" msgid="4044464573669965670">"Tákn, texti og fleira passa við liti veggfóðursins"</string>
     <string name="wallpaper_color_title" msgid="5687965239180986458">"Veggfóðurslitur"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"Grunnlitir"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"Aðrir litir"</string>
+    <string name="preset_color_tab_2_desktop" msgid="7154525120740454700">"Annað"</string>
     <string name="preset_color_subheader" msgid="8230588536141279371">"Veldu hvaða lit sem er fyrir tákn, klukku og fleira"</string>
     <string name="color_changed" msgid="7029571720331641235">"Lit breytt"</string>
     <string name="adaptive_color_title" msgid="1336508599235896205">"Breytilegt"</string>
+    <string name="freeform_color_title" msgid="7237399756373189892">"Litirnir þínir"</string>
+    <string name="freeform_color_title_desktop" msgid="7024330018915389359">"Sérsniðið"</string>
+    <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Veggfóðurslitirnir þínir"</string>
+    <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"Veggfóður"</string>
+    <string name="cmf_color_title" msgid="3224736567184119951">"Vélbúnaðarlitir"</string>
+    <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Vélbúnaður"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Kerfislitir"</string>
+    <string name="freeform_color_picker_button" msgid="6106162554762380742">"Opna litaval með frjálsu sniði"</string>
+    <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Litblær: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Litir"</string>
+    <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
+    <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"WiFi"</string>
+    <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"Ljúka við kynningu"</string>
+    <string name="skeleton_widget_picker_title" msgid="5013511124876366417">"Græjur"</string>
+    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"Sérvalið"</string>
+    <string name="skeleton_widget_picker_featured_subtitle" msgid="7012273906348224625">"4 græjur"</string>
+    <string name="skeleton_widget_picker_contacts" msgid="1780582269645729016">"Tengiliðir"</string>
+    <string name="skeleton_widget_picker_calendar" msgid="8710041420207821715">"Dagatal"</string>
+    <string name="skeleton_widget_picker_calendar_title" msgid="6297352857318942091">"Janúar"</string>
+    <string name="skeleton_widget_picker_drive" msgid="722962931985040416">"Drive"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"Skjávari"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"Vinstri flýtilykill"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"Hægri flýtilykill"</string>
@@ -170,11 +191,19 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"Hlutlaust aðalþema"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"Líflegt aðalþema"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"Tjáningarríkt aðalþema"</string>
+    <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Hlutlaust"</string>
+    <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Mjúkt"</string>
+    <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Bjart"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Feitletur"</string>
+    <string name="color_variant_editor_apply" msgid="6735218825751029812">"Virkja breytingu á þemastíl"</string>
+    <string name="color_variant_editor_revert" msgid="1786509144393262567">"Afturkalla breytingu á þemastíl"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Veldu lit"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"Sjálfgefinn litavalkostur"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"Litavalkostur <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"Strjúktu til vinstri til að velja aðra klukku"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"Strjúktu til hægri til að velja aðra klukku"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"Sérsniðnar klukkur"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"Breidd úrskífu"</string>
-    <string name="slider_state_description_template" msgid="1028160527998877233">"%1$d, svið frá %2$d til %3$d"</string>
+    <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, frá %2$d til %3$d"</string>
+    <string name="disabled_slider_state_description_template" msgid="660230299054431711">"slökkt, %1$d, frá %2$d til %3$d"</string>
 </resources>

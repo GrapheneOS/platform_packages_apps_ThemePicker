@@ -29,7 +29,7 @@
     <string name="clock_style" msgid="6847711178193804308">"Muundo"</string>
     <string name="clock_color" msgid="8081608867289156163">"Rangi"</string>
     <string name="clock_color_title" msgid="4484141281632973058">"Rangi ya saa"</string>
-    <string name="clock_color_description" msgid="1493964392794026841">"Linganisha mandhari au uchague rangi unayopenda"</string>
+    <string name="clock_color_description" msgid="1493964392794026841">"Linganisha na mandhari au uchague rangi unayopenda"</string>
     <string name="clock_color_red" msgid="3843504214807597810">"Nyekundu"</string>
     <string name="clock_color_orange" msgid="4175805201144275804">"Rangi ya chungwa"</string>
     <string name="clock_color_yellow" msgid="7391699163247349977">"Njano"</string>
@@ -49,6 +49,8 @@
     <string name="clock_font_editor_apply" msgid="5965611025879105293">"Tumia mabadiliko ya fonti ya saa"</string>
     <string name="clock_font_editor_revert" msgid="5307491447405753061">"Tendua mabadiliko ya fonti ya saa"</string>
     <string name="clock_style_round_clock" msgid="1694787561051568664">"Saa yenye fonti za mviringo"</string>
+    <string name="clock_style_sharp_clock" msgid="1534034367317255693">"Saa yenye fonti za pembe kali"</string>
+    <string name="change_clock_style_content_description" msgid="5831805715265928702">"<xliff:g id="ID_1">%1$s</xliff:g>. Gusa ili ubadilishe muundo wa saa."</string>
     <string name="clock_style_update_toast" msgid="6933583129162805444">"Muundo umebadilishwa kuwa <xliff:g id="ID_1">%1$s</xliff:g>. Gusa tena ili utendue."</string>
     <string name="clock_style_round" msgid="261319982647730366">"mviringo"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"dhahiri"</string>
@@ -62,13 +64,15 @@
     <string name="app_icons_style_default" msgid="2568057806991656437">"Chaguomsingi"</string>
     <string name="app_icons_style_minimal" msgid="4905227469969513136">"Chache"</string>
     <string name="app_icons_shape" msgid="2539949450435849188">"Umbo"</string>
+    <string name="app_labels" msgid="4290052401987798752">"Lebo za programu"</string>
+    <string name="app_names" msgid="708691253698583169">"Majina"</string>
+    <string name="show_app_names" msgid="522703901790555973">"Onyesha majina ya programu"</string>
     <string name="app_icons_style" msgid="993356162262531521">"Muundo"</string>
     <string name="apply_theme_btn" msgid="6293081192321303991">"Tumia"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"Gusa ili ubadilishe"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"Tumia mandhari ya sasa"</string>
     <string name="theme_preview_card_content_description" msgid="5989222908619535533">"Onyesho la kukagua muundo"</string>
     <string name="grid_preview_card_content_description" msgid="8449383777584714842">"Onyesho la kukagua gridi"</string>
-    <string name="pack_theme_preview_card_content_description" msgid="4283911770796247345">"Maelezo ya Maudhui"</string>
     <string name="font_preview_content_description" msgid="128230439293337891">"Onyesho la kukagua fonti"</string>
     <string name="icon_preview_content_description" msgid="7761101284351952890">"Onyesho la kukagua aikoni"</string>
     <string name="color_preview_content_description" msgid="4879120462082058124">"Onyesho la kukagua rangi"</string>
@@ -130,20 +134,37 @@
     <string name="mode_disabled_msg" msgid="9196245518435936512">"Imezimwa kwa muda kwa sababu ya Kiokoa Betri"</string>
     <string name="themed_icon_title" msgid="7312460430471956558">"Aikoni zenye mitindo"</string>
     <string name="themed_icon_beta_title" msgid="5433087142610402812">"Aikoni zilizo na mandhari (Beta)"</string>
-    <string name="pack_theme_title" msgid="8859400282820047298">"Jina"</string>
     <string name="beta_title" msgid="8703819523760746458">"Beta"</string>
-    <string name="theme_packs_description" msgid="7214401664119395771">"Maelezo"</string>
     <string name="gird_picker_entry_content_description" msgid="9087651470212293439">"Badilisha gridi ya programu"</string>
     <string name="wallpaper_color_tab" msgid="1447926591721403840">"Rangi za mandhari"</string>
     <string name="wallpaper_color_subheader" msgid="4044464573669965670">"Aikoni, maandishi na rangi zaidi zinazolingana kwenye mandhari yako"</string>
     <string name="wallpaper_color_title" msgid="5687965239180986458">"Rangi ya mandhari"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"Rangi za msingi"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"Rangi nyinginezo"</string>
+    <string name="preset_color_tab_2_desktop" msgid="7154525120740454700">"Nyingine"</string>
     <string name="preset_color_subheader" msgid="8230588536141279371">"Chagua rangi yoyote uitumie kwenye aikoni, saa na kwingineko"</string>
     <string name="color_changed" msgid="7029571720331641235">"Rangi imebadilishwa"</string>
     <string name="adaptive_color_title" msgid="1336508599235896205">"Inayobadilika"</string>
+    <string name="freeform_color_title" msgid="7237399756373189892">"Rangi zako"</string>
+    <string name="freeform_color_title_desktop" msgid="7024330018915389359">"Maalum"</string>
+    <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Rangi za mandhari"</string>
+    <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"Mandhari"</string>
+    <string name="cmf_color_title" msgid="3224736567184119951">"Rangi za maunzi"</string>
+    <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Maunzi"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Rangi za mfumo"</string>
+    <string name="freeform_color_picker_button" msgid="6106162554762380742">"Weka kiteua rangi cha muundo huru"</string>
+    <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Rangi: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Rangi"</string>
+    <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
+    <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"Wi-Fi"</string>
+    <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"Kamilisha wasilisho"</string>
+    <string name="skeleton_widget_picker_title" msgid="5013511124876366417">"Wijeti"</string>
+    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"Zilizoangaziwa"</string>
+    <string name="skeleton_widget_picker_featured_subtitle" msgid="7012273906348224625">"Wijeti 4"</string>
+    <string name="skeleton_widget_picker_contacts" msgid="1780582269645729016">"Anwani"</string>
+    <string name="skeleton_widget_picker_calendar" msgid="8710041420207821715">"Kalenda"</string>
+    <string name="skeleton_widget_picker_calendar_title" msgid="6297352857318942091">"Januari"</string>
+    <string name="skeleton_widget_picker_drive" msgid="722962931985040416">"Hifadhi"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"Taswira ya skrini"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"Njia ya mkato ya kushoto"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"Njia ya mkato ya kulia"</string>
@@ -170,11 +191,19 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"Mandhari msingi yenye rangi zilizopoa"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"Mandhari msingi yenye rangi inayong\'aa"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"Mandhari msingi inayojidhihirisha"</string>
+    <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Wastani"</string>
+    <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Laini"</string>
+    <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Ng\'aavu"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Herufi nzito"</string>
+    <string name="color_variant_editor_apply" msgid="6735218825751029812">"Weka mabadiliko ya muundo wa mandhari"</string>
+    <string name="color_variant_editor_revert" msgid="1786509144393262567">"Tendua mabadiliko ya muundo wa mandhari"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Chagua rangi"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"Chaguo la rangi chaguomsingi"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"Chaguo la rangi ya <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"Telezesha kidole kushoto ili uchague uso tofauti wa saa"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"Telezesha kidole kulia ili uchague uso tofauti wa saa"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"Uso wa Saa"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"Upana wa sura ya saa"</string>
-    <string name="slider_state_description_template" msgid="1028160527998877233">"%1$d, kuanzia %2$d hadi %3$d"</string>
+    <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, kuanzia %2$d hadi %3$d"</string>
+    <string name="disabled_slider_state_description_template" msgid="660230299054431711">"imezimwa, %1$d, kuanzia %2$d hadi %3$d"</string>
 </resources>

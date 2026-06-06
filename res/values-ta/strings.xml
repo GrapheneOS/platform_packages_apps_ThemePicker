@@ -49,6 +49,8 @@
     <string name="clock_font_editor_apply" msgid="5965611025879105293">"கடிகார எழுத்து வடிவ மாற்றங்களைப் பயன்படுத்தும்"</string>
     <string name="clock_font_editor_revert" msgid="5307491447405753061">"கடிகார எழுத்து வடிவ மாற்றங்களைச் செயல்தவிர்க்கும்"</string>
     <string name="clock_style_round_clock" msgid="1694787561051568664">"வட்டக் கடிகாரம்"</string>
+    <string name="clock_style_sharp_clock" msgid="1534034367317255693">"கூர் வடிவ எண் கொண்ட கடிகாரம்"</string>
+    <string name="change_clock_style_content_description" msgid="5831805715265928702">"<xliff:g id="ID_1">%1$s</xliff:g>. கடிகார ஸ்டைலை மாற்ற தட்டவும்."</string>
     <string name="clock_style_update_toast" msgid="6933583129162805444">"<xliff:g id="ID_1">%1$s</xliff:g> ஸ்டைலுக்கு மாற்றப்பட்டது. செயல்தவிர்க்க மீண்டும் தட்டவும்."</string>
     <string name="clock_style_round" msgid="261319982647730366">"வட்ட"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"கூர்மை"</string>
@@ -62,13 +64,15 @@
     <string name="app_icons_style_default" msgid="2568057806991656437">"இயல்பு"</string>
     <string name="app_icons_style_minimal" msgid="4905227469969513136">"மினிமல்"</string>
     <string name="app_icons_shape" msgid="2539949450435849188">"வடிவம்"</string>
+    <string name="app_labels" msgid="4290052401987798752">"ஆப்ஸ் லேபிள்கள்"</string>
+    <string name="app_names" msgid="708691253698583169">"பெயர்கள்"</string>
+    <string name="show_app_names" msgid="522703901790555973">"ஆப்ஸ் பெயர்களைக் காட்டுதல்"</string>
     <string name="app_icons_style" msgid="993356162262531521">"ஸ்டைல்"</string>
     <string name="apply_theme_btn" msgid="6293081192321303991">"பயன்படுத்து"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"\'தீமைத்\' திருத்த தட்டவும்"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"தற்போதைய வால்பேப்பரே இருக்கட்டும்"</string>
     <string name="theme_preview_card_content_description" msgid="5989222908619535533">"ஸ்டைல் மாதிரிக்காட்சி"</string>
     <string name="grid_preview_card_content_description" msgid="8449383777584714842">"கட்ட மாதிரிக்காட்சி"</string>
-    <string name="pack_theme_preview_card_content_description" msgid="4283911770796247345">"உள்ளடக்க விளக்கம்"</string>
     <string name="font_preview_content_description" msgid="128230439293337891">"எழுத்துரு மாதிரிக்காட்சி"</string>
     <string name="icon_preview_content_description" msgid="7761101284351952890">"ஐகான் மாதிரிக்காட்சி"</string>
     <string name="color_preview_content_description" msgid="4879120462082058124">"வண்ண மாதிரிக்காட்சி"</string>
@@ -130,20 +134,37 @@
     <string name="mode_disabled_msg" msgid="9196245518435936512">"பேட்டரிச் சேமிப்பான் காரணமாகத் தற்காலிகமாக முடக்கப்பட்டுள்ளது"</string>
     <string name="themed_icon_title" msgid="7312460430471956558">"தீம் ஐகான்கள்"</string>
     <string name="themed_icon_beta_title" msgid="5433087142610402812">"தீம் ஐகான்கள் (பீட்டா)"</string>
-    <string name="pack_theme_title" msgid="8859400282820047298">"தலைப்பு"</string>
     <string name="beta_title" msgid="8703819523760746458">"பீட்டா"</string>
-    <string name="theme_packs_description" msgid="7214401664119395771">"விளக்கம்"</string>
     <string name="gird_picker_entry_content_description" msgid="9087651470212293439">"ஆப்ஸ் கட்டக் காட்சியை மாற்றும்"</string>
     <string name="wallpaper_color_tab" msgid="1447926591721403840">"வால்பேப்பர் நிறங்கள்"</string>
-    <string name="wallpaper_color_subheader" msgid="4044464573669965670">"ஐகான், உரை மற்றும் பலவற்றின் வண்ணம் வால்பேப்பருடன் பொருந்தும்"</string>
+    <string name="wallpaper_color_subheader" msgid="4044464573669965670">"ஐகான், எழுத்து மற்றும் பலவற்றின் வண்ணம் வால்பேப்பருடன் பொருந்தும்"</string>
     <string name="wallpaper_color_title" msgid="5687965239180986458">"வால்பேப்பரின் நிறம்"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"அடிப்படை வண்ணங்கள்"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"பிற வண்ணங்கள்"</string>
+    <string name="preset_color_tab_2_desktop" msgid="7154525120740454700">"மற்றவை"</string>
     <string name="preset_color_subheader" msgid="8230588536141279371">"ஐகான்கள், கடிகாரம் &amp; பலவற்றுக்கான வண்ணங்களை தேர்வுசெய்க"</string>
     <string name="color_changed" msgid="7029571720331641235">"வண்ணம் மாற்றப்பட்டது"</string>
     <string name="adaptive_color_title" msgid="1336508599235896205">"டைனமிக்"</string>
+    <string name="freeform_color_title" msgid="7237399756373189892">"உங்கள் வண்ணங்கள்"</string>
+    <string name="freeform_color_title_desktop" msgid="7024330018915389359">"பிரத்தியேகம்"</string>
+    <string name="wallpaper_color_title_2" msgid="5292059876778066808">"வால்பேப்பர் வண்ணம்"</string>
+    <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"வால்பேப்பர்"</string>
+    <string name="cmf_color_title" msgid="3224736567184119951">"வன்பொருள் வண்ணங்கள்"</string>
+    <string name="cmf_color_title_desktop" msgid="1089687868478363300">"வன்பொருள்"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"சிஸ்டம் வண்ணங்கள்"</string>
+    <string name="freeform_color_picker_button" msgid="6106162554762380742">"எந்த வண்ணத்தையும் தேர்வுசெய்யும் கருவிக்குச் செல்லும்"</string>
+    <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"வண்ணச்சாயல்: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"வண்ணங்கள்"</string>
+    <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
+    <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"வைஃபை"</string>
+    <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"விளக்கக்காட்சியை இறுதிசெய்தல்"</string>
+    <string name="skeleton_widget_picker_title" msgid="5013511124876366417">"விட்ஜெட்கள்"</string>
+    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"பரிந்துரைக்கப்படுபவை"</string>
+    <string name="skeleton_widget_picker_featured_subtitle" msgid="7012273906348224625">"4 விட்ஜெட்கள்"</string>
+    <string name="skeleton_widget_picker_contacts" msgid="1780582269645729016">"தொடர்புகள்"</string>
+    <string name="skeleton_widget_picker_calendar" msgid="8710041420207821715">"Calendar"</string>
+    <string name="skeleton_widget_picker_calendar_title" msgid="6297352857318942091">"ஜனவரி"</string>
+    <string name="skeleton_widget_picker_drive" msgid="722962931985040416">"Drive"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"ஸ்கிரீன் சேவர்"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"இடது ஷார்ட்கட்"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"வலது ஷார்ட்கட்"</string>
@@ -161,7 +182,7 @@
     <string name="keyguard_quick_affordance_two_selected_template" msgid="1757099194522296363">"<xliff:g id="FIRST">%1$s</xliff:g>, <xliff:g id="SECOND">%2$s</xliff:g>"</string>
     <string name="keyguard_quick_affordance_none_selected" msgid="8494127020144112003">"ஏதுமில்லை"</string>
     <string name="show_notifications_on_lock_screen" msgid="4157744243084646720">"பூட்டுத் திரையில் அறிவிப்புகளைக் காட்டு"</string>
-    <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"பூட்டுத் திரையில் அறிவிப்புகள்"</string>
+    <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"லாக்ஸ்கிரீனில் அறிவிப்புகள்"</string>
     <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"அறிவிப்புகள் தோன்றும் விதம் &amp; காட்ட வேண்டியவற்றை நிர்வகிக்கலாம்"</string>
     <string name="more_settings_section_title" msgid="6854797937797818510">"கூடுதல் பூட்டுத் திரை அமைப்புகள்"</string>
     <string name="more_settings_section_description" msgid="1860115709122398325">"தனியுரிமை, பாடல் விவரம் மற்றும் பல"</string>
@@ -170,11 +191,19 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"முதன்மையான நியூட்ரல் தீம்"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"முதன்மையான வர்ணஜாலத் தீம்"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"முதன்மையான எக்ஸ்பிரஸிவ் தீம்"</string>
+    <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"நடுநிலை"</string>
+    <string name="color_variant_option_label_soft" msgid="5073290767548293847">"மென்மை"</string>
+    <string name="color_variant_option_label_bright" msgid="3764688816491282376">"பிரகாசம்"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"தடிமன்"</string>
+    <string name="color_variant_editor_apply" msgid="6735218825751029812">"தீம் ஸ்டைல் மாற்றத்தைப் பயன்படுத்தும்"</string>
+    <string name="color_variant_editor_revert" msgid="1786509144393262567">"தீம் ஸ்டைல் மாற்றத்தைச் செயல்தவிர்க்கும்"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"வண்ணத்தைத் தேர்ந்தெடுக்கலாம்"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"இயல்பு வண்ண விருப்பம்"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"வண்ண விருப்பம் <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"வேறு கடிகார முகப்பைத் தேர்வுசெய்ய இடதுபக்கம் ஸ்வைப் செய்யவும்"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"வேறு கடிகார முகப்பைத் தேர்வுசெய்ய வலதுபக்கம் ஸ்வைப் செய்யவும்"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"பிரத்தியேகக் கடிகார முகப்புகள்"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"வாட்ச் முகப்பின் அகலம்"</string>
-    <string name="slider_state_description_template" msgid="1028160527998877233">"%1$d, %2$d முதல் %3$d வரையிலான வரம்பு"</string>
+    <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d முதல் %3$d வரையிலான வரம்பு"</string>
+    <string name="disabled_slider_state_description_template" msgid="660230299054431711">"முடக்கப்பட்டது, %1$d, %2$d முதல் %3$d வரையிலான வரம்பு"</string>
 </resources>

@@ -20,18 +20,19 @@ import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
 import android.database.ContentObserver
-import android.graphics.drawable.AdaptiveIconDrawable
 import android.net.Uri
+import android.stats.style.StyleEnums.APP_ICON_STYLE_THEMED
+import android.stats.style.StyleEnums.APP_ICON_STYLE_UNSPECIFIED
 import com.android.customization.module.CustomizationPreferences
+import com.android.customization.module.logging.ThemesUserEventLoggerImpl.Companion.TIMEOUT
 import com.android.customization.picker.icon.shared.model.IconStyle
 import com.android.customization.picker.icon.shared.model.IconStyleModel
 import com.android.customization.picker.icon.shared.model.ThemePickerIconStyle
 import com.android.themepicker.R
-import com.android.wallpaper.customization.ui.binder.ShapeIconViewBinder
-import com.android.wallpaper.customization.ui.view.ShapeTileDrawable
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.module.InjectorProvider
-import com.android.wallpaper.picker.common.icon.ui.viewmodel.Icon
+import com.android.wallpaper.picker.common.text.ui.viewmodel.Text
 import com.android.wallpaper.picker.di.modules.BackgroundDispatcher
 import com.android.wallpaper.util.PreviewUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -49,6 +50,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withTimeoutOrNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
@@ -75,12 +77,11 @@ constructor(
         }
         emit(previewUtils)
     }
-    val themedIconUri: Flow<Uri?> = previewUtilsFlow.map { it?.getUri(ICON_THEMED) }
 
     override val isCustomizationAvailable: Flow<Boolean> = previewUtilsFlow.map { it != null }
 
     override val isThemedIconActivated: Flow<Boolean> =
-        themedIconUri
+        previewUtilsFlow
             .flatMapLatest {
                 callbackFlow {
                     var disposableHandle: DisposableHandle? = null
@@ -88,16 +89,22 @@ constructor(
                         val contentObserver =
                             object : ContentObserver(null) {
                                 override fun onChange(selfChange: Boolean) {
-                                    trySend(getThemedIconEnabled(it))
+                                    trySend(getThemedIconEnabled(it.getUri(ICON_THEMED)))
                                 }
                             }
+                        // Icons can be set with ICON_THEMED or SET_ICON_THEMED URI
                         contentResolver.registerContentObserver(
-                            it,
+                            it.getUri(ICON_THEMED),
+                            /* notifyForDescendants= */ true,
+                            contentObserver,
+                        )
+                        contentResolver.registerContentObserver(
+                            it.getUri(SET_ICON_THEMED),
                             /* notifyForDescendants= */ true,
                             contentObserver,
                         )
 
-                        trySend(getThemedIconEnabled(it))
+                        trySend(getThemedIconEnabled(it.getUri(ICON_THEMED)))
 
                         disposableHandle = DisposableHandle {
                             contentResolver.unregisterContentObserver(contentObserver)
@@ -117,32 +124,12 @@ constructor(
             ThemePickerIconStyle.entries
                 .toList()
                 // Filter entries if themed icon is not available
-                .filter { isThemedIconAvailable || !it.getIsThemedIcon() }
+                .filter { isThemedIconAvailable || it != ThemePickerIconStyle.MONOCHROME }
                 .map { it.toIconStyleModel() }
         }
 
     private fun IconStyle.toIconStyleModel(): IconStyleModel {
-        return IconStyleModel(
-            iconStyle = this,
-            nameResId = this.nameResId,
-            icon = this.getIcon(),
-            isThemedIcon = this == ThemePickerIconStyle.MONOCHROME,
-            isExternalLink = false,
-        )
-    }
-
-    private fun IconStyle.getIcon(): Icon {
-        val previewIconPackageName = appContext.resources.getString(R.string.camera_package)
-        val appIconDrawable = ShapeIconViewBinder.loadAppIcon(appContext, previewIconPackageName)
-        return Icon.Loaded(
-            drawable =
-                ShapeTileDrawable(
-                    context = appContext,
-                    icon = appIconDrawable as? AdaptiveIconDrawable,
-                    isThemed = this == ThemePickerIconStyle.MONOCHROME,
-                ),
-            contentDescription = null,
-        )
+        return IconStyleModel(iconStyle = this, name = Text.Resource(nameResId))
     }
 
     override val selectedIconStyle =
@@ -153,7 +140,7 @@ constructor(
             }
         }
 
-    fun getThemedIconEnabled(uri: Uri): Boolean {
+    private fun getThemedIconEnabled(uri: Uri): Boolean {
         val cursor =
             contentResolver.query(
                 uri,
@@ -176,28 +163,121 @@ constructor(
         return isEnabled
     }
 
+    private fun getShouldShowAppLabels(previewUtils: PreviewUtils): Boolean {
+        val cursor =
+            contentResolver.query(
+                previewUtils.getUri(HIDE_APP_LABELS),
+                /* projection= */ null,
+                /* selection= */ null,
+                /* selectionArgs= */ null,
+                /* sortOrder= */ null,
+            )
+        var shouldHideLabels = false
+        cursor?.use {
+            if (cursor.moveToNext()) {
+                shouldHideLabels =
+                    (cursor.getInt(cursor.getColumnIndex(COL_HIDE_APP_NAMES)) == ENABLED)
+            }
+        }
+        return !shouldHideLabels
+    }
+
     override suspend fun setThemedIconEnabled(enabled: Boolean) {
-        themedIconUri.first()?.let {
+        previewUtilsFlow.first()?.let {
             val values = ContentValues()
             values.put(COL_ICON_THEMED_VALUE, enabled)
-            contentResolver.update(it, values, /* where= */ null, /* selectionArgs= */ null)
+            contentResolver.update(
+                it.getUri(ICON_THEMED),
+                values,
+                /* where= */ null,
+                /* selectionArgs= */ null,
+            )
         }
     }
 
     override suspend fun setIconStyle(iconStyle: IconStyle): Boolean {
-        themedIconUri.first()?.let {
+        previewUtilsFlow.first()?.let {
             val values = ContentValues()
             values.put(COL_ICON_THEMED_VALUE, iconStyle == ThemePickerIconStyle.MONOCHROME)
             val rowsUpdated =
-                contentResolver.update(it, values, /* where= */ null, /* selectionArgs= */ null)
+                contentResolver.update(
+                    it.getUri(ICON_THEMED),
+                    values,
+                    /* where= */ null,
+                    /* selectionArgs= */ null,
+                )
             return rowsUpdated > 0
         }
         return false
     }
 
+    override suspend fun getIconStyleForLogging(): Int {
+        if (BaseFlags.get(appContext).isExtendibleThemeManager()) {
+            val iconStyle = withTimeoutOrNull(TIMEOUT) { selectedIconStyle.first() }
+            return iconStyle?.loggingId ?: APP_ICON_STYLE_UNSPECIFIED
+        } else {
+            val isThemedIconActivated =
+                withTimeoutOrNull(TIMEOUT) { isThemedIconActivated.first() } ?: false
+            return if (isThemedIconActivated) APP_ICON_STYLE_THEMED else APP_ICON_STYLE_UNSPECIFIED
+        }
+    }
+
+    override val shouldShowAppLabels: Flow<Boolean> =
+        previewUtilsFlow
+            .flatMapLatest {
+                callbackFlow {
+                    var disposableHandle: DisposableHandle? = null
+                    if (it != null) {
+                        val contentObserver =
+                            object : ContentObserver(null) {
+                                override fun onChange(selfChange: Boolean) {
+                                    trySend(getShouldShowAppLabels(it))
+                                }
+                            }
+                        contentResolver.registerContentObserver(
+                            it.getUri(SET_HIDE_APP_LABELS),
+                            /* notifyForDescendants= */ true,
+                            contentObserver,
+                        )
+
+                        trySend(getShouldShowAppLabels(it))
+
+                        disposableHandle = DisposableHandle {
+                            contentResolver.unregisterContentObserver(contentObserver)
+                        }
+                    }
+                    awaitClose { disposableHandle?.dispose() }
+                }
+            }
+            .stateIn(
+                scope = backgroundScope,
+                started = SharingStarted.WhileSubscribed(),
+                initialValue = false,
+            )
+
+    override suspend fun setShouldShowAppLabels(shouldShowAppLabels: Boolean) {
+        previewUtilsFlow.first()?.let {
+            val values = ContentValues()
+            values.put(COL_HIDE_APP_NAMES, !shouldShowAppLabels)
+            contentResolver.update(
+                it.getUri(SET_HIDE_APP_LABELS),
+                values,
+                /* where= */ null,
+                /* selectionArgs= */ null,
+            )
+        }
+    }
+
     companion object {
         const val ICON_THEMED = "icon_themed"
+        const val SET_ICON_THEMED = "set_icon_themed"
         const val COL_ICON_THEMED_VALUE = "boolean_value"
+        // String for building uri when querying and updating the boolean to hide the app names
+        private const val HIDE_APP_LABELS = "workspace_items_label_hidden"
+        // Key for applying the boolean to hide the app names on the home screen, to the system
+        private const val SET_HIDE_APP_LABELS = "set_workspace_items_label_hidden"
+        // Key for querying the boolean to hide the app names on the home screen
+        private const val COL_HIDE_APP_NAMES = "boolean_value"
         private const val ENABLED = 1
     }
 }

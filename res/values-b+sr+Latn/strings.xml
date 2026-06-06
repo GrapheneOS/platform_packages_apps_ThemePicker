@@ -49,6 +49,8 @@
     <string name="clock_font_editor_apply" msgid="5965611025879105293">"Primenite promene fonta sata"</string>
     <string name="clock_font_editor_revert" msgid="5307491447405753061">"Opozovite promene fonta sata"</string>
     <string name="clock_style_round_clock" msgid="1694787561051568664">"Sat sa zaobljenim fontom"</string>
+    <string name="clock_style_sharp_clock" msgid="1534034367317255693">"Sat sa oštrim fontom"</string>
+    <string name="change_clock_style_content_description" msgid="5831805715265928702">"<xliff:g id="ID_1">%1$s</xliff:g>. Dodirnite da biste promenili stil sata."</string>
     <string name="clock_style_update_toast" msgid="6933583129162805444">"Stil je promenjen u <xliff:g id="ID_1">%1$s</xliff:g>. Dodirnite ponovo da biste opozvali."</string>
     <string name="clock_style_round" msgid="261319982647730366">"zaobljeno"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"oštro"</string>
@@ -62,13 +64,15 @@
     <string name="app_icons_style_default" msgid="2568057806991656437">"Podrazumevano"</string>
     <string name="app_icons_style_minimal" msgid="4905227469969513136">"Minimalno"</string>
     <string name="app_icons_shape" msgid="2539949450435849188">"Oblik"</string>
+    <string name="app_labels" msgid="4290052401987798752">"Oznake aplikacija"</string>
+    <string name="app_names" msgid="708691253698583169">"Nazivi"</string>
+    <string name="show_app_names" msgid="522703901790555973">"Prikaži nazive aplikacija"</string>
     <string name="app_icons_style" msgid="993356162262531521">"Stil"</string>
     <string name="apply_theme_btn" msgid="6293081192321303991">"Primeni"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"Dodirnite da biste izmenili"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"Zadrži aktuelnu pozadinu"</string>
     <string name="theme_preview_card_content_description" msgid="5989222908619535533">"Pregled stila"</string>
     <string name="grid_preview_card_content_description" msgid="8449383777584714842">"Pregled mreže"</string>
-    <string name="pack_theme_preview_card_content_description" msgid="4283911770796247345">"Opis sadržaja"</string>
     <string name="font_preview_content_description" msgid="128230439293337891">"Pregled fonta"</string>
     <string name="icon_preview_content_description" msgid="7761101284351952890">"Pregled ikone"</string>
     <string name="color_preview_content_description" msgid="4879120462082058124">"Pregled boje"</string>
@@ -97,7 +101,7 @@
     <string name="applied_grid_msg" msgid="3250499654436933034">"Mreža je podešena"</string>
     <string name="apply_theme_error_msg" msgid="791364062636538317">"Došlo je do problema pri primeni stila"</string>
     <string name="custom_theme_next" msgid="6235420097213197301">"Dalje"</string>
-    <string name="custom_theme_previous" msgid="4941132112640503022">"Prethodno"</string>
+    <string name="custom_theme_previous" msgid="4941132112640503022">"Nazad"</string>
     <string name="custom_theme" msgid="1618351922263478163">"Prilagođeno"</string>
     <string name="custom_theme_title" msgid="2192300350332693631">"Prilagođeno <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="custom_theme_fragment_title" msgid="6615547284702040280">"Prilagođeni stil"</string>
@@ -130,20 +134,37 @@
     <string name="mode_disabled_msg" msgid="9196245518435936512">"Privremeno je onemogućeno zbog uštede baterije"</string>
     <string name="themed_icon_title" msgid="7312460430471956558">"Tematske ikone"</string>
     <string name="themed_icon_beta_title" msgid="5433087142610402812">"Tematske ikone (beta)"</string>
-    <string name="pack_theme_title" msgid="8859400282820047298">"Naslov"</string>
     <string name="beta_title" msgid="8703819523760746458">"Beta"</string>
-    <string name="theme_packs_description" msgid="7214401664119395771">"Opis"</string>
     <string name="gird_picker_entry_content_description" msgid="9087651470212293439">"Promenite mrežu aplikacija"</string>
     <string name="wallpaper_color_tab" msgid="1447926591721403840">"Boje pozadine"</string>
     <string name="wallpaper_color_subheader" msgid="4044464573669965670">"Ikone, tekst i drugo uklapaju se sa bojama pozadine"</string>
     <string name="wallpaper_color_title" msgid="5687965239180986458">"Boja pozadine"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"Osnovne boje"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"Ostale boje"</string>
+    <string name="preset_color_tab_2_desktop" msgid="7154525120740454700">"Drugo"</string>
     <string name="preset_color_subheader" msgid="8230588536141279371">"Odaberite bilo koju boju za ikone, sat i drugo"</string>
     <string name="color_changed" msgid="7029571720331641235">"Boja je promenjena"</string>
     <string name="adaptive_color_title" msgid="1336508599235896205">"Dinamički"</string>
+    <string name="freeform_color_title" msgid="7237399756373189892">"Vaše boje"</string>
+    <string name="freeform_color_title_desktop" msgid="7024330018915389359">"Prilagođeno"</string>
+    <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Boje pozadine"</string>
+    <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"Pozadina"</string>
+    <string name="cmf_color_title" msgid="3224736567184119951">"Boje kućišta"</string>
+    <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Hardver"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Sistemske boje"</string>
+    <string name="freeform_color_picker_button" msgid="6106162554762380742">"Otvorite birač boja slobodnog oblika"</string>
+    <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Nijansa: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Boje"</string>
+    <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
+    <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"WiFi"</string>
+    <string name="color_picker_skeleton_shade_notification" msgid="2075486426589419770">"Dovršite prezentaciju"</string>
+    <string name="skeleton_widget_picker_title" msgid="5013511124876366417">"Vidžeti"</string>
+    <string name="skeleton_widget_picker_featured_title" msgid="1664931780631777047">"Istaknuto"</string>
+    <string name="skeleton_widget_picker_featured_subtitle" msgid="7012273906348224625">"4 vidžeta"</string>
+    <string name="skeleton_widget_picker_contacts" msgid="1780582269645729016">"Kontakti"</string>
+    <string name="skeleton_widget_picker_calendar" msgid="8710041420207821715">"Kalendar"</string>
+    <string name="skeleton_widget_picker_calendar_title" msgid="6297352857318942091">"Januar"</string>
+    <string name="skeleton_widget_picker_drive" msgid="722962931985040416">"Disk"</string>
     <string name="screen_saver_title" msgid="4178511806237734356">"Čuvar ekrana"</string>
     <string name="keyguard_slot_name_bottom_start" msgid="8747677880200629719">"Leva prečica"</string>
     <string name="keyguard_slot_name_bottom_end" msgid="2525487375680217083">"Desna prečica"</string>
@@ -170,11 +191,19 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"Primarna neutralna tema"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"Primarna intenzivna tema"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"Primarna ekspresivna tema"</string>
+    <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Neutralno"</string>
+    <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Meko"</string>
+    <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Svetlo"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Podebljano"</string>
+    <string name="color_variant_editor_apply" msgid="6735218825751029812">"Primeni promenu stila teme"</string>
+    <string name="color_variant_editor_revert" msgid="1786509144393262567">"Opozovi promenu stila teme"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Izaberite boju"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"Podrazumevana opcija boje"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"Opcija boje <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"Prevucite nalevo da biste odabrali drugi brojčanik"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"Prevucite nadesno da biste odabrali drugi brojčanik"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"Prilagođeni satovi"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"Širina brojčanika"</string>
-    <string name="slider_state_description_template" msgid="1028160527998877233">"%1$d, opseg od %2$d do %3$d"</string>
+    <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, opseg od %2$d do %3$d"</string>
+    <string name="disabled_slider_state_description_template" msgid="660230299054431711">"onemogućeno, %1$d, opseg od %2$d do %3$d"</string>
 </resources>

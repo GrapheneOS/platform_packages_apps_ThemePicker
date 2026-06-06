@@ -28,7 +28,6 @@
         style="@style/CustomizationOptionEntryTitleTextStyle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="@string/pack_theme_title"
         android:layout_marginEnd="@dimen/customization_option_entry_text_margin_end"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/option_entry_icon_container"
@@ -42,7 +41,6 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/customization_option_entry_text_margin_end"
-        android:text="@string/theme_packs_description"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/option_entry_icon_container"
         app:layout_constraintStart_toStartOf="parent"
@@ -56,13 +54,20 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
-
+        <ImageView
+            android:id="@+id/option_entry_icon_default"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/ic_pack_theme_24px"
+            android:contentDescription="@null"
+            android:layout_centerInParent="true"/>
         <ImageView
             android:id="@+id/option_entry_icon"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@drawable/ic_pack_theme_24px"
-            android:contentDescription="@string/pack_theme_preview_card_content_description"
+            android:visibility="invisible"
+            android:contentDescription="@null"
             android:layout_centerInParent="true"/>
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

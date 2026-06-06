@@ -18,17 +18,20 @@ package com.android.customization.picker.color.data.util
 import android.app.WallpaperColors
 import android.content.Context
 import android.content.res.Configuration
+import android.content.theming.ThemeStyle
 import android.provider.Settings
 import android.util.Log
 import com.android.customization.model.ResourceConstants
 import com.android.systemui.monet.ColorScheme
 import com.android.systemui.monet.DynamicColors
-import com.android.systemui.monet.Style
 import com.android.systemui.shared.settings.data.repository.SecureSettingsRepository
+import com.android.wallpaper.picker.di.modules.BackgroundDispatcher
 import com.google.ux.material.libmonet.dynamiccolor.DynamicColor
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -42,17 +45,16 @@ class MaterialColorsGenerator
 constructor(
     @ApplicationContext private val applicationContext: Context,
     private val secureSettingsRepository: SecureSettingsRepository,
+    @BackgroundDispatcher private val backgroundDispatcher: CoroutineDispatcher,
 ) {
     private fun addDynamicColors(
         lightColorScheme: ColorScheme,
         darkColorScheme: ColorScheme,
-        colors: MutableList<android.util.Pair<String, DynamicColor>>,
+        colors: Map<String, DynamicColor>,
         isFixed: Boolean,
         isDarkMode: Boolean,
     ): Map<Int, Int> = buildMap {
-        for (p in colors) {
-            val color = p.second as DynamicColor
-            val name = p.first
+        for ((name, color) in colors) {
             if (isFixed) {
                 put(
                     applicationContext.resources.getIdentifier(
@@ -119,9 +121,9 @@ constructor(
      *
      * @return a list of color resource IDs and a corresponding list of their color values
      */
-    fun generate(
+    suspend fun generate(
         colorSeed: Int,
-        @Style.Type style: Int,
+        @ThemeStyle.Type style: Int,
         useDarkMode: Boolean?,
     ): Pair<IntArray, IntArray> {
         val isDarkMode =
@@ -135,81 +137,75 @@ constructor(
         )
     }
 
-    private fun generate(
+    private suspend fun generate(
         lightColorScheme: ColorScheme,
         darkColorScheme: ColorScheme,
         isDarkMode: Boolean,
-    ): Pair<IntArray, IntArray> {
-        val colorMap: MutableMap<Int, Int> = mutableMapOf()
+    ): Pair<IntArray, IntArray> =
+        withContext(backgroundDispatcher) {
+            val colorMap: MutableMap<Int, Int> = mutableMapOf()
 
-        colorMap.apply {
-            putAll(
-                addDynamicColors(
-                    lightColorScheme,
-                    darkColorScheme,
-                    DynamicColors.getAllNeutralPalette(),
-                    false,
-                    isDarkMode,
+            colorMap.apply {
+                putAll(
+                    addDynamicColors(
+                        lightColorScheme,
+                        darkColorScheme,
+                        DynamicColors.getAllNeutralPalette(),
+                        false,
+                        isDarkMode,
+                    )
                 )
-            )
-            putAll(
-                addDynamicColors(
-                    lightColorScheme,
-                    darkColorScheme,
-                    DynamicColors.getAllAccentPalette(),
-                    false,
-                    isDarkMode,
+                putAll(
+                    addDynamicColors(
+                        lightColorScheme,
+                        darkColorScheme,
+                        DynamicColors.getAllAccentPalette(),
+                        false,
+                        isDarkMode,
+                    )
                 )
-            )
-            putAll(
-                addDynamicColors(
-                    lightColorScheme,
-                    darkColorScheme,
-                    DynamicColors.getAllDynamicColorsMapped(),
-                    false,
-                    isDarkMode,
+                putAll(
+                    addDynamicColors(
+                        lightColorScheme,
+                        darkColorScheme,
+                        DynamicColors.getAllDynamicColorsMapped(),
+                        false,
+                        isDarkMode,
+                    )
                 )
-            )
-            putAll(
-                addDynamicColors(
-                    lightColorScheme,
-                    darkColorScheme,
-                    DynamicColors.getFixedColorsMapped(),
-                    true,
-                    isDarkMode,
+                putAll(
+                    addDynamicColors(
+                        lightColorScheme,
+                        darkColorScheme,
+                        DynamicColors.getCustomColorsMapped(),
+                        false,
+                        isDarkMode,
+                    )
                 )
-            )
-            putAll(
-                addDynamicColors(
-                    lightColorScheme,
-                    darkColorScheme,
-                    DynamicColors.getCustomColorsMapped(),
-                    false,
-                    isDarkMode,
-                )
-            )
+            }
+
+            Pair(colorMap.keys.toIntArray(), colorMap.values.toIntArray())
         }
 
-        return Pair(colorMap.keys.toIntArray(), colorMap.values.toIntArray())
-    }
-
-    @Style.Type
+    @ThemeStyle.Type
     private suspend fun fetchThemeStyleFromSetting(): Int {
         val overlayPackageJson =
             secureSettingsRepository.getString(Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES)
         return if (!overlayPackageJson.isNullOrEmpty()) {
             try {
                 val jsonObject = JSONObject(overlayPackageJson)
-                Style.valueOf(jsonObject.getString(ResourceConstants.OVERLAY_CATEGORY_THEME_STYLE))
+                ThemeStyle.valueOf(
+                    jsonObject.getString(ResourceConstants.OVERLAY_CATEGORY_THEME_STYLE)
+                )
             } catch (e: (JSONException)) {
                 Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
-                Style.TONAL_SPOT
+                ThemeStyle.TONAL_SPOT
             } catch (e: IllegalArgumentException) {
                 Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
-                Style.TONAL_SPOT
+                ThemeStyle.TONAL_SPOT
             }
         } else {
-            Style.TONAL_SPOT
+            ThemeStyle.TONAL_SPOT
         }
     }
 

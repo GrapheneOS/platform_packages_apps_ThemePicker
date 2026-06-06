@@ -18,18 +18,20 @@ package com.android.customization.model.color;
 import static com.android.customization.model.ResourceConstants.OVERLAY_CATEGORY_COLOR;
 import static com.android.customization.model.ResourceConstants.OVERLAY_CATEGORY_SYSTEM_PALETTE;
 
+import android.annotation.Size;
 import android.content.Context;
+import android.content.theming.ThemeStyle;
 import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.ColorInt;
+import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.customization.model.CustomizationManager;
 import com.android.customization.model.CustomizationOption;
-import com.android.customization.model.color.ColorOptionsProvider.ColorSource;
+import com.android.customization.model.color.ColorProviderUtil.ColorSource;
 import com.android.customization.module.logging.ThemesUserEventLogger;
-import com.android.systemui.monet.Style;
 import com.android.themepicker.R;
 
 import org.json.JSONException;
@@ -38,6 +40,7 @@ import org.json.JSONObject;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -57,20 +60,33 @@ public abstract class ColorOption implements CustomizationOption<ColorOption> {
     protected final Map<String, String> mPackagesByCategory;
     private final String mTitle;
     private final boolean mIsDefault;
-    @Style.Type
+    @ThemeStyle.Type
     private final Integer mStyle;
     private final int mIndex;
     private CharSequence mContentDescription;
-    private final @ColorInt int mSeedColor;
+    @NonNull
+    @Size(min = 1)
+    @ColorInt
+    private final List<Integer> mSeedColors;
+
+    private final boolean mIsThemeServiceEnabled;
+    private final boolean mIsColorPickerUpdateEnabled;
 
     protected ColorOption(String title, Map<String, String> overlayPackages, boolean isDefault,
-            int seedColor, @Style.Type Integer style, int index) {
+            @NonNull @Size(min = 1) @ColorInt List<Integer> seedColors,
+            @ThemeStyle.Type Integer style, int index, boolean isThemeServiceEnabled,
+            boolean isColorPickerUpdateEnabled) {
+        if (seedColors.isEmpty()) {
+            throw new IllegalArgumentException("Seed color list cannot be empty");
+        }
         mTitle = title;
         mIsDefault = isDefault;
-        mSeedColor = seedColor;
+        mSeedColors = seedColors;
         mStyle = style;
         mIndex = index;
         mPackagesByCategory = Collections.unmodifiableMap(removeNullValues(overlayPackages));
+        mIsThemeServiceEnabled = isThemeServiceEnabled;
+        mIsColorPickerUpdateEnabled = isColorPickerUpdateEnabled;
     }
 
     @Override
@@ -84,30 +100,42 @@ public abstract class ColorOption implements CustomizationOption<ColorOption> {
 
         String currentStyle = colorManager.getCurrentStyle();
         if (TextUtils.isEmpty(currentStyle)) {
-            currentStyle = Style.toString(Style.TONAL_SPOT);
+            currentStyle = ThemeStyle.toString(ThemeStyle.TONAL_SPOT);
         }
-        boolean isCurrentStyle = TextUtils.equals(Style.toString(getStyle()), currentStyle);
+        // Style is no longer evaluated against settings if color picker update is enabled
+        boolean isCurrentStyle = mIsColorPickerUpdateEnabled || TextUtils.equals(
+                ThemeStyle.toString(getStyle()), currentStyle);
+        if (!isCurrentStyle) {
+            return false;
+        }
 
-        if (mIsDefault) {
-            String serializedOverlays = colorManager.getStoredOverlays();
-            // a default color option is active if the manager has no stored overlays or current
-            // overlays, or the stored overlay does not contain either category system palette or
-            // category color
-            return (TextUtils.isEmpty(serializedOverlays) || EMPTY_JSON.equals(serializedOverlays)
-                    || colorManager.getCurrentOverlays().isEmpty() || !(serializedOverlays.contains(
-                    OVERLAY_CATEGORY_SYSTEM_PALETTE) || serializedOverlays.contains(
-                    OVERLAY_CATEGORY_COLOR))) && isCurrentStyle;
+        String serializedOverlays = colorManager.getStoredOverlays();
+        // Color settings is empty if the manager has no stored overlays or current overlays, or the
+        // stored overlay does not contain either category system palette or category color
+        boolean isColorSettingsEmpty = (TextUtils.isEmpty(serializedOverlays)
+                || EMPTY_JSON.equals(serializedOverlays)
+                || colorManager.getCurrentOverlays().isEmpty()
+                || !(serializedOverlays.contains(OVERLAY_CATEGORY_SYSTEM_PALETTE)
+                || serializedOverlays.contains(OVERLAY_CATEGORY_COLOR)));
+        if (isColorSettingsEmpty) {
+            return mIsDefault;
+        } else if (!mIsThemeServiceEnabled && mIsDefault) {
+            // Before theme service, default options were identified purely by empty settings.
+            return false;
         } else {
             Map<String, String> currentOverlays = colorManager.getCurrentOverlays();
             String currentSource = colorManager.getCurrentColorSource();
             boolean isCurrentSource = TextUtils.isEmpty(currentSource) || getSource().equals(
                     currentSource);
-            return isCurrentSource && isCurrentStyle && mPackagesByCategory.equals(currentOverlays);
+            return isCurrentSource && mPackagesByCategory.equals(currentOverlays);
         }
     }
 
-    public @ColorInt int getSeedColor() {
-        return mSeedColor;
+    @NonNull
+    @Size(min = 1)
+    @ColorInt
+    public List<Integer> getSeedColors() {
+        return mSeedColors;
     }
 
     /**
@@ -137,7 +165,7 @@ public abstract class ColorOption implements CustomizationOption<ColorOption> {
      */
     public abstract PreviewInfo getPreviewInfo();
 
-    boolean isDefault() {
+    public boolean isDefault() {
         return mIsDefault;
     }
 
@@ -161,7 +189,7 @@ public abstract class ColorOption implements CustomizationOption<ColorOption> {
      */
     public JSONObject getJsonPackages(boolean insertTimestamp) {
         JSONObject json;
-        if (isDefault()) {
+        if (isDefault() && !mIsThemeServiceEnabled) {
             json = new JSONObject();
         } else {
             json = new JSONObject(mPackagesByCategory);
@@ -227,7 +255,7 @@ public abstract class ColorOption implements CustomizationOption<ColorOption> {
     /**
      * @return the style of this color option
      */
-    @Style.Type
+    @ThemeStyle.Type
     public Integer getStyle() {
         return mStyle;
     }

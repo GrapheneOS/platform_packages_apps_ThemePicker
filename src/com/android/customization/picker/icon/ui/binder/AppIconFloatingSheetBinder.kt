@@ -17,7 +17,6 @@
 package com.android.customization.picker.icon.ui.binder
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
@@ -37,7 +36,6 @@ import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
 import com.android.customization.picker.icon.ui.viewmodel.AppIconPickerViewModel.Tab
 import com.android.customization.picker.icon.ui.viewmodel.ShapeIconViewModel
 import com.android.themepicker.R
-import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.customization.ui.binder.FloatingSheetHeightAnimationBinder
 import com.android.wallpaper.customization.ui.binder.SwitchColorBinder
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.APP_ICONS
@@ -68,32 +66,25 @@ object AppIconFloatingSheetBinder {
         val viewModel = optionsViewModel.appIconPickerViewModel
         val isFloatingSheetActive = { optionsViewModel.selectedOption.value == APP_ICONS }
 
-        val isExtendibleThemeManager = BaseFlags.get(view.context).isExtendibleThemeManager()
         val tabs = view.requireViewById<FloatingToolbar>(R.id.floating_toolbar)
         val tabAdapter: FloatingToolbarTabAdapter?
-        if (isExtendibleThemeManager) {
-            tabs.isVisible = true
-            val tabContainer =
-                tabs.findViewById<ViewGroup>(
-                    com.android.wallpaper.R.id.floating_toolbar_tab_container
+        tabs.isVisible = true
+        val tabContainer =
+            tabs.findViewById<ViewGroup>(com.android.wallpaper.R.id.floating_toolbar_tab_container)
+        ColorUpdateBinder.bind(
+            setColor = { color ->
+                DrawableCompat.setTint(DrawableCompat.wrap(tabContainer.background), color)
+            },
+            color = colorUpdateViewModel.floatingToolbarBackground,
+            shouldAnimate = isFloatingSheetActive,
+            lifecycleOwner = lifecycleOwner,
+        )
+        tabAdapter =
+            FloatingToolbarTabAdapter(
+                    colorUpdateViewModel = WeakReference(colorUpdateViewModel),
+                    shouldAnimateColor = isFloatingSheetActive,
                 )
-            ColorUpdateBinder.bind(
-                setColor = { color ->
-                    DrawableCompat.setTint(DrawableCompat.wrap(tabContainer.background), color)
-                },
-                color = colorUpdateViewModel.floatingToolbarBackground,
-                shouldAnimate = isFloatingSheetActive,
-                lifecycleOwner = lifecycleOwner,
-            )
-            tabAdapter =
-                FloatingToolbarTabAdapter(
-                        colorUpdateViewModel = WeakReference(colorUpdateViewModel),
-                        shouldAnimateColor = isFloatingSheetActive,
-                    )
-                    .also { tabs.setAdapter(it) }
-        } else {
-            tabAdapter = null
-        }
+                .also { tabs.setAdapter(it) }
 
         val floatingSheetContainer =
             view.requireViewById<ViewGroup>(R.id.floating_sheet_content_container)
@@ -142,10 +133,6 @@ object AppIconFloatingSheetBinder {
         val styleIcon = styleOption.findViewById<View>(R.id.option_icon)
         val styleIconHeight: MutableStateFlow<Int?> = MutableStateFlow(null)
 
-        val themedIconsSwitch = view.requireViewById<MaterialSwitch>(R.id.themed_icon_toggle)
-        val themedIconEntry = view.requireViewById<ViewGroup>(R.id.themed_icon_toggle_entry)
-        val themedIconTitle = view.requireViewById<TextView>(R.id.themed_icon_toggle_title)
-        val themedIconBetaLabel = view.requireViewById<TextView>(R.id.themed_icon_beta_title)
         val showAppLabelsTitle = view.requireViewById<TextView>(R.id.show_app_labels_title)
         val showAppLabelsSwitch = view.requireViewById<MaterialSwitch>(R.id.show_app_labels_switch)
         ColorUpdateBinder.bind(
@@ -163,63 +150,61 @@ object AppIconFloatingSheetBinder {
         val floatingSheetHeights: MutableStateFlow<FloatingSheetHeightsViewModel> =
             MutableStateFlow(FloatingSheetHeightsViewModel())
 
-        if (isExtendibleThemeManager) {
-            styleContent.viewTreeObserver.addOnGlobalLayoutListener(
-                object : OnGlobalLayoutListener {
-                    override fun onGlobalLayout() {
-                        styleIconHeight.value = styleIcon.height
-                        if (
-                            styleContent.height != 0 &&
-                                floatingSheetHeights.value.styleContentHeight != styleContent.height
-                        ) {
-                            floatingSheetHeights.value =
-                                floatingSheetHeights.value.copy(
-                                    styleContentHeight = styleContent.height
-                                )
-                            // Keep the height of the style floating sheet fixed so text renders
-                            // correctly after changing tabs.
-                            styleContent.layoutParams =
-                                styleContent.layoutParams.apply { height = styleContent.height }
-                            styleContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                        }
+        styleContent.viewTreeObserver.addOnGlobalLayoutListener(
+            object : OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    styleIconHeight.value = styleIcon.height
+                    if (
+                        styleContent.height != 0 &&
+                            floatingSheetHeights.value.styleContentHeight != styleContent.height
+                    ) {
+                        floatingSheetHeights.value =
+                            floatingSheetHeights.value.copy(
+                                styleContentHeight = styleContent.height
+                            )
+                        // Keep the height of the style floating sheet fixed so text renders
+                        // correctly after changing tabs.
+                        styleContent.layoutParams =
+                            styleContent.layoutParams.apply { height = styleContent.height }
+                        styleContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
                     }
                 }
-            )
+            }
+        )
 
-            shapeContent.viewTreeObserver.addOnGlobalLayoutListener(
-                object : OnGlobalLayoutListener {
-                    override fun onGlobalLayout() {
-                        if (
-                            shapeContent.height != 0 &&
-                                floatingSheetHeights.value.shapeContentHeight != shapeContent.height
-                        ) {
-                            floatingSheetHeights.value =
-                                floatingSheetHeights.value.copy(
-                                    shapeContentHeight = shapeContent.height
-                                )
-                            shapeContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                        }
+        shapeContent.viewTreeObserver.addOnGlobalLayoutListener(
+            object : OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    if (
+                        shapeContent.height != 0 &&
+                            floatingSheetHeights.value.shapeContentHeight != shapeContent.height
+                    ) {
+                        floatingSheetHeights.value =
+                            floatingSheetHeights.value.copy(
+                                shapeContentHeight = shapeContent.height
+                            )
+                        shapeContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
                     }
                 }
-            )
+            }
+        )
 
-            labelContent.viewTreeObserver.addOnGlobalLayoutListener(
-                object : OnGlobalLayoutListener {
-                    override fun onGlobalLayout() {
-                        if (
-                            labelContent.height != 0 &&
-                                floatingSheetHeights.value.labelContentHeight != labelContent.height
-                        ) {
-                            floatingSheetHeights.value =
-                                floatingSheetHeights.value.copy(
-                                    labelContentHeight = labelContent.height
-                                )
-                            labelContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                        }
+        labelContent.viewTreeObserver.addOnGlobalLayoutListener(
+            object : OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    if (
+                        labelContent.height != 0 &&
+                            floatingSheetHeights.value.labelContentHeight != labelContent.height
+                    ) {
+                        floatingSheetHeights.value =
+                            floatingSheetHeights.value.copy(
+                                labelContentHeight = labelContent.height
+                            )
+                        labelContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
                     }
                 }
-            )
-        }
+            }
+        )
 
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -235,200 +220,104 @@ object AppIconFloatingSheetBinder {
                     }
                 }
 
-                if (isExtendibleThemeManager) {
-                    themedIconEntry.isVisible = false
-
-                    launch {
-                        viewModel.styleOptions.collect { options ->
-                            styleOptionListAdapter.setItems(options) {
-                                val indexToFocus =
-                                    options.indexOfFirst { it.isSelected.value }.coerceAtLeast(0)
-                                (styleOptionList.layoutManager as LinearLayoutManager)
-                                    .scrollToPosition(indexToFocus)
-                            }
-                        }
-                    }
-
-                    launch {
-                        combine(viewModel.styleOptions, styleIconHeight.filterNotNull(), ::Pair)
-                            .collect { (options, iconHeight) ->
-                                iconStyleViewUtil.bindListDivider(
-                                    options,
-                                    styleOptionList,
-                                    iconHeight,
-                                )
-                            }
-                    }
-
-                    launch {
-                        viewModel.tabs.collect {
-                            if (it.size > 1) {
-                                tabAdapter?.submitList(it)
-                            } else {
-                                tabs.isVisible = false
-                            }
-                        }
-                    }
-
-                    launch {
-                        val verticalPadding =
-                            view.resources.getDimensionPixelSize(
-                                R.dimen.floating_sheet_content_vertical_padding
+                launch {
+                    viewModel.styleOptions.collect { options ->
+                        styleOptionListAdapter.setItems(options) {
+                            val indexToFocus =
+                                options.indexOfFirst { it.isSelected.value }.coerceAtLeast(0)
+                            (styleOptionList.layoutManager as LinearLayoutManager).scrollToPosition(
+                                indexToFocus
                             )
-                        var currentTab: Tab? = null
-                        combine(floatingSheetHeights, viewModel.selectedTab, ::Pair).collect {
-                            (heights, selectedTab) ->
-                            val (styleContentHeight, shapeContentHeight, labelContentHeight) =
-                                heights
-                            styleContentHeight ?: return@collect
-                            shapeContentHeight ?: return@collect
-                            labelContentHeight ?: return@collect
-                            selectedTab ?: return@collect
-
-                            styleContent.isVisible = (currentTab == Tab.STYLE)
-                            shapeContent.isVisible = (currentTab == Tab.SHAPE)
-
-                            val fromHeight = floatingSheetContainer.height
-                            val toHeight =
-                                when (selectedTab) {
-                                    Tab.STYLE -> styleContentHeight
-                                    Tab.SHAPE -> shapeContentHeight
-                                    Tab.NAMES -> labelContentHeight
-                                } + 2 * verticalPadding
-                            val currentContent: View? =
-                                when (currentTab) {
-                                    Tab.STYLE -> styleContent
-                                    Tab.SHAPE -> shapeContent
-                                    Tab.NAMES -> labelContent
-                                    else -> null
-                                }
-                            val selectedContent: View =
-                                when (selectedTab) {
-                                    Tab.STYLE -> styleContent
-                                    Tab.SHAPE -> shapeContent
-                                    Tab.NAMES -> labelContent
-                                }
-                            FloatingSheetHeightAnimationBinder.bind(
-                                floatingSheetContainer,
-                                fromHeight,
-                                toHeight,
-                                currentContent,
-                                selectedContent,
-                            )
-                            currentTab = selectedTab
-                        }
-                    }
-
-                    launch {
-                        var switchBinding: SwitchColorBinder.Binding? = null
-                        viewModel.previewingShouldShowAppLabels.collect {
-                            showAppLabelsSwitch.isChecked = it
-                            switchBinding?.destroy()
-                            switchBinding =
-                                SwitchColorBinder.bind(
-                                    switch = showAppLabelsSwitch,
-                                    isChecked = it,
-                                    colorUpdateViewModel = colorUpdateViewModel,
-                                    shouldAnimateColor = isFloatingSheetActive,
-                                    lifecycleOwner = lifecycleOwner,
-                                )
-                        }
-                    }
-
-                    launch {
-                        viewModel.toggleShouldShowAppLabels.collect {
-                            showAppLabelsSwitch.setOnCheckedChangeListener { _, _ -> it.invoke() }
-                        }
-                    }
-                } else {
-                    styleContent.isVisible = false
-
-                    launch {
-                        viewModel.isShapeOptionsAvailable.collect { shapeAvailable ->
-                            shapeContent.isVisible = shapeAvailable
-                        }
-                    }
-
-                    launch {
-                        viewModel.isThemedIconAvailable.collect { isAvailable ->
-                            themedIconEntry.isVisible = isAvailable
-                            themedIconsSwitch.isEnabled = isAvailable
-                        }
-                    }
-
-                    launch {
-                        var switchBinding: SwitchColorBinder.Binding? = null
-                        var titleBinding: ColorUpdateBinder.Binding? = null
-                        viewModel.previewingIsThemeIconEnabled.collect {
-                            themedIconsSwitch.isChecked = it
-                            titleBinding?.destroy()
-                            titleBinding =
-                                bindTitleColor(
-                                    themedIconTitle,
-                                    themedIconBetaLabel,
-                                    colorUpdateViewModel,
-                                    isFloatingSheetActive,
-                                    lifecycleOwner,
-                                )
-                            switchBinding?.destroy()
-                            switchBinding =
-                                SwitchColorBinder.bind(
-                                    switch = themedIconsSwitch,
-                                    isChecked = it,
-                                    colorUpdateViewModel = colorUpdateViewModel,
-                                    shouldAnimateColor = isFloatingSheetActive,
-                                    lifecycleOwner = lifecycleOwner,
-                                )
-                        }
-                    }
-
-                    launch {
-                        viewModel.toggleThemedIcon.collect {
-                            themedIconsSwitch.setOnCheckedChangeListener { _, _ ->
-                                launch { it.invoke() }
-                            }
                         }
                     }
                 }
-            }
-        }
-    }
 
-    private fun bindTitleColor(
-        title: TextView,
-        betaLabel: TextView,
-        colorUpdateViewModel: ColorUpdateViewModel,
-        shouldAnimateColor: () -> Boolean,
-        lifecycleOwner: LifecycleOwner,
-    ): ColorUpdateBinder.Binding {
-        val titleBinding =
-            ColorUpdateBinder.bind(
-                setColor = { color -> title.setTextColor(color) },
-                color = colorUpdateViewModel.colorOnSurface,
-                shouldAnimate = shouldAnimateColor,
-                lifecycleOwner = lifecycleOwner,
-            )
-        val labelBinding =
-            ColorUpdateBinder.bind(
-                setColor = { color -> betaLabel.setTextColor(color) },
-                color = colorUpdateViewModel.colorOnPrimaryContainer,
-                shouldAnimate = shouldAnimateColor,
-                lifecycleOwner = lifecycleOwner,
-            )
-        val labelBackgroundBinding =
-            ColorUpdateBinder.bind(
-                setColor = { color ->
-                    betaLabel.background.setTintList(ColorStateList.valueOf(color))
-                },
-                color = colorUpdateViewModel.colorPrimaryContainer,
-                shouldAnimate = shouldAnimateColor,
-                lifecycleOwner = lifecycleOwner,
-            )
-        return object : ColorUpdateBinder.Binding {
-            override fun destroy() {
-                titleBinding.destroy()
-                labelBinding.destroy()
-                labelBackgroundBinding.destroy()
+                launch {
+                    combine(viewModel.styleOptions, styleIconHeight.filterNotNull(), ::Pair)
+                        .collect { (options, iconHeight) ->
+                            iconStyleViewUtil.bindListDivider(options, styleOptionList, iconHeight)
+                        }
+                }
+
+                launch {
+                    viewModel.tabs.collect {
+                        if (it.size > 1) {
+                            tabAdapter?.submitList(it)
+                        } else {
+                            tabs.isVisible = false
+                        }
+                    }
+                }
+
+                launch {
+                    val verticalPadding =
+                        view.resources.getDimensionPixelSize(
+                            R.dimen.floating_sheet_content_vertical_padding
+                        )
+                    var currentTab: Tab? = null
+                    combine(floatingSheetHeights, viewModel.selectedTab, ::Pair).collect {
+                        (heights, selectedTab) ->
+                        val (styleContentHeight, shapeContentHeight, labelContentHeight) = heights
+                        styleContentHeight ?: return@collect
+                        shapeContentHeight ?: return@collect
+                        labelContentHeight ?: return@collect
+                        selectedTab ?: return@collect
+
+                        styleContent.isVisible = (currentTab == Tab.STYLE)
+                        shapeContent.isVisible = (currentTab == Tab.SHAPE)
+
+                        val fromHeight = floatingSheetContainer.height
+                        val toHeight =
+                            when (selectedTab) {
+                                Tab.STYLE -> styleContentHeight
+                                Tab.SHAPE -> shapeContentHeight
+                                Tab.NAMES -> labelContentHeight
+                            } + 2 * verticalPadding
+                        val currentContent: View? =
+                            when (currentTab) {
+                                Tab.STYLE -> styleContent
+                                Tab.SHAPE -> shapeContent
+                                Tab.NAMES -> labelContent
+                                else -> null
+                            }
+                        val selectedContent: View =
+                            when (selectedTab) {
+                                Tab.STYLE -> styleContent
+                                Tab.SHAPE -> shapeContent
+                                Tab.NAMES -> labelContent
+                            }
+                        FloatingSheetHeightAnimationBinder.bind(
+                            floatingSheetContainer,
+                            fromHeight,
+                            toHeight,
+                            currentContent,
+                            selectedContent,
+                        )
+                        currentTab = selectedTab
+                    }
+                }
+
+                launch {
+                    var switchBinding: SwitchColorBinder.Binding? = null
+                    viewModel.previewingShouldShowAppLabels.collect {
+                        showAppLabelsSwitch.isChecked = it
+                        switchBinding?.destroy()
+                        switchBinding =
+                            SwitchColorBinder.bind(
+                                switch = showAppLabelsSwitch,
+                                isChecked = it,
+                                colorUpdateViewModel = colorUpdateViewModel,
+                                shouldAnimateColor = isFloatingSheetActive,
+                                lifecycleOwner = lifecycleOwner,
+                            )
+                    }
+                }
+
+                launch {
+                    viewModel.toggleShouldShowAppLabels.collect {
+                        showAppLabelsSwitch.setOnCheckedChangeListener { _, _ -> it.invoke() }
+                    }
+                }
             }
         }
     }

@@ -34,7 +34,6 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
-import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -90,35 +89,6 @@ constructor(
             started = SharingStarted.Lazily,
             replay = 1,
         )
-
-    //// Themed icons
-    val isThemedIconAvailable =
-        interactor.isThemedIconAvailable.shareIn(
-            scope = viewModelScope,
-            started = SharingStarted.Lazily,
-            replay = 1,
-        )
-
-    private val overridingIsThemedIconEnabled = MutableStateFlow<Boolean?>(null)
-    val isThemedIconEnabled =
-        interactor.isThemedIconEnabled.shareIn(
-            scope = viewModelScope,
-            started = SharingStarted.Lazily,
-            replay = 1,
-        )
-    val previewingIsThemeIconEnabled =
-        combine(overridingIsThemedIconEnabled, isThemedIconEnabled) {
-            overridingIsThemeIconEnabled,
-            isThemeIconEnabled ->
-            overridingIsThemeIconEnabled ?: isThemeIconEnabled
-        }
-    val toggleThemedIcon: Flow<suspend () -> Unit> =
-        previewingIsThemeIconEnabled.map {
-            {
-                val newValue = !it
-                overridingIsThemedIconEnabled.value = newValue
-            }
-        }
 
     //// Style
     val selectedIconStyle = interactor.selectedIconStyle
@@ -184,7 +154,8 @@ constructor(
 
     private val isHideAppLabelsEnabled: Boolean =
         with(BaseFlags.get(applicationContext)) {
-            isHideAppLabelEnabled() && !applicationContext.packageManager.hasSystemFeature("com.google.desktop.gms")
+            isHideAppLabelEnabled() &&
+                !applicationContext.packageManager.hasSystemFeature("com.google.desktop.gms")
         }
 
     val tabs: Flow<List<FloatingToolbarTabViewModel>> =
@@ -260,41 +231,6 @@ constructor(
             }
         }
 
-    val shapeAndThemedIconSummary: Flow<AppIconPickerSummaryViewModel> =
-        combine(selectedShape, isThemedIconEnabled, isShapeOptionsAvailable) {
-            selectedShape,
-            isThemedIconEnabled,
-            isShapeOptionsAvailable ->
-            val selectedShapeString =
-                if (isShapeOptionsAvailable) selectedShape.text.asString(applicationContext) else ""
-            val appIconThemeString =
-                if (isThemedIconEnabled) {
-                    applicationContext.getString(R.string.app_icons_theme_themed)
-                } else {
-                    applicationContext.getString(R.string.app_icons_theme_default)
-                }
-            AppIconPickerSummaryViewModel(
-                description =
-                    Text.Loaded(
-                        if (selectedShapeString.isEmpty()) {
-                            appIconThemeString.replaceFirstChar {
-                                if (it.isLowerCase()) it.titlecase(Locale.getDefault())
-                                else it.toString()
-                            }
-                        } else {
-                            applicationContext.getString(
-                                R.string.app_icons_description,
-                                selectedShapeString,
-                                appIconThemeString,
-                            )
-                        }
-                    ),
-                iconShape = selectedShape.payload,
-                icon = null,
-                isThemed = isThemedIconEnabled,
-            )
-        }
-
     val iconStyleAndShapeSummary: Flow<AppIconPickerSummaryViewModel2> =
         combine(
             selectedShape,
@@ -338,63 +274,6 @@ constructor(
                 iconShape = selectedShape.payload,
                 iconStyleModel = selectedIconStyleModel,
             )
-        }
-
-    val shapeAndThemedIconOnApply: Flow<(suspend () -> Unit)?> =
-        combine(
-            overridingShapeKey,
-            selectedShape,
-            overridingIsThemedIconEnabled,
-            isThemedIconEnabled,
-            overridingShouldShowAppLabels,
-            shouldShowAppLabels,
-        ) { args: Array<Any?> ->
-            val overridingShapeKey = args[0] as String?
-            val selectedShape = args[1] as OptionItemViewModel2<ShapeIconViewModel>
-            val overridingIsThemedIconEnabled = args[2] as Boolean?
-            val currentIsThemedIconEnabled = args[3] as Boolean
-            val overridingShouldShowAppLabels = args[4] as Boolean?
-            val shouldShowAppLabels = args[5] as Boolean
-
-            val shapeNeedsUpdate =
-                overridingShapeKey != null && overridingShapeKey != selectedShape.key.value
-            val themedIconNeedsUpdate =
-                overridingIsThemedIconEnabled != null &&
-                    overridingIsThemedIconEnabled != currentIsThemedIconEnabled
-            val shouldShowAppLabelsNeedsUpdate =
-                overridingShouldShowAppLabels != null &&
-                    overridingShouldShowAppLabels != shouldShowAppLabels
-            if (shapeNeedsUpdate || themedIconNeedsUpdate || shouldShowAppLabelsNeedsUpdate) {
-                {
-                    if (shapeNeedsUpdate) {
-                        overridingShapeKey?.let {
-                            interactor.applyShape(it)
-                            logger.logShapeApplied(it)
-                        }
-                    }
-                    if (themedIconNeedsUpdate) {
-                        coroutineScope {
-                            launch {
-                                overridingIsThemedIconEnabled?.let {
-                                    interactor.applyThemedIconEnabled(it)
-                                }
-                            }
-                            isThemedIconEnabled.drop(1).take(1).collect {
-                                return@collect
-                            }
-                            overridingIsThemedIconEnabled?.let { logger.logThemedIconApplied(it) }
-                        }
-                    }
-                    if (shouldShowAppLabelsNeedsUpdate) {
-                        overridingShouldShowAppLabels?.let {
-                            interactor.applyShouldShowAppLabels(it)
-                            // TODO(b/456634299): log apply should show app labels
-                        }
-                    }
-                }
-            } else {
-                null
-            }
         }
 
     val iconStyleAndShapeOnApply: Flow<(suspend () -> Unit)?> =
@@ -444,9 +323,8 @@ constructor(
                                 }
                             }
                             launch {
-                                val success =
-                                    overridingIconStyle?.let { interactor.applyIconStyle(it) }
-                                if (success == true) {
+                                val success = interactor.applyIconStyle(overridingIconStyle)
+                                if (success) {
                                     logger.logIconStyleApplied(overridingIconStyle.loggingId)
                                 } else {
                                     Log.w(TAG, "Apply unsuccessful, no data was updated")
@@ -459,9 +337,7 @@ constructor(
                         }
                     }
                     if (showAppLabelsNeedsUpdate) {
-                        overridingShouldShowAppLabels?.let {
-                            interactor.applyShouldShowAppLabels(it)
-                        }
+                        interactor.applyShouldShowAppLabels(overridingShouldShowAppLabels)
                     }
                 }
             } else {
@@ -470,13 +346,6 @@ constructor(
         }
 
     fun resetPreview() {
-        overridingShapeKey.value = null
-        overridingIsThemedIconEnabled.value = null
-        overridingShouldShowAppLabels.value = null
-        _selectedTab.value = Tab.STYLE
-    }
-
-    fun resetPreview2() {
         overridingShapeKey.value = null
         overridingIconStyle.value = null
         overridingShouldShowAppLabels.value = null

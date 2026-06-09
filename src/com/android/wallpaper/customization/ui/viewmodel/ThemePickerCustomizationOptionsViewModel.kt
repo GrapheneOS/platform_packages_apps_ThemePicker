@@ -111,32 +111,17 @@ constructor(
         appIconPickerViewModelFactory.create(viewModelScope = viewModelScope)
 
     override val customizationOptionsData: Flow<CustomizationOptionsData> =
-        if (BaseFlags.get(appContext).isExtendibleThemeManager()) {
-            combine(
-                gridPickerViewModel.isGridCustomizationAvailable,
-                appIconPickerViewModel.isIconStyleAvailable,
-                appIconPickerViewModel.isShapeOptionsAvailable,
-            ) { isGridCustomizationAvailable, isIconStyleAvailable, isShapeOptionsAvailable ->
-                ThemePickerCustomizationOptionsData(
-                    isGridCustomizationAvailable = isGridCustomizationAvailable,
-                    isIconStyleAvailable = isIconStyleAvailable,
-                    isShapeAvailable = isShapeOptionsAvailable,
-                    isColorCustomizationAvailable = !ActivityUtils.isSUWMode(appContext),
-                )
-            }
-        } else {
-            combine(
-                gridPickerViewModel.isGridCustomizationAvailable,
-                appIconPickerViewModel.isThemedIconAvailable,
-                appIconPickerViewModel.isShapeOptionsAvailable,
-            ) { isGridCustomizationAvailable, isThemedIconAvailable, isShapeOptionsAvailable ->
-                ThemePickerCustomizationOptionsData(
-                    isGridCustomizationAvailable = isGridCustomizationAvailable,
-                    isIconStyleAvailable = isThemedIconAvailable,
-                    isShapeAvailable = isShapeOptionsAvailable,
-                    isColorCustomizationAvailable = !ActivityUtils.isSUWMode(appContext),
-                )
-            }
+        combine(
+            gridPickerViewModel.isGridCustomizationAvailable,
+            appIconPickerViewModel.isIconStyleAvailable,
+            appIconPickerViewModel.isShapeOptionsAvailable,
+        ) { isGridCustomizationAvailable, isIconStyleAvailable, isShapeOptionsAvailable ->
+            ThemePickerCustomizationOptionsData(
+                isGridCustomizationAvailable = isGridCustomizationAvailable,
+                isIconStyleAvailable = isIconStyleAvailable,
+                isShapeAvailable = isShapeOptionsAvailable,
+                isColorCustomizationAvailable = !ActivityUtils.isSUWMode(appContext),
+            )
         }
 
     private var onApplyJob: Job? = null
@@ -218,11 +203,7 @@ constructor(
 
         keyguardQuickAffordancePickerViewModel2.resetPreview()
         gridPickerViewModel.resetPreview()
-        if (BaseFlags.get(appContext).isExtendibleThemeManager()) {
-            appIconPickerViewModel.resetPreview2()
-        } else {
-            appIconPickerViewModel.resetPreview()
-        }
+        appIconPickerViewModel.resetPreview()
         clockPickerViewModel.resetPreview()
         // resetPreview happens when transition back to the primary screen ends. Show the keyguard
         // preview renderer's smartspace and the clock.
@@ -306,12 +287,7 @@ constructor(
                     CLOCK -> clockPickerViewModel.onApply
                     SHORTCUTS -> keyguardQuickAffordancePickerViewModel2.onApply
                     GRID -> gridPickerViewModel.onApply
-                    APP_ICONS ->
-                        if (BaseFlags.get(appContext).isExtendibleThemeManager()) {
-                            appIconPickerViewModel.iconStyleAndShapeOnApply
-                        } else {
-                            appIconPickerViewModel.shapeAndThemedIconOnApply
-                        }
+                    APP_ICONS -> appIconPickerViewModel.iconStyleAndShapeOnApply
                     COLORS ->
                         combine(colorPickerViewModel2.onApply, darkModeViewModel.onApply) {
                             colorOnApply,

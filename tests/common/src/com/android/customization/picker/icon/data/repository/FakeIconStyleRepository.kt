@@ -17,12 +17,10 @@
 package com.android.customization.picker.icon.data.repository
 
 import android.content.Context
-import android.stats.style.StyleEnums.APP_ICON_STYLE_THEMED
 import android.stats.style.StyleEnums.APP_ICON_STYLE_UNSPECIFIED
 import com.android.customization.picker.icon.shared.model.IconStyle
 import com.android.customization.picker.icon.shared.model.IconStyleModel
 import com.android.customization.picker.icon.shared.model.ThemePickerIconStyle
-import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.common.text.ui.viewmodel.Text
 import com.android.wallpaper.testing.FakePreviewUtils
 import com.android.wallpaper.util.BasePreviewUtils
@@ -74,13 +72,8 @@ constructor(@ApplicationContext private val context: Context) : IconStyleReposit
     }
 
     override suspend fun getIconStyleForLogging(): Int {
-        if (BaseFlags.get(context).isExtendibleThemeManager()) {
-            val iconStyle = selectedIconStyle.value
-            return iconStyle.loggingId ?: APP_ICON_STYLE_UNSPECIFIED
-        } else {
-            val isThemedIconActivated = isThemedIconActivated.value
-            return if (isThemedIconActivated) APP_ICON_STYLE_THEMED else APP_ICON_STYLE_UNSPECIFIED
-        }
+        val iconStyle = selectedIconStyle.value
+        return iconStyle.loggingId ?: APP_ICON_STYLE_UNSPECIFIED
     }
 
     override suspend fun setThemedIconEnabled(enabled: Boolean) {

@@ -20,7 +20,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.drawable.AdaptiveIconDrawable
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
@@ -61,7 +60,6 @@ import com.android.customization.picker.color.ui.view.ColorOptionIconView
 import com.android.customization.picker.color.ui.viewmodel.ColorOptionIconViewModel
 import com.android.customization.picker.grid.ui.binder.GridFloatingSheetBinder
 import com.android.customization.picker.icon.ui.binder.AppIconFloatingSheetBinder
-import com.android.customization.picker.icon.ui.binder.ShapeIconViewBinder
 import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
 import com.android.customization.picker.quickaffordance.ui.binder.ShortcutFloatingSheetBinder
 import com.android.customization.picker.quickaffordance.ui.compose.ShortcutsFloatingSheet
@@ -460,63 +458,23 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
 
                     launch {
                         var disposableHandle: DisposableHandle? = null
-                        if (BaseFlags.get(view.context).isExtendibleThemeManager()) {
-                            optionsViewModel.appIconPickerViewModel.iconStyleAndShapeSummary
-                                .collect { summary ->
-                                    disposableHandle?.dispose()
-                                    optionAppIcons?.let { view ->
-                                        disposableHandle =
-                                            iconStyleViewUtil.bindShapeIconPreview(
-                                                view = view,
-                                                iconStyleModel = summary.iconStyleModel,
-                                                shapeIcon = summary.iconShape,
-                                                colorUpdateViewModel = colorUpdateViewModel,
-                                                shouldAnimateColor = isOnMainScreen,
-                                                lifecycleOwner = lifecycleOwner,
-                                            )
-                                    }
-                                    optionAppIconsDescription?.let {
-                                        TextViewBinder.bind(
-                                            view = it,
-                                            viewModel = summary.description,
-                                        )
-                                    }
-                                }
-                        } else {
-                            val previewIconPackageName =
-                                view.context.resources.getString(R.string.camera_package)
-                            val appIconDrawable =
-                                ShapeIconViewBinder.loadAppIcon(
-                                    view.context,
-                                    previewIconPackageName,
-                                )
-                            optionsViewModel.appIconPickerViewModel.shapeAndThemedIconSummary
-                                .collect { summary ->
-                                    disposableHandle?.dispose()
-                                    summary.iconShape?.let {
-                                        disposableHandle =
-                                            optionAppIconsIcon?.let { it1 ->
-                                                ShapeIconViewBinder
-                                                    .bindShapeAndThemedIconPreviewIcon(
-                                                        view = it1,
-                                                        appIconDrawable =
-                                                            appIconDrawable
-                                                                as? AdaptiveIconDrawable,
-                                                        shapeIcon = summary.iconShape,
-                                                        isThemed = summary.isThemed,
-                                                        colorUpdateViewModel = colorUpdateViewModel,
-                                                        shouldAnimateColor = isOnMainScreen,
-                                                        lifecycleOwner = lifecycleOwner,
-                                                    )
-                                            }
-                                    }
-                                    optionAppIconsDescription?.let {
-                                        TextViewBinder.bind(
-                                            view = it,
-                                            viewModel = summary.description,
-                                        )
-                                    }
-                                }
+                        optionsViewModel.appIconPickerViewModel.iconStyleAndShapeSummary.collect {
+                            summary ->
+                            disposableHandle?.dispose()
+                            optionAppIcons?.let { view ->
+                                disposableHandle =
+                                    iconStyleViewUtil.bindShapeIconPreview(
+                                        view = view,
+                                        iconStyleModel = summary.iconStyleModel,
+                                        shapeIcon = summary.iconShape,
+                                        colorUpdateViewModel = colorUpdateViewModel,
+                                        shouldAnimateColor = isOnMainScreen,
+                                        lifecycleOwner = lifecycleOwner,
+                                    )
+                            }
+                            optionAppIconsDescription?.let {
+                                TextViewBinder.bind(view = it, viewModel = summary.description)
+                            }
                         }
                     }
                 }

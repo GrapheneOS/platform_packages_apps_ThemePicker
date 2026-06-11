@@ -127,7 +127,9 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                 )
 
                 val interactionSource = remember { MutableInteractionSource() }
-                val colors = SliderDefaults.colors()
+                val colors =
+                    SliderDefaults.colors()
+                        .copy(inactiveTrackColor = colorScheme.surfaceContainerHigh)
                 val enabled = true
                 Slider(
                     value = 0.8f,

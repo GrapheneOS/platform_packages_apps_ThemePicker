@@ -60,6 +60,7 @@ interface CustomColorScheme {
     val surfaceDim: Color
     val surface: Color
     val surfaceContainer: Color
+    val surfaceContainerHigh: Color
     val onSurface: Color
     val onSurfaceVariant: Color
 }
@@ -85,6 +86,7 @@ val defaultCustomColorScheme =
         override val surfaceDim: Color = Color.Transparent
         override val surface: Color = Color.Transparent
         override val surfaceContainer: Color = Color.Transparent
+        override val surfaceContainerHigh: Color = Color.Transparent
         override val onSurface: Color = Color.Transparent
         override val onSurfaceVariant: Color = Color.Transparent
     }
@@ -135,6 +137,7 @@ fun updateTransitionData(colorScheme: ColorScheme): CustomColorScheme {
     val surfaceDim = transition.animateThemeColor { state -> state.surfaceDim }
     val surface = transition.animateThemeColor { state -> state.surface }
     val surfaceContainer = transition.animateThemeColor { state -> state.surfaceContainer }
+    val surfaceContainerHigh = transition.animateThemeColor { state -> state.surfaceContainerHigh }
     val onSurface = transition.animateThemeColor { state -> state.onSurface }
     val onSurfaceVariant = transition.animateThemeColor { state -> state.onSurfaceVariant }
     return remember(transition) {
@@ -158,6 +161,7 @@ fun updateTransitionData(colorScheme: ColorScheme): CustomColorScheme {
             override val surfaceDim: Color by surfaceDim
             override val surface: Color by surface
             override val surfaceContainer: Color by surfaceContainer
+            override val surfaceContainerHigh: Color by surfaceContainerHigh
             override val onSurface: Color by onSurface
             override val onSurfaceVariant: Color by onSurfaceVariant
         }

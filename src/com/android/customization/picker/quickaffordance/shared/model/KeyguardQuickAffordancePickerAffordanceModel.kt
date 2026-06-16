@@ -29,6 +29,10 @@ data class KeyguardQuickAffordancePickerAffordanceModel(
      * should be queries from that package.
      */
     @DrawableRes val iconResourceId: Int,
+
+    /** Optional package name where the icon resource is hosted. */
+    val iconPackageName: String? = null,
+
     /** Whether this quick affordance is enabled. */
     val isEnabled: Boolean,
     /**

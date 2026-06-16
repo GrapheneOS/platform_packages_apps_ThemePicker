@@ -451,6 +451,9 @@
     <!-- The content description for a button that navigates the user to a page where they can
     freely select colors from a hue slider. [CHAR_LIMIT=NONE]-->
     <string name="freeform_color_picker_button">Enter freeform color picker</string>
+    <!-- The content description for a button that navigates the user to a page where they can
+    select different theme variants to pair with their system color seed. [CHAR_LIMIT=NONE]-->
+    <string name="variant_color_picker_button">Enter variant picker</string>
     <!-- The state description for the hue slider within the freeform color picker.
     [CHAR_LIMIT=NONE]-->
     <string name="freeform_color_picker_hue_slider">Hue: <xliff:g name="hue_value" example="68">%1$s</xliff:g></string>
@@ -692,6 +695,38 @@
     [CHAR LIMIT=NONE].
     -->
     <string name="content_description_expressive_color_option">Primary expressive theme</string>
+
+    <!--
+    Accessibility string in the color picker for the first color option generated from the current
+    wallpaper. This is shown in a list with other color options.
+
+    [CHAR LIMIT=NONE].
+    -->
+    <string name="content_description_primary_wallpaper_theme">Primary wallpaper theme</string>
+
+    <!--
+    Accessibility string in the color picker for the second color option generated from the current
+    wallpaper. This is shown in a list with other color options.
+
+    [CHAR LIMIT=NONE].
+    -->
+    <string name="content_description_secondary_wallpaper_theme">Secondary wallpaper theme</string>
+
+    <!--
+    Accessibility string in the color picker for the third color option generated from the current
+    wallpaper. This is shown in a list with other color options.
+
+    [CHAR LIMIT=NONE].
+    -->
+    <string name="content_description_tertiary_wallpaper_theme">Tertiary wallpaper theme</string>
+
+    <!--
+    Accessibility string in the color picker for the fourth color option generated from the current
+    wallpaper. This is shown in a list with other color options.
+
+    [CHAR LIMIT=NONE].
+    -->
+    <string name="content_description_quaternary_wallpaper_theme">Quaternary wallpaper theme</string>
 
     <!--
     Label for an option in the color variant editor that applies a neutral theme style.

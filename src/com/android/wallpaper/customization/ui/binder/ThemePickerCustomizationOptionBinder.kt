@@ -329,6 +329,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                             ),
                                         enableDrillDown = false,
                                         navigateToVariantPicker = {},
+                                        contentDescription = null,
                                         modifier = Modifier.size(50.dp),
                                     )
                                 }

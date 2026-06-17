@@ -403,6 +403,57 @@ class ColorProviderTest {
         assertThat(wallpaperOptions).isNotNull()
         assertThat(wallpaperOptions!!).hasSize(5) // 4 wallpaper + 1 monochrome
         assertThat(wallpaperOptions[1].title).isEqualTo("Monochrome")
+        assertThat(wallpaperOptions[1].seedColors).isEqualTo(listOf(Color.BLACK))
+    }
+
+    @Test
+    @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun fetch_presetColors_updateFlagOff_insertMonochromeFallback() = runTest {
+        val wallpaperColors = WallpaperColors(Color.valueOf(Color.RED), null, null)
+        val bundleNames = arrayOf("monochrome")
+        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
+        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
+            .thenReturn(bundleNames)
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
+                    "monochrome",
+                )
+            )
+            .thenReturn("Monochrome")
+        // No primary color defined -> should fallback to secondary
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                    "monochrome",
+                )
+            )
+            .thenReturn(null)
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
+                    "monochrome",
+                )
+            )
+            .thenReturn(Color.BLACK)
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX,
+                    "monochrome",
+                )
+            )
+            .thenReturn("MONOCHROMATIC")
+
+        colorProvider.fetch(listener, reload = true, homeWallpaperColors = wallpaperColors)
+
+        val wallpaperOptions =
+            optionsResult.await()?.filter {
+                (it as ColorOptionImpl).type == ColorType.WALLPAPER_COLOR
+            }
+        assertThat(wallpaperOptions).isNotNull()
+        assertThat(wallpaperOptions!!).hasSize(5) // 4 wallpaper + 1 monochrome
+        assertThat(wallpaperOptions[1].title).isEqualTo("Monochrome")
+        assertThat(wallpaperOptions[1].seedColors).isEqualTo(listOf(Color.BLACK))
     }
 
     @Test
@@ -656,5 +707,119 @@ class ColorProviderTest {
                 type == ColorType.PRESET_COLOR || type == ColorType.HARDWARE_COLOR
             }
         assertThat(presetOptions).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun fetch_presetColors_updateFlagOn_fallbacks() = runTest {
+        val bundleNames = arrayOf("preset_1", "preset_2", "preset_3", "preset_4")
+        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
+        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
+            .thenReturn(bundleNames)
+
+        // Preset 1: No primary color, but has secondary color -> should fallback to secondary color
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
+                    "preset_1",
+                )
+            )
+            .thenReturn("Preset 1")
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                    "preset_1",
+                )
+            )
+            .thenReturn(null)
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
+                    "preset_1",
+                )
+            )
+            .thenReturn(Color.BLUE)
+
+        // Preset 2: Neither primary nor secondary color -> should be skipped
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
+                    "preset_2",
+                )
+            )
+            .thenReturn("Preset 2")
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                    "preset_2",
+                )
+            )
+            .thenReturn(null)
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
+                    "preset_2",
+                )
+            )
+            .thenReturn(null)
+
+        // Preset 3: Invalid/Unavailable style name -> should fallback to TONAL_SPOT style
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
+                    "preset_3",
+                )
+            )
+            .thenReturn("Preset 3")
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                    "preset_3",
+                )
+            )
+            .thenReturn(Color.GREEN)
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX,
+                    "preset_3",
+                )
+            )
+            .thenReturn("INVALID_STYLE_NAME")
+
+        // Preset 4: Title isn't available (null) -> should fallback to empty string title
+        `when`(
+                resourcesApkProvider.getItemStringFromStub(
+                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
+                    "preset_4",
+                )
+            )
+            .thenReturn(null)
+        `when`(
+                resourcesApkProvider.getItemColorFromStub(
+                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                    "preset_4",
+                )
+            )
+            .thenReturn(Color.RED)
+
+        colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
+
+        val presetOptions =
+            optionsResult.await()?.filter { (it as ColorOptionImpl).type == ColorType.PRESET_COLOR }
+        assertThat(presetOptions).isNotNull()
+        // preset_2 was skipped, so only preset_1, preset_3, preset_4 are loaded (size = 3)
+        assertThat(presetOptions!!).hasSize(3)
+
+        // Preset 1: Fallback to secondary color
+        assertThat(presetOptions[0].title).isEqualTo("Preset 1")
+        assertThat(presetOptions[0].seedColors).isEqualTo(listOf(Color.BLUE))
+
+        // Preset 3: Fallback style is TONAL_SPOT style
+        assertThat(presetOptions[1].title).isEqualTo("Preset 3")
+        assertThat((presetOptions[1] as ColorOptionImpl).style)
+            .isEqualTo(android.content.theming.ThemeStyle.TONAL_SPOT)
+
+        // Preset 4: Empty string title
+        assertThat(presetOptions[2].title).isEqualTo("")
     }
 }

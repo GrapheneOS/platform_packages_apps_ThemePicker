@@ -17,16 +17,12 @@
 package com.android.customization.picker.color.ui.compose
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.DrawResult
@@ -37,27 +33,13 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ColorOption(
-    isSelectable: Boolean,
     isSelected: Boolean,
-    onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onDrawWithCache: CacheDrawScope.() -> DrawResult,
 ) {
     val colorScheme = LocalAnimatedColorScheme.current
     val roundedCornerShape = RoundedCornerShape(18.dp)
-    Box(
-        modifier =
-            if (isSelectable) {
-                modifier.selectable(
-                    selected = isSelected,
-                    onClick = onClick,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(focusRingShape = roundedCornerShape),
-                )
-            } else {
-                modifier
-            }
-    ) {
+    Box(modifier = modifier) {
         // selection ring
         if (isSelected) {
             Box(

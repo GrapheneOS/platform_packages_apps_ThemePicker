@@ -33,6 +33,7 @@ import com.android.customization.model.color.ColorProviderUtil.COLOR_SOURCE_HOME
 import com.android.customization.model.color.ColorProviderUtil.buildPresetColorSeedOption
 import com.android.customization.picker.color.shared.model.ColorType
 import com.android.systemui.monet.ColorScheme
+import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -181,11 +182,18 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
         val bundles: MutableList<ColorOption> = ArrayList()
         val seedColors = ColorScheme.getSeedColors(wallpaperColors)
         for ((i, colorInt) in seedColors.take(MAX_SEED_COLORS).withIndex()) {
-            // TODO (b/441279631): enable updating color titles
             val colorOption =
                 if (isUsingThemeService) {
+                    val titleRes =
+                        when (i) {
+                            0 -> R.string.content_description_primary_wallpaper_theme
+                            1 -> R.string.content_description_secondary_wallpaper_theme
+                            2 -> R.string.content_description_tertiary_wallpaper_theme
+                            3 -> R.string.content_description_quaternary_wallpaper_theme
+                            else -> R.string.content_description_primary_wallpaper_theme
+                        }
                     ColorOptionImpl.buildSimplifiedSeedOption(
-                        title = "",
+                        title = context.getString(titleRes),
                         source = COLOR_SOURCE_HOME,
                         seedColors = listOf(colorInt),
                         defaultStyle = ThemeStyle.TONAL_SPOT,

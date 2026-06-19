@@ -26,6 +26,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.Orientation.Horizontal
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -73,7 +75,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
@@ -316,7 +320,17 @@ fun ColorFloatingSheetLanding(
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(
-                modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
+                modifier =
+                    Modifier.padding(horizontal = 20.dp)
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = isDarkMode,
+                            enabled = isDarkModeToggleEnabled,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onValueChange = { toggleIsDarkMode() },
+                        )
+                        .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -328,7 +342,7 @@ fun ColorFloatingSheetLanding(
 
                 Switch(
                     checked = isDarkMode,
-                    onCheckedChange = { toggleIsDarkMode() },
+                    onCheckedChange = null,
                     enabled = isDarkModeToggleEnabled,
                     thumbContent =
                         if (isDarkMode) {
@@ -340,6 +354,7 @@ fun ColorFloatingSheetLanding(
                                         ),
                                     contentDescription = null,
                                     modifier = Modifier.size(SwitchDefaults.IconSize),
+                                    tint = colorScheme.primary,
                                 )
                             }
                         } else {
@@ -379,10 +394,12 @@ fun ColorSeedOption(
     colorIcon: ColorOptionIconViewModel,
     enableDrillDown: Boolean,
     navigateToVariantPicker: () -> Unit,
+    contentDescription: String?,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     val enableVariantPicker: Boolean = isSelected && enableDrillDown
+    val variantPickerButtonLabel: String = stringResource(R.string.variant_color_picker_button)
 
     Box(modifier = modifier) {
         ColorOption(
@@ -395,6 +412,14 @@ fun ColorSeedOption(
                     onClick()
                 }
             },
+            modifier =
+                Modifier.semantics {
+                    contentDescription?.let { this.contentDescription = it }
+                    if (enableVariantPicker) {
+                        // Update onClick label in Talkback
+                        this.onClick(label = variantPickerButtonLabel, action = null)
+                    }
+                },
         ) {
             // Round up width to prevent empty pixels between quadrants in bounce
             // animation.
@@ -593,6 +618,7 @@ private fun DesktopColorSeedRow(
                                 colorIcon = option.icon,
                                 enableDrillDown = option.enableDrillDown,
                                 navigateToVariantPicker = navigateToVariantPicker,
+                                contentDescription = option.text.asComposeString(),
                                 modifier =
                                     Modifier.size(
                                             dimensionResource(
@@ -684,6 +710,7 @@ private fun ColorSeedRow(
                     colorIcon = option.icon,
                     enableDrillDown = option.enableDrillDown,
                     navigateToVariantPicker = navigateToVariantPicker,
+                    contentDescription = option.text.asComposeString(),
                     modifier =
                         Modifier.size(dimensionResource(R.dimen.floating_sheet_color_option_size))
                             .bounceable(

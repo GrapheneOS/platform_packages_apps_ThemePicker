@@ -153,6 +153,7 @@
     <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Hardware"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"System colors"</string>
     <string name="freeform_color_picker_button" msgid="6106162554762380742">"Enter freeform color picker"</string>
+    <string name="variant_color_picker_button" msgid="8072431429770422477">"Enter variant picker"</string>
     <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Hue: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Colors"</string>
     <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
@@ -191,6 +192,10 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"Primary neutral theme"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"Primary vibrant theme"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"Primary expressive theme"</string>
+    <string name="content_description_primary_wallpaper_theme" msgid="8986535525886424305">"Primary wallpaper theme"</string>
+    <string name="content_description_secondary_wallpaper_theme" msgid="4517694675569851342">"Secondary wallpaper theme"</string>
+    <string name="content_description_tertiary_wallpaper_theme" msgid="7258769945815569362">"Tertiary wallpaper theme"</string>
+    <string name="content_description_quaternary_wallpaper_theme" msgid="752348163126731650">"Quaternary wallpaper theme"</string>
     <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Neutral"</string>
     <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Soft"</string>
     <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Bright"</string>

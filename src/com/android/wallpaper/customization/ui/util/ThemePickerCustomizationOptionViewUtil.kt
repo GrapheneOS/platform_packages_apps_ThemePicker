@@ -112,37 +112,62 @@ constructor(
                     }
                     add(
                         CLOCK to
-                            layoutInflater.inflate(
-                                R.layout.customization_option_entry_clock,
-                                optionContainer,
-                                false,
-                            )
+                            layoutInflater
+                                .inflate(
+                                    R.layout.customization_option_entry_clock,
+                                    optionContainer,
+                                    false,
+                                )
+                                .apply {
+                                    accessibilityDelegate = buttonAccessibilityDelegate
+                                    contentDescription =
+                                        findViewById<TextView>(R.id.option_entry_title)?.text
+                                }
                     )
                     if (isKeyguardQuickAffordanceEnabled) {
                         add(
                             SHORTCUTS to
-                                layoutInflater.inflate(
-                                    R.layout.customization_option_entry_keyguard_quick_affordance,
-                                    optionContainer,
-                                    false,
-                                )
+                                layoutInflater
+                                    .inflate(
+                                        R.layout
+                                            .customization_option_entry_keyguard_quick_affordance,
+                                        optionContainer,
+                                        false,
+                                    )
+                                    .apply {
+                                        accessibilityDelegate = buttonAccessibilityDelegate
+                                        contentDescription =
+                                            findViewById<TextView>(R.id.option_entry_title)?.text
+                                    }
                         )
                     }
                     add(
                         LOCK_SCREEN_NOTIFICATIONS to
-                            layoutInflater.inflate(
-                                R.layout.customization_option_entry_lock_screen_notifications,
-                                optionContainer,
-                                false,
-                            )
+                            layoutInflater
+                                .inflate(
+                                    R.layout.customization_option_entry_lock_screen_notifications,
+                                    optionContainer,
+                                    false,
+                                )
+                                .apply {
+                                    accessibilityDelegate = buttonAccessibilityDelegate
+                                    contentDescription =
+                                        findViewById<TextView>(R.id.option_entry_title)?.text
+                                }
                     )
                     add(
                         MORE_LOCK_SCREEN_SETTINGS to
-                            layoutInflater.inflate(
-                                R.layout.customization_option_entry_more_lock_settings,
-                                optionContainer,
-                                false,
-                            )
+                            layoutInflater
+                                .inflate(
+                                    R.layout.customization_option_entry_more_lock_settings,
+                                    optionContainer,
+                                    false,
+                                )
+                                .apply {
+                                    accessibilityDelegate = buttonAccessibilityDelegate
+                                    contentDescription =
+                                        findViewById<TextView>(R.id.option_entry_title)?.text
+                                }
                     )
                 }
             HOME_SCREEN ->

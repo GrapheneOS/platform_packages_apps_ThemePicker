@@ -67,7 +67,7 @@ constructor(
                     val allClocks =
                         registry.getClocks().mapNotNull {
                             val clockConfig = registry.getClockPickerConfig(it.clockId)
-                            if (clockConfig != null) {
+                            if (clockConfig != null && clockConfig.isAvailable) {
                                 it.toModel(
                                     isSelected = it.clockId == activeClockId,
                                     description = clockConfig.description,

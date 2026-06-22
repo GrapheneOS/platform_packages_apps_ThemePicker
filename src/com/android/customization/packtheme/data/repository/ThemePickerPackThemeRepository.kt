@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** Implementation of [PackThemeRepository]. */
 @Singleton
-class ThemePickerPackThemeRepository @Inject constructor() : PackThemeRepository {
+internal class ThemePickerPackThemeRepository @Inject constructor() : PackThemeRepository {
 
     private val _packThemeData: MutableStateFlow<PackThemeData> =
         MutableStateFlow<PackThemeData>(PackThemeData())

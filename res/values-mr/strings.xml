@@ -153,8 +153,7 @@
     <string name="cmf_color_title_desktop" msgid="1089687868478363300">"हार्डवेअर"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"सिस्टीमचे रंग"</string>
     <string name="freeform_color_picker_button" msgid="6106162554762380742">"फ्रीफॉर्म कलर पिकर एंटर करा"</string>
-    <!-- no translation found for variant_color_picker_button (8072431429770422477) -->
-    <skip />
+    <string name="variant_color_picker_button" msgid="8072431429770422477">"व्हेरिएंट पिकर एंटर करा"</string>
     <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"ह्यू: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"रंग"</string>
     <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
@@ -193,14 +192,10 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"प्राथमिक न्यूट्रल थीम"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"प्राथमिक आकर्षक थीम"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"प्राथमिक भावदर्शी थीम"</string>
-    <!-- no translation found for content_description_primary_wallpaper_theme (8986535525886424305) -->
-    <skip />
-    <!-- no translation found for content_description_secondary_wallpaper_theme (4517694675569851342) -->
-    <skip />
-    <!-- no translation found for content_description_tertiary_wallpaper_theme (7258769945815569362) -->
-    <skip />
-    <!-- no translation found for content_description_quaternary_wallpaper_theme (752348163126731650) -->
-    <skip />
+    <string name="content_description_primary_wallpaper_theme" msgid="8986535525886424305">"प्रायमरी वॉलपेपर थीम"</string>
+    <string name="content_description_secondary_wallpaper_theme" msgid="4517694675569851342">"सेकंडरी वॉलपेपर थीम"</string>
+    <string name="content_description_tertiary_wallpaper_theme" msgid="7258769945815569362">"टर्शरी वॉलपेपर थीम"</string>
+    <string name="content_description_quaternary_wallpaper_theme" msgid="752348163126731650">"क्वाटर्नरी वॉलपेपर थीम"</string>
     <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"न्यूट्रल"</string>
     <string name="color_variant_option_label_soft" msgid="5073290767548293847">"सॉफ्ट"</string>
     <string name="color_variant_option_label_bright" msgid="3764688816491282376">"ब्राइट"</string>

@@ -39,6 +39,8 @@ import com.android.systemui.shared.customization.data.content.CustomizationProvi
 import com.android.systemui.shared.customization.data.content.CustomizationProviderClientImpl
 import com.android.systemui.shared.settings.data.repository.SecureSettingsRepository
 import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.config.DefaultDirectSetWallpaperUtils
+import com.android.wallpaper.config.DirectSetWallpaperUtils
 import com.android.wallpaper.customization.ui.binder.ThemePickerToolbarBinder
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil
 import com.android.wallpaper.effects.EffectsController
@@ -174,6 +176,12 @@ abstract class ThemePickerTestModule {
     abstract fun bindRotationInitializerFactory(
         impl: DefaultRotationInitializerFactory
     ): RotationInitializerFactory
+
+    @Binds
+    @Singleton
+    abstract fun bindDirectSetWallpaperUtils(
+        impl: DefaultDirectSetWallpaperUtils
+    ): DirectSetWallpaperUtils
 
     @Binds
     @Singleton

@@ -90,7 +90,9 @@ import com.android.wallpaper.picker.wallpapers.data.repository.DefaultRotationIn
 import com.android.wallpaper.picker.wallpapers.data.repository.RotationInitializerFactory
 import com.android.wallpaper.settings.data.repository.SecureSettingsRepositoryImpl
 import com.android.wallpaper.settings.data.repository.SystemSettingsRepositoryImpl
+import com.android.wallpaper.util.DefaultWallpaperAnalysisHelper
 import com.android.wallpaper.util.DefaultWallpaperModelConversionHelper
+import com.android.wallpaper.util.WallpaperAnalysisHelper
 import com.android.wallpaper.util.WallpaperModelConversionHelper
 import com.android.wallpaper.util.converter.DefaultWallpaperModelFactory
 import com.android.wallpaper.util.converter.WallpaperModelFactory
@@ -107,6 +109,12 @@ import kotlinx.coroutines.CoroutineScope
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class ThemePickerAppModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindWallpaperAnalysisHelper(
+        impl: DefaultWallpaperAnalysisHelper
+    ): WallpaperAnalysisHelper
 
     @Binds @Singleton abstract fun bindBannerProvider(impl: DefaultBannerProvider): BannerProvider
 

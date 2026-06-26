@@ -55,12 +55,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/floating_sheet_content_horizontal_padding"
-            android:background="@null"
+            android:background="?android:attr/selectableItemBackground"
             android:focusable="true"
             android:minHeight="@dimen/accessibility_min_height"
+            android:paddingEnd="4dp"
             android:text="@string/mode_title"
             android:textAppearance="@style/SwitchSectionTitleTextStyle"
-            android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
+            android:theme="@style/Theme.Material3.DynamicColors.DayNight.FocusRings" />
     </LinearLayout>
 
     <com.android.wallpaper.picker.customization.ui.view.FloatingToolbar

@@ -188,4 +188,9 @@ constructor(
         val targetHeight = resources.getDimensionPixelSize(clocksR.dimen.small_clock_height)
         return VRect(getSmallClockStartPadding(), topMargin, screenSize.x, topMargin + targetHeight)
     }
+
+    override fun refreshSettings() {
+        clockControllers.remove("DIGITAL_CLOCK_ATLAS")
+        registry.refreshSettings()
+    }
 }

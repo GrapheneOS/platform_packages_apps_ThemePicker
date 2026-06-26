@@ -23,7 +23,6 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.theming.FieldColorSource
-import android.content.theming.IThemeSettingsCallback
 import android.content.theming.ThemeSettings
 import android.content.theming.ThemeSettingsBuilder
 import android.content.theming.ThemeStyle
@@ -261,17 +260,12 @@ constructor(
     private val selectedThemeSettings =
         callbackFlow {
                 trySend(themeManager?.themeSettingsOrDefault)
-                val callback =
-                    object : IThemeSettingsCallback.Stub() {
-                        override fun onSettingsChanged(
-                            oldSettings: ThemeSettings?,
-                            newSettings: ThemeSettings?,
-                        ) {
-                            newSettings?.let { trySend(it) }
-                        }
+                val listener =
+                    ThemeManager.OnThemeSettingsChangedListener { _, newSettings ->
+                        trySend(newSettings)
                     }
-                themeManager?.registerThemeSettingsCallback(callback)
-                awaitClose { themeManager?.unregisterThemeSettingsCallback(callback) }
+                themeManager?.addOnThemeSettingsChangedListener(appContext.mainExecutor, listener)
+                awaitClose { themeManager?.removeOnThemeSettingsChangedListener(listener) }
             }
             .shareIn(scope = scope, started = SharingStarted.WhileSubscribed(), replay = 1)
 
@@ -465,7 +459,8 @@ constructor(
 
         return when (step) {
             is ThemeSettingsBuilder.SeedConfiguration ->
-                if (isFromWallpaper) step.buildFromWallpaper(seeds[0]) else step.buildPreset(seeds[0])
+                if (isFromWallpaper) step.buildFromWallpaper(seeds[0])
+                else step.buildPreset(seeds[0])
             is ThemeSettingsBuilder.DualSeedConfiguration ->
                 if (isFromWallpaper) step.buildFromWallpaper(seeds[0], seeds[1])
                 else step.buildPreset(seeds[0], seeds[1])

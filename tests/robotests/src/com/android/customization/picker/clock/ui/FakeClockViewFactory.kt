@@ -71,6 +71,10 @@ class FakeClockViewFactory @Inject constructor() : ClockViewFactory {
         TODO("Not yet implemented")
     }
 
+    override fun refreshSettings() {
+        TODO("Not yet implemented")
+    }
+
     companion object {
         val fakeClocks =
             FakeClockPickerRepository.fakeClocks.associate { clock ->

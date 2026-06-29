@@ -17,7 +17,6 @@ package com.android.customization.model.color
 
 import android.app.WallpaperColors
 import android.content.Context
-import android.content.res.Resources
 import android.content.theming.ThemeStyle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -240,29 +239,29 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
             for ((i, bundleName) in bundleNames.withIndex()) {
                 val title =
                     resourcesApkProvider.getItemStringFromStub(COLOR_BUNDLE_NAME_PREFIX, bundleName)
-                val primaryColor =
-                    resourcesApkProvider.getItemColorFromStub(
-                        COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                        bundleName,
-                    )
+                        ?: ""
                 val secondaryColor =
                     resourcesApkProvider.getItemColorFromStub(
                         COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
                         bundleName,
                     )
+                val primaryColor =
+                    resourcesApkProvider.getItemColorFromStub(
+                        COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
+                        bundleName,
+                    ) ?: secondaryColor // Main color used to be secondary color before ag/39155841
+                if (primaryColor == null) {
+                    continue
+                }
                 val colors =
-                    if (secondaryColor != primaryColor) {
+                    if (secondaryColor != primaryColor && secondaryColor != null) {
                         listOf(primaryColor, secondaryColor)
                     } else listOf(primaryColor)
                 val styleName =
-                    try {
-                        resourcesApkProvider.getItemStringFromStub(
-                            COLOR_BUNDLE_STYLE_PREFIX,
-                            bundleName,
-                        )
-                    } catch (e: Resources.NotFoundException) {
-                        null
-                    }
+                    resourcesApkProvider.getItemStringFromStub(
+                        COLOR_BUNDLE_STYLE_PREFIX,
+                        bundleName,
+                    )
                 @ThemeStyle.Type
                 val style =
                     try {
@@ -315,10 +314,15 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
         // Insert monochrome in the second position if it is enabled and included in preset
         // colors
         monochromeBundleName?.let {
-            val title = resourcesApkProvider.getItemStringFromStub(COLOR_BUNDLE_NAME_PREFIX, it)
+            val title =
+                resourcesApkProvider.getItemStringFromStub(COLOR_BUNDLE_NAME_PREFIX, it) ?: ""
             val color =
                 resourcesApkProvider.getItemColorFromStub(COLOR_BUNDLE_PRIMARY_COLOR_PREFIX, it)
-            if (colorList.isNotEmpty()) {
+                    ?: resourcesApkProvider.getItemColorFromStub(
+                        COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
+                        it,
+                    )
+            if (colorList.isNotEmpty() && color != null) {
                 colorList.add(
                     1,
                     ColorProviderUtil.buildPreset(

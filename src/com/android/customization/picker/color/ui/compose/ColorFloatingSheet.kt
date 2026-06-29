@@ -478,16 +478,13 @@ fun ColorSeedOption(
                         .offset(x = 15.dp, y = (-15).dp)
                         .drawBehind {
                             drawCircle(color = colorScheme.surfaceBright, radius = 18.dp.toPx())
-                            drawCircle(
-                                color = colorScheme.onPrimaryFixedVariant,
-                                radius = 14.dp.toPx(),
-                            )
+                            drawCircle(color = colorScheme.primary, radius = 14.dp.toPx())
                         }
             ) {
                 Icon(
                     modifier = Modifier.fillMaxSize(),
                     painter = painterResource(R.drawable.edit_icon_foreground),
-                    tint = Color.White,
+                    tint = colorScheme.onPrimary,
                     contentDescription = null,
                 )
             }

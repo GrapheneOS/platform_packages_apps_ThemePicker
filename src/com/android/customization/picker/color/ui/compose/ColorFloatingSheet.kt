@@ -45,6 +45,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -54,6 +55,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -79,6 +81,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -388,86 +391,112 @@ fun OptionListGroupDivider(modifier: Modifier = Modifier) {
 @Composable
 fun ColorSeedOption(
     isDarkMode: Boolean,
-    isSelectable: Boolean,
+    isSelected: Boolean,
+    colorIcon: ColorOptionIconViewModel,
+    modifier: Modifier = Modifier,
+) {
+    ColorOption(isSelected = isSelected, modifier = modifier) {
+        // Round up width to prevent empty pixels between quadrants in bounce
+        // animation.
+        val quadrantSize = Size(ceil(size.width / 2f), size.height / 2f)
+        onDrawBehind {
+            drawRect(
+                color =
+                    if (isDarkMode) {
+                        Color(colorIcon.darkThemeColor0)
+                    } else {
+                        Color(colorIcon.lightThemeColor0)
+                    },
+                size = quadrantSize,
+            )
+            drawRect(
+                color =
+                    if (isDarkMode) {
+                        Color(colorIcon.darkThemeColor1)
+                    } else {
+                        Color(colorIcon.lightThemeColor1)
+                    },
+                topLeft = Offset(x = size.width / 2f, y = 0f),
+                size = quadrantSize,
+            )
+            drawRect(
+                color =
+                    if (isDarkMode) {
+                        Color(colorIcon.darkThemeColor2)
+                    } else {
+                        Color(colorIcon.lightThemeColor2)
+                    },
+                topLeft = Offset(x = 0f, y = size.height / 2f),
+                size = quadrantSize,
+            )
+            drawRect(
+                color =
+                    if (isDarkMode) {
+                        Color(colorIcon.darkThemeColor3)
+                    } else {
+                        Color(colorIcon.lightThemeColor3)
+                    },
+                topLeft = Offset(x = size.width / 2f, y = size.height / 2f),
+                size = quadrantSize,
+            )
+        }
+    }
+}
+
+@Composable
+fun SelectableColorSeedOption(
+    isDarkMode: Boolean,
     isSelected: Boolean,
     onClick: () -> Unit,
     colorIcon: ColorOptionIconViewModel,
     enableDrillDown: Boolean,
     navigateToVariantPicker: () -> Unit,
-    contentDescription: String?,
+    contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     val enableVariantPicker: Boolean = isSelected && enableDrillDown
+    val roundedCornerShape = RoundedCornerShape(18.dp)
     val variantPickerButtonLabel: String = stringResource(R.string.variant_color_picker_button)
 
-    Box(modifier = modifier) {
-        ColorOption(
-            isSelectable = isSelectable,
-            isSelected = isSelected,
-            onClick = {
-                if (enableVariantPicker) {
-                    navigateToVariantPicker()
-                } else if (!isSelected) {
-                    onClick()
-                }
-            },
-            modifier =
-                Modifier.semantics {
-                    contentDescription?.let { this.contentDescription = it }
+    val selectedStateDescription = stringResource(R.string.selected_state_description)
+    val selectionModifier =
+        if (enableVariantPicker || !isSelected) {
+            // Make sure click action and onClick label for Talkback are updated based on whether
+            // the option is selected and has a variant picker drill down
+            Modifier.selectable(
+                    selected = isSelected,
+                    onClick = {
+                        if (enableVariantPicker) {
+                            navigateToVariantPicker()
+                        } else if (!isSelected) {
+                            onClick()
+                        }
+                    },
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(focusRingShape = roundedCornerShape),
+                )
+                .semantics {
+                    this.contentDescription = contentDescription
                     if (enableVariantPicker) {
-                        // Update onClick label in Talkback
                         this.onClick(label = variantPickerButtonLabel, action = null)
                     }
-                },
-        ) {
-            // Round up width to prevent empty pixels between quadrants in bounce
-            // animation.
-            val quadrantSize = Size(ceil(size.width / 2f), size.height / 2f)
-            onDrawBehind {
-                colorIcon?.let {
-                    drawRect(
-                        color =
-                            if (isDarkMode) {
-                                Color(it.darkThemeColor0)
-                            } else {
-                                Color(it.lightThemeColor0)
-                            },
-                        size = quadrantSize,
-                    )
-                    drawRect(
-                        color =
-                            if (isDarkMode) {
-                                Color(it.darkThemeColor1)
-                            } else {
-                                Color(it.lightThemeColor1)
-                            },
-                        topLeft = Offset(x = size.width / 2f, y = 0f),
-                        size = quadrantSize,
-                    )
-                    drawRect(
-                        color =
-                            if (isDarkMode) {
-                                Color(it.darkThemeColor2)
-                            } else {
-                                Color(it.lightThemeColor2)
-                            },
-                        topLeft = Offset(x = 0f, y = size.height / 2f),
-                        size = quadrantSize,
-                    )
-                    drawRect(
-                        color =
-                            if (isDarkMode) {
-                                Color(it.darkThemeColor3)
-                            } else {
-                                Color(it.lightThemeColor3)
-                            },
-                        topLeft = Offset(x = size.width / 2f, y = size.height / 2f),
-                        size = quadrantSize,
-                    )
                 }
+        } else {
+            // For options that have no click action (i.e. selected options without a variant picker
+            // drill down), make sure selected state is announced in talkback without click action
+            Modifier.semantics(mergeDescendants = true) {
+                this.contentDescription = contentDescription
+                this.stateDescription = selectedStateDescription
             }
         }
+    Box(modifier = modifier) {
+        ColorSeedOption(
+            isDarkMode = isDarkMode,
+            isSelected = isSelected,
+            colorIcon = colorIcon,
+            modifier = selectionModifier,
+        )
 
         if (enableVariantPicker) {
             // Edit icon
@@ -604,9 +633,8 @@ private fun DesktopColorSeedRow(
                     ) {
                         colorList.forEachIndexed { idx, option ->
                             val coroutineScope: CoroutineScope = rememberCoroutineScope()
-                            ColorSeedOption(
+                            SelectableColorSeedOption(
                                 isDarkMode = uiDarkMode,
-                                isSelectable = true,
                                 isSelected = option.key == selectedColorSeedKey,
                                 onClick = {
                                     option.onClick?.invoke()
@@ -696,9 +724,8 @@ private fun ColorSeedRow(
             }
             itemsIndexed(colorList) { idx, option ->
                 val coroutineScope: CoroutineScope = rememberCoroutineScope()
-                ColorSeedOption(
+                SelectableColorSeedOption(
                     isDarkMode = uiDarkMode,
-                    isSelectable = true,
                     isSelected = option.key == selectedColorSeedKey,
                     onClick = {
                         option.onClick?.invoke()

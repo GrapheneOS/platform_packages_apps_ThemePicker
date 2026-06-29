@@ -21,6 +21,7 @@ import android.graphics.RuntimeShader
 import androidx.annotation.ColorInt
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.Orientation.Horizontal
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,9 +33,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -46,7 +51,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.compose.animation.bounceable
 import com.android.customization.picker.color.ui.compose.Shader.CUSTOM_SHADER
@@ -63,47 +71,47 @@ object Shader {
     @Language("AGSL")
     val CUSTOM_SHADER =
         """
-            uniform float2 resolution;
-            layout(color) uniform half4 backgroundColor;
-            layout(color) uniform half4 circleColor;
-            layout(color) uniform half4 squareColor;
+        uniform float2 resolution;
+        layout(color) uniform half4 backgroundColor;
+        layout(color) uniform half4 circleColor;
+        layout(color) uniform half4 squareColor;
 
-            const float BLUR_PERCENT = 0.5;
-            const float BOX_SIZE_PERCENT = 0.5;
-            const float CIRCLE_RAD_PERCENT = 0.42;
-            const float CIRCLE_OPACITY = 0.9;
+        const float BLUR_PERCENT = 0.5;
+        const float BOX_SIZE_PERCENT = 0.5;
+        const float CIRCLE_RAD_PERCENT = 0.42;
+        const float CIRCLE_OPACITY = 0.9;
 
-            float sdCircle( float2 p, float r ) {
-              return length(p) - r;
-            }
+        float sdCircle( float2 p, float r ) {
+          return length(p) - r;
+        }
 
-            float sdBox( float2 p, float2 b )
-            {
-                float2 d = abs(p)-b;
-                return length(max(d,0.0)) + min(max(d.x,d.y),0.0);
-            }
+        float sdBox( float2 p, float2 b )
+        {
+            float2 d = abs(p)-b;
+            return length(max(d,0.0)) + min(max(d.x,d.y),0.0);
+        }
 
-            half4 main(float2 p)
-            {
-              float blurDist = resolution.y * BLUR_PERCENT;
-              half4 color = backgroundColor;
-              // Add box
-              float2 sideLengths = resolution.xy * BOX_SIZE_PERCENT;
-              float dBox = sdBox(p.xy, sideLengths) - blurDist / 2.0;
-              if (dBox < 0.0) {
-                float weight = min((dBox / blurDist) * -1.0, 1.0);
-                color = mix(color, squareColor, smoothstep(0.0, 1.0, weight));
-              }
-              // Add circle
-              float radius = resolution.y * CIRCLE_RAD_PERCENT;
-              float2 center = p.xy - resolution.xy * (1 - CIRCLE_RAD_PERCENT);
-              float dCircle = sdCircle(center, radius) - blurDist / 2.0;
-              if (dCircle < 0.0) {
-                float weight = min((dCircle / blurDist) * -1.0, 1.0) * CIRCLE_OPACITY;
-                color = mix (color, circleColor, smoothstep(0.0, 1.0, weight));
-              }
-              return color;
-            }
+        half4 main(float2 p)
+        {
+          float blurDist = resolution.y * BLUR_PERCENT;
+          half4 color = backgroundColor;
+          // Add box
+          float2 sideLengths = resolution.xy * BOX_SIZE_PERCENT;
+          float dBox = sdBox(p.xy, sideLengths) - blurDist / 2.0;
+          if (dBox < 0.0) {
+            float weight = min((dBox / blurDist) * -1.0, 1.0);
+            color = mix(color, squareColor, smoothstep(0.0, 1.0, weight));
+          }
+          // Add circle
+          float radius = resolution.y * CIRCLE_RAD_PERCENT;
+          float2 center = p.xy - resolution.xy * (1 - CIRCLE_RAD_PERCENT);
+          float dCircle = sdCircle(center, radius) - blurDist / 2.0;
+          if (dCircle < 0.0) {
+            float weight = min((dCircle / blurDist) * -1.0, 1.0) * CIRCLE_OPACITY;
+            color = mix (color, circleColor, smoothstep(0.0, 1.0, weight));
+          }
+          return color;
+        }
         """
             .trimIndent()
 }
@@ -132,8 +140,8 @@ fun ColorVariantPicker(
         modifier = modifier,
     ) {
         LazyRow(
-            modifier = Modifier.padding(vertical = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(vertical = 20.dp).selectableGroup(),
+            verticalAlignment = Alignment.Top,
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -147,7 +155,22 @@ fun ColorVariantPicker(
                                 .materialScheme
                         } else null
                     }
-                Column(modifier = Modifier.width(68.dp)) {
+                val roundedCornerShape = RoundedCornerShape(18.dp)
+                Column(
+                    modifier =
+                        Modifier.width(68.dp)
+                            .selectable(
+                                selected = isSelected,
+                                onClick = {
+                                    onClick(option.style)
+                                    coroutineScope.launch { option.clickBounceAnimate() }
+                                },
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = ripple(focusRingShape = roundedCornerShape),
+                                role = Role.RadioButton,
+                            )
+                            .semantics(mergeDescendants = true) {}
+                ) {
                     GradientOption(
                         modifier =
                             Modifier.fillMaxWidth()
@@ -161,12 +184,7 @@ fun ColorVariantPicker(
                                         else null,
                                     orientation = Horizontal,
                                 ),
-                        isSelectable = true,
                         isSelected = isSelected,
-                        onClick = {
-                            onClick(option.style)
-                            coroutineScope.launch { option.clickBounceAnimate() }
-                        },
                         scheme = scheme,
                         style = option.style,
                     )
@@ -195,6 +213,8 @@ fun ColorVariantPicker(
                             },
                         color = { colorScheme.onSurface },
                         textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -205,18 +225,11 @@ fun ColorVariantPicker(
 @Composable
 fun GradientOption(
     modifier: Modifier,
-    isSelectable: Boolean,
     isSelected: Boolean,
-    onClick: () -> Unit,
     scheme: DynamicScheme?,
     @ThemeStyle.Type style: Int,
 ) {
-    ColorOption(
-        modifier = modifier,
-        isSelectable = isSelectable,
-        isSelected = isSelected,
-        onClick = onClick,
-    ) {
+    ColorOption(isSelected = isSelected, modifier = modifier) {
         val materialColors = MaterialDynamicColors()
         val colors =
             scheme?.let {

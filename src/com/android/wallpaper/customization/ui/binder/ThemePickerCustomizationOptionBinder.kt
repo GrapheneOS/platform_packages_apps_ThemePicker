@@ -311,25 +311,18 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                 if (styleOptions.contains(style)) {
                                     GradientOption(
                                         modifier = Modifier.size(50.dp),
-                                        isSelectable = false,
                                         isSelected = false,
-                                        onClick = {},
                                         scheme = scheme,
                                         style = it,
                                     )
                                 } else {
                                     ColorSeedOption(
                                         isDarkMode = LocalConfiguration.current.isNightModeActive,
-                                        isSelectable = false,
                                         isSelected = false,
-                                        onClick = {},
                                         colorIcon =
                                             ColorOptionIconViewModel.fromColorOption(
                                                 color as ColorOptionImpl
                                             ),
-                                        enableDrillDown = false,
-                                        navigateToVariantPicker = {},
-                                        contentDescription = null,
                                         modifier = Modifier.size(50.dp),
                                     )
                                 }

@@ -448,6 +448,9 @@
     [CHAR LIMIT=32].
     -->
     <string name="color_picker_title">System colors</string>
+    <!-- State description for when an option is selected, used in the color picker to announce a
+    color option as selected. [CHAR LIMIT=none] -->
+    <string name="selected_state_description">Selected</string>
     <!-- The content description for a button that navigates the user to a page where they can
     freely select colors from a hue slider. [CHAR_LIMIT=NONE]-->
     <string name="freeform_color_picker_button">Enter freeform color picker</string>

@@ -57,29 +57,44 @@ public class ResourcesApkProvider {
     /**
      * Gets a string resource from the stub aok.
      */
+    @Nullable
     public String getItemStringFromStub(String prefix, String itemName) {
         int resourceId = mStubApkResources.getIdentifier(String.format("%s%s", prefix, itemName),
                 "string", mStubPackageName);
-        return mStubApkResources.getString(resourceId);
+        if (resourceId != 0) {
+            return mStubApkResources.getString(resourceId);
+        } else {
+            return null;
+        }
     }
 
     /**
      * Gets a drawable resource from the stub aok.
      */
+    @Nullable
     public Drawable getItemDrawableFromStub(String prefix, String itemName) {
         int resourceId = mStubApkResources.getIdentifier(String.format("%s%s", prefix, itemName),
                 "drawable", mStubPackageName);
-        return mStubApkResources.getDrawable(resourceId, null);
+        if (resourceId != 0) {
+            return mStubApkResources.getDrawable(resourceId, null);
+        } else {
+            return null;
+        }
     }
 
     /**
      * Gets a color resource from the stub aok.
      */
+    @Nullable
     @ColorInt
-    public int getItemColorFromStub(String prefix, String itemName) {
+    public Integer getItemColorFromStub(String prefix, String itemName) {
         int resourceId = mStubApkResources.getIdentifier(String.format("%s%s", prefix, itemName),
                 "color", mStubPackageName);
-        return mStubApkResources.getColor(resourceId, null);
+        if (resourceId != 0) {
+            return mStubApkResources.getColor(resourceId, null);
+        } else {
+            return null;
+        }
     }
 
     public boolean isAvailable() {

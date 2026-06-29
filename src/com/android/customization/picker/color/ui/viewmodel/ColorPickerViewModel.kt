@@ -73,6 +73,7 @@ constructor(
 ) {
     private val isColorPickerUpdateEnabled = baseFlags.isColorPickerUpdateEnabled()
     val selectedColorOption = interactor.selectedColorOption
+    val selectedColorOptionKey = selectedColorOption.map { it?.getKey() }
 
     // The overriding color on the color picker landing screen
     private val _overridingColorOption = MutableStateFlow<ColorOption?>(null)

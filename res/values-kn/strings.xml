@@ -152,6 +152,8 @@
     <string name="cmf_color_title" msgid="3224736567184119951">"ಹಾರ್ಡ್‌ವೇರ್ ಬಣ್ಣಗಳು"</string>
     <string name="cmf_color_title_desktop" msgid="1089687868478363300">"ಹಾರ್ಡ್‌ವೇರ್"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"ಸಿಸ್ಟಂ ಬಣ್ಣಗಳು"</string>
+    <!-- no translation found for selected_state_description (3217357686885201307) -->
+    <skip />
     <string name="freeform_color_picker_button" msgid="6106162554762380742">"ಫ್ರೀಫಾರ್ಮ್ ಬಣ್ಣದ ಆಯ್ಕೆಮಾಡುವಿಕೆಯನ್ನು ನಮೂದಿಸಿ"</string>
     <string name="variant_color_picker_button" msgid="8072431429770422477">"ವೇರಿಯಂಟ್ ಪಿಕರ್ ಅನ್ನು ನಮೂದಿಸಿ"</string>
     <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"ಹ್ಯೂ: <xliff:g id="ID_1">%1$s</xliff:g>"</string>

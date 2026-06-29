@@ -152,6 +152,8 @@
     <string name="cmf_color_title" msgid="3224736567184119951">"வன்பொருள் வண்ணங்கள்"</string>
     <string name="cmf_color_title_desktop" msgid="1089687868478363300">"வன்பொருள்"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"சிஸ்டம் வண்ணங்கள்"</string>
+    <!-- no translation found for selected_state_description (3217357686885201307) -->
+    <skip />
     <string name="freeform_color_picker_button" msgid="6106162554762380742">"எந்த வண்ணத்தையும் தேர்வுசெய்யும் கருவிக்குச் செல்லும்"</string>
     <string name="variant_color_picker_button" msgid="8072431429770422477">"மாற்று வண்ணத்தேர்விக்குச் செல்லும்"</string>
     <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"வண்ணச்சாயல்: <xliff:g id="ID_1">%1$s</xliff:g>"</string>

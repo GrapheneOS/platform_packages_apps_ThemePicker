@@ -48,6 +48,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.customization.model.color.ColorOptionImpl
 import com.android.customization.picker.clock.ui.binder.ClockFloatingSheetBinder
+import com.android.customization.picker.clock.ui.binder.ClockFloatingSheetBinder.ClockFloatingSheetBinding
 import com.android.customization.picker.clock.ui.view.ClockConstraintLayoutHostView
 import com.android.customization.picker.clock.ui.view.ClockConstraintLayoutHostView.Companion.addClockViews
 import com.android.customization.picker.clock.ui.view.ClockViewFactory
@@ -77,6 +78,7 @@ import com.android.wallpaper.picker.common.icon.ui.viewbinder.IconViewBinder
 import com.android.wallpaper.picker.common.text.ui.viewbinder.TextViewBinder
 import com.android.wallpaper.picker.customization.ui.binder.ColorUpdateBinder
 import com.android.wallpaper.picker.customization.ui.binder.CustomizationOptionsBinder
+import com.android.wallpaper.picker.customization.ui.binder.CustomizationOptionsBinder.CustomizationOptionsBinding
 import com.android.wallpaper.picker.customization.ui.binder.DefaultCustomizationOptionsBinder
 import com.android.wallpaper.picker.customization.ui.util.CustomizationOptionUtil.CustomizationOption
 import com.android.wallpaper.picker.customization.ui.util.ViewAlphaAnimator.animateToAlpha
@@ -106,6 +108,8 @@ class ThemePickerCustomizationOptionsBinder
 constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationOptionsBinder) :
     CustomizationOptionsBinder {
 
+    var clockFloatingSheetBinding: ClockFloatingSheetBinding? = null
+
     @OptIn(FlowPreview::class)
     override fun bind(
         customizationOptionsData: CustomizationOptionsData,
@@ -124,25 +128,26 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
         navigateToScreenSaverSettingsActivity: () -> Unit,
         iconStyleViewUtil: IconStyleViewUtil,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
-    ) {
-        defaultCustomizationOptionsBinder.bind(
-            customizationOptionsData,
-            view,
-            lockScreenCustomizationOptionEntries,
-            homeScreenCustomizationOptionEntries,
-            customizationOptionFloatingSheetViewMap,
-            viewModel,
-            colorUpdateViewModel,
-            lifecycleOwner,
-            navigateToWallpaperCategoriesScreen,
-            navigateToMoreLockScreenSettingsActivity,
-            navigateToColorContrastSettingsActivity,
-            navigateToLockScreenNotificationsSettingsActivity,
-            navigateToPackThemeActivity,
-            navigateToScreenSaverSettingsActivity,
-            iconStyleViewUtil,
-            clockEditorlauncher,
-        )
+    ): CustomizationOptionsBinding {
+        val defaultCustomizationOptionsBinding =
+            defaultCustomizationOptionsBinder.bind(
+                customizationOptionsData,
+                view,
+                lockScreenCustomizationOptionEntries,
+                homeScreenCustomizationOptionEntries,
+                customizationOptionFloatingSheetViewMap,
+                viewModel,
+                colorUpdateViewModel,
+                lifecycleOwner,
+                navigateToWallpaperCategoriesScreen,
+                navigateToMoreLockScreenSettingsActivity,
+                navigateToColorContrastSettingsActivity,
+                navigateToLockScreenNotificationsSettingsActivity,
+                navigateToPackThemeActivity,
+                navigateToScreenSaverSettingsActivity,
+                iconStyleViewUtil,
+                clockEditorlauncher,
+            )
 
         customizationOptionsData as ThemePickerCustomizationOptionsData
 
@@ -703,12 +708,13 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
         customizationOptionFloatingSheetViewMap
             ?.get(ThemePickerLockCustomizationOption.CLOCK)
             ?.let {
-                ClockFloatingSheetBinder.bind(
-                    it,
-                    optionsViewModel,
-                    colorUpdateViewModel,
-                    lifecycleOwner,
-                )
+                clockFloatingSheetBinding =
+                    ClockFloatingSheetBinder.bind(
+                        it,
+                        optionsViewModel,
+                        colorUpdateViewModel,
+                        lifecycleOwner,
+                    )
             }
         if (isComposeRefactorEnabled) {
             customizationOptionFloatingSheetViewMap
@@ -785,6 +791,14 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 lifecycleOwner,
                 Dispatchers.IO,
             )
+        }
+
+        return object : CustomizationOptionsBinding {
+            override fun onDestroy() {
+                defaultCustomizationOptionsBinding.onDestroy()
+                clockFloatingSheetBinding?.onDestroy()
+                clockFloatingSheetBinding = null
+            }
         }
     }
 

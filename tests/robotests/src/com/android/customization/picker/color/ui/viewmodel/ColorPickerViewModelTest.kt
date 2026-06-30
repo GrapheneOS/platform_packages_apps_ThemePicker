@@ -1186,6 +1186,7 @@ class ColorPickerViewModelTest {
 
     private fun hueToColorOption(hue: Float): ColorOption {
         return ColorProviderUtil.hueToColorOption(
+            context = context,
             hue = hue,
             isUsingThemeService = interactor.isUsingThemeService,
             isColorPickerUpdateEnabled = BaseFlags.get(context).isColorPickerUpdateEnabled(),

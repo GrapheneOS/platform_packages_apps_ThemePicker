@@ -32,7 +32,6 @@ import com.android.customization.model.color.ColorProviderUtil.COLOR_SOURCE_HOME
 import com.android.customization.model.color.ColorProviderUtil.buildPresetColorSeedOption
 import com.android.customization.picker.color.shared.model.ColorType
 import com.android.systemui.monet.ColorScheme
-import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -160,8 +159,7 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                     ColorProviderUtil.buildBundle(
                         context = context,
                         colors = listOf(colorInt),
-                        // Color option index value starts from 1.
-                        index = i + 1,
+                        index = i,
                         style = style,
                         // The first seed color is the default.
                         isDefault = i == 0,
@@ -183,14 +181,7 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
         for ((i, colorInt) in seedColors.take(MAX_SEED_COLORS).withIndex()) {
             val colorOption =
                 if (isUsingThemeService) {
-                    val titleRes =
-                        when (i) {
-                            0 -> R.string.content_description_primary_wallpaper_theme
-                            1 -> R.string.content_description_secondary_wallpaper_theme
-                            2 -> R.string.content_description_tertiary_wallpaper_theme
-                            3 -> R.string.content_description_quaternary_wallpaper_theme
-                            else -> R.string.content_description_primary_wallpaper_theme
-                        }
+                    val titleRes = ColorProviderUtil.getColorSeedTitleResId(i)
                     ColorOptionImpl.buildSimplifiedSeedOption(
                         title = context.getString(titleRes),
                         source = COLOR_SOURCE_HOME,
@@ -202,8 +193,7 @@ open class ColorProvider(private val context: Context, stubPackageName: String) 
                     ColorProviderUtil.buildBundle(
                         context = context,
                         colors = listOf(colorInt),
-                        // Color option index value starts from 1.
-                        index = i + 1,
+                        index = i,
                         style = ThemeStyle.TONAL_SPOT,
                         // The first seed color is the default.
                         isDefault = i == 0,

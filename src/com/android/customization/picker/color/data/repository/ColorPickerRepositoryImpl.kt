@@ -235,6 +235,7 @@ constructor(
                                 ColorType.FREEFORM_COLOR to
                                     listOf(
                                         hueToColorOption(
+                                            context = appContext,
                                             hue = hue,
                                             isUsingThemeService = isUsingThemeService,
                                             isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
@@ -465,7 +466,8 @@ constructor(
 
         return when (step) {
             is ThemeSettingsBuilder.SeedConfiguration ->
-                if (isFromWallpaper) step.buildFromWallpaper(seeds[0]) else step.buildPreset(seeds[0])
+                if (isFromWallpaper) step.buildFromWallpaper(seeds[0])
+                else step.buildPreset(seeds[0])
             is ThemeSettingsBuilder.DualSeedConfiguration ->
                 if (isFromWallpaper) step.buildFromWallpaper(seeds[0], seeds[1])
                 else step.buildPreset(seeds[0], seeds[1])

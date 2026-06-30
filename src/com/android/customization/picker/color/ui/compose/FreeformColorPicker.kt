@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -66,10 +67,14 @@ fun FreeformColorPicker(
                     add(Color(ColorProviderUtil.hueToColorInt(i.toDouble())))
                 }
             }
+            val hueNames = stringArrayResource(R.array.freeform_color_picker_hue_names)
+            val hueNameRange = 360f / hueNames.size
+            val hueNameIdx = (hueSliderPosition / hueNameRange).roundToInt() % hueNames.size
             val sliderStateDescription =
                 stringResource(
                     R.string.freeform_color_picker_hue_slider,
                     hueSliderPosition.roundToInt(),
+                    hueNames[hueNameIdx],
                 )
             BrushSlider(
                 brush = Brush.horizontalGradient(colors = hueColorList),

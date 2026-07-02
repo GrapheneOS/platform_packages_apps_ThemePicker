@@ -15,9 +15,11 @@
  */
 package com.android.customization.picker.color.data.util
 
+import android.app.ThemeManager
 import android.app.WallpaperColors
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Flags
 import android.content.theming.ThemeStyle
 import android.provider.Settings
 import android.util.Log
@@ -44,6 +46,7 @@ class MaterialColorsGenerator
 @Inject
 constructor(
     @ApplicationContext private val applicationContext: Context,
+    private val themeManager: ThemeManager?,
     private val secureSettingsRepository: SecureSettingsRepository,
     @BackgroundDispatcher private val backgroundDispatcher: CoroutineDispatcher,
 ) {
@@ -189,23 +192,34 @@ constructor(
 
     @ThemeStyle.Type
     private suspend fun fetchThemeStyleFromSetting(): Int {
-        val overlayPackageJson =
-            secureSettingsRepository.getString(Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES)
-        return if (!overlayPackageJson.isNullOrEmpty()) {
-            try {
-                val jsonObject = JSONObject(overlayPackageJson)
-                ThemeStyle.valueOf(
-                    jsonObject.getString(ResourceConstants.OVERLAY_CATEGORY_THEME_STYLE)
+        if (Flags.migrateToThemeService()) {
+            if (themeManager == null) {
+                return ThemeStyle.TONAL_SPOT
+            }
+            val themeSettings =
+                withContext(backgroundDispatcher) { themeManager.themeSettingsOrDefault }
+            return themeSettings.themeStyle()
+        } else {
+            val overlayPackageJson =
+                secureSettingsRepository.getString(
+                    Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES
                 )
-            } catch (e: (JSONException)) {
-                Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
-                ThemeStyle.TONAL_SPOT
-            } catch (e: IllegalArgumentException) {
-                Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
+            return if (!overlayPackageJson.isNullOrEmpty()) {
+                try {
+                    val jsonObject = JSONObject(overlayPackageJson)
+                    ThemeStyle.valueOf(
+                        jsonObject.getString(ResourceConstants.OVERLAY_CATEGORY_THEME_STYLE)
+                    )
+                } catch (e: JSONException) {
+                    Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
+                    ThemeStyle.TONAL_SPOT
+                } catch (e: IllegalArgumentException) {
+                    Log.i(TAG, "Failed to parse THEME_CUSTOMIZATION_OVERLAY_PACKAGES.", e)
+                    ThemeStyle.TONAL_SPOT
+                }
+            } else {
                 ThemeStyle.TONAL_SPOT
             }
-        } else {
-            ThemeStyle.TONAL_SPOT
         }
     }
 

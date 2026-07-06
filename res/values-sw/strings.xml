@@ -152,8 +152,7 @@
     <string name="cmf_color_title" msgid="3224736567184119951">"Rangi za maunzi"</string>
     <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Maunzi"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Rangi za mfumo"</string>
-    <!-- no translation found for selected_state_description (3217357686885201307) -->
-    <skip />
+    <string name="selected_state_description" msgid="3217357686885201307">"Umeteua"</string>
     <string name="freeform_color_picker_button" msgid="6106162554762380742">"Weka kiteua rangi cha muundo huru"</string>
     <string name="variant_color_picker_button" msgid="8072431429770422477">"Weka kiteua vibadala"</string>
     <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Rangi: <xliff:g id="ID_1">%1$s</xliff:g>"</string>

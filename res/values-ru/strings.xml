@@ -41,7 +41,7 @@
     <string name="clock_color_teal" msgid="7499223425741344251">"Темно-бирюзовый"</string>
     <string name="clock_size" msgid="5028923902364418263">"Размер"</string>
     <string name="clock_size_dynamic" msgid="1023930312455061642">"Автовыбор"</string>
-    <string name="clock_size_dynamic_description" msgid="2776620745774561662">"Зависит от контента на заблокированном экране"</string>
+    <string name="clock_size_dynamic_description" msgid="2776620745774561662">"Размер часов меняется в зависимости от контента на заблокированном экране"</string>
     <string name="clock_size_large" msgid="3143248715744138979">"Крупные часы"</string>
     <string name="clock_size_large_description" msgid="1171001745473029918">"Показывать, когда не видны уведомления"</string>
     <string name="clock_size_small" msgid="2280449912094164133">"Маленькие часы"</string>
@@ -152,8 +152,7 @@
     <string name="cmf_color_title" msgid="3224736567184119951">"Цвета устройства"</string>
     <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Аппаратное обеспечение"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Системная палитра"</string>
-    <!-- no translation found for selected_state_description (3217357686885201307) -->
-    <skip />
+    <string name="selected_state_description" msgid="3217357686885201307">"Выбрано"</string>
     <string name="freeform_color_picker_button" msgid="6106162554762380742">"Открыть палитру со всеми цветами"</string>
     <string name="variant_color_picker_button" msgid="8072431429770422477">"Посмотреть варианты"</string>
     <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Оттенок: <xliff:g id="ID_1">%1$s</xliff:g>"</string>

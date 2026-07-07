@@ -57,6 +57,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -73,6 +74,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -99,6 +101,7 @@ import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
 import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable
@@ -135,6 +138,44 @@ fun ColorFloatingSheet(
             initialValue = ColorPickerViewModel.HUE_INIT_VALUE
         )
 
+    // Maps each ColorType to a pair of indices (start inclusive, end exclusive) representing its
+    // section in the combined list of color seed options, including dividers.
+    val colorSectionIndices: Map<ColorType, Pair<Int, Int>> by
+        remember(colorSeedOptions) {
+            derivedStateOf {
+                val map = mutableMapOf<ColorType, Pair<Int, Int>>()
+                var startIdx = 0
+                var endIdx = 0
+                for ((colorType, colorList) in colorSeedOptions) {
+                    // Add 1 to account for the divider added between color types
+                    endIdx += colorList.size + 1
+                    map += colorType to (startIdx to endIdx)
+                    startIdx = endIdx
+                }
+                map
+            }
+        }
+    // Keep color seed list state at top level to persist scroll state across variant & freeform
+    // picker
+    val lazyListState: LazyListState = rememberLazyListState()
+
+    LaunchedEffect(colorSectionIndices) {
+        val selectedOptionKey = colorPickerViewModel.selectedColorOptionKey.first()
+        var selectedIdx = -1
+        outerLoop@ for ((colorType, colorList) in colorSeedOptions) {
+            for ((idx, option) in colorList.withIndex()) {
+                if (selectedOptionKey == option.key) {
+                    val (startIdx, _) = colorSectionIndices[colorType]!!
+                    selectedIdx = startIdx + idx
+                    break@outerLoop
+                }
+            }
+        }
+        if (selectedIdx != -1) {
+            lazyListState.animateScrollToItem(selectedIdx)
+        }
+    }
+
     PlatformTheme {
         val scheme =
             if (colorPickerViewModel.isUiColorPreviewEnabled(LocalContext.current)) {
@@ -166,7 +207,9 @@ fun ColorFloatingSheet(
                             isUiColorPreviewEnabled =
                                 colorPickerViewModel.isUiColorPreviewEnabled(LocalContext.current),
                             colorSeedOptions = colorSeedOptions,
+                            colorSectionIndices = colorSectionIndices,
                             selectedColorSeedKey = previewingColorOptionKey,
+                            lazyListState = lazyListState,
                             navigateToVariantPicker = colorPickerViewModel::navigateToVariantPicker,
                             navigateToFreeformPicker =
                                 colorPickerViewModel::navigateToFreeformPicker,
@@ -206,35 +249,29 @@ fun ColorFloatingSheetLanding(
     isDarkModeToggleEnabled: Boolean,
     isUiColorPreviewEnabled: Boolean,
     colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>>,
+    colorSectionIndices: Map<ColorType, Pair<Int, Int>>,
     selectedColorSeedKey: String?,
+    lazyListState: LazyListState,
     navigateToVariantPicker: () -> Unit,
     navigateToFreeformPicker: () -> Unit,
     modifier: Modifier,
 ) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
-    val lazyListState: LazyListState = rememberLazyListState()
     val context = LocalContext.current
     val isDesktopUi = remember(context) { BaseFlags.get(context).shouldShowDesktopUi(context) }
     val textResId: Int by
-        remember(colorSeedOptions) {
+        remember(colorSectionIndices) {
             derivedStateOf {
                 val firstVisibleIndex = lazyListState.firstVisibleItemIndex
-                var startIdx = 0
-                var endIdx = 0
-                for (colorTypeToOptions in colorSeedOptions) {
-                    endIdx += colorTypeToOptions.second.size
+                for ((colorType, indices) in colorSectionIndices) {
+                    val (startIdx, endIdx) = indices
                     if (firstVisibleIndex in startIdx..<endIdx) {
-                        return@derivedStateOf when (colorTypeToOptions.first) {
+                        return@derivedStateOf when (colorType) {
                             ColorType.FREEFORM_COLOR -> R.string.freeform_color_title
                             ColorType.WALLPAPER_COLOR -> R.string.wallpaper_color_title_2
                             ColorType.HARDWARE_COLOR -> R.string.cmf_color_title
                             ColorType.PRESET_COLOR -> R.string.preset_color_tab_2
                         }
-                    } else {
-                        startIdx = endIdx
-                        // Account for the divider added between color types, and count it as the
-                        // next group
-                        endIdx += 1
                     }
                 }
                 return@derivedStateOf R.string.wallpaper_color_tab
@@ -301,7 +338,6 @@ fun ColorFloatingSheetLanding(
                 } else {
                     LocalConfiguration.current.isNightModeActive
                 }
-            // TODO (b/441279631): implement scroll to selected color option
             if (isDesktopUi) {
                 DesktopColorSeedRow(
                     colorSeedOptions = colorSeedOptions,
@@ -313,6 +349,7 @@ fun ColorFloatingSheetLanding(
             } else {
                 ColorSeedRow(
                     colorSeedOptions = colorSeedOptions,
+                    colorSectionIndices = colorSectionIndices,
                     selectedColorSeedKey = selectedColorSeedKey,
                     lazyListState = lazyListState,
                     uiDarkMode = uiDarkMode,
@@ -701,42 +738,55 @@ private fun DesktopColorSeedRow(
 @Composable
 private fun ColorSeedRow(
     colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>>,
+    colorSectionIndices: Map<ColorType, Pair<Int, Int>>,
     selectedColorSeedKey: String?,
     lazyListState: LazyListState,
     uiDarkMode: Boolean,
     navigateToVariantPicker: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val density = LocalDensity.current
+    val optionSize = dimensionResource(R.dimen.floating_sheet_color_option_size)
+    val horizontalPadding = 20.dp
+
     LazyRow(
         state = lazyListState,
         verticalAlignment = Alignment.CenterVertically,
-        contentPadding = PaddingValues(horizontal = 20.dp),
+        contentPadding = PaddingValues(horizontal = horizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         modifier =
             modifier
                 .semantics { testTagsAsResourceId = true }
                 .testTag("com.google.android.apps.wallpaper:id/colors_horizontal_list"),
     ) {
-        colorSeedOptions.forEachIndexed { colorTypeIdx, colorTypeToOptions ->
-            val colorList = colorTypeToOptions.second
+        colorSeedOptions.forEachIndexed { colorTypeIdx, (colorType, colorList) ->
             if (colorTypeIdx != 0 && colorList.isNotEmpty()) {
                 item { OptionListGroupDivider() }
             }
             itemsIndexed(colorList) { idx, option ->
                 val coroutineScope: CoroutineScope = rememberCoroutineScope()
+                val (startIdx, _) = colorSectionIndices[colorType]!!
+                val lazyListIdx = startIdx + idx
                 SelectableColorSeedOption(
                     isDarkMode = uiDarkMode,
                     isSelected = option.key == selectedColorSeedKey,
                     onClick = {
                         option.onClick?.invoke()
-                        coroutineScope.launch { option.clickBounceAnimate() }
+                        coroutineScope.launch {
+                            option.clickBounceAnimate()
+                            val parentCenter = lazyListState.layoutInfo.viewportSize.width / 2
+                            val itemCenter = with(density) { optionSize.toPx() / 2 }
+                            val itemOffset = with(density) { horizontalPadding.toPx() }
+                            val centerOffset = (itemOffset + itemCenter - parentCenter).toInt()
+                            lazyListState.animateScrollToItem(lazyListIdx, centerOffset)
+                        }
                     },
                     colorIcon = option.icon,
                     enableDrillDown = option.enableDrillDown,
                     navigateToVariantPicker = navigateToVariantPicker,
                     contentDescription = option.text.asComposeString(),
                     modifier =
-                        Modifier.size(dimensionResource(R.dimen.floating_sheet_color_option_size))
+                        Modifier.size(optionSize)
                             .bounceable(
                                 bounceable = colorList[idx],
                                 previousBounceable = if (idx > 0) colorList[idx - 1] else null,

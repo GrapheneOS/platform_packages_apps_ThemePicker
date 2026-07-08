@@ -203,6 +203,7 @@ constructor(
                     isUsingThemeService = interactor.isUsingThemeService,
                     isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
                 )
+            overrideHue.value = null
         }
     }
 

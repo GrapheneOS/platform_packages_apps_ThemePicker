@@ -107,10 +107,57 @@ fun ColorFloatingSheet(
     colorPickerViewModel: ColorPickerViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val previewingColorOption: ColorOption? by
-        colorPickerViewModel.tempPreviewingColorOption.collectAsStateWithLifecycle(
-            initialValue = null
-        )
+    val selectedColorOption by
+        colorPickerViewModel.selectedColorOption.collectAsStateWithLifecycle(initialValue = null)
+    val overridingColorOption by
+        colorPickerViewModel.overridingColorOption.collectAsStateWithLifecycle()
+    val selectedStyle by
+        colorPickerViewModel.selectedStyle.collectAsStateWithLifecycle(initialValue = null)
+    val overridingStyle by
+        colorPickerViewModel.overridingStyle.collectAsStateWithLifecycle(initialValue = null)
+    val selectedHue by colorPickerViewModel.selectedHue.collectAsStateWithLifecycle()
+    val overridingHue by colorPickerViewModel.overridingHue.collectAsStateWithLifecycle()
+    val currentScreen by colorPickerViewModel.currentScreen.collectAsStateWithLifecycle()
+    val previewingColorOptionKey: String? by remember {
+        derivedStateOf {
+            colorPickerViewModel.getPreviewingColorOptionKey(
+                selectedColorOption = selectedColorOption,
+                overridingColorOption = overridingColorOption,
+            )
+        }
+    }
+    val previewingStyle: Int? by remember {
+        derivedStateOf {
+            colorPickerViewModel.getPreviewingStyle(
+                selectedStyle = selectedStyle,
+                overridingStyle = overridingStyle,
+                selectedColorOption = selectedColorOption,
+                overridingColorOption = overridingColorOption,
+            )
+        }
+    }
+    val hueSliderPosition: Float by remember {
+        derivedStateOf {
+            colorPickerViewModel.getHueSliderPosition(
+                selectedHue = selectedHue,
+                overridingHue = overridingHue,
+                selectedColorOption = selectedColorOption,
+                overridingColorOption = overridingColorOption,
+            )
+        }
+    }
+    val previewingColorOption: ColorOption? by remember {
+        derivedStateOf {
+            colorPickerViewModel.getCurrentScreenPreviewingColorOption(
+                currentScreen = currentScreen,
+                selectedHue = selectedHue,
+                overridingHue = overridingHue,
+                selectedColorOption = selectedColorOption,
+                overridingColorOption = overridingColorOption,
+            )
+        }
+    }
+
     val previewingIsDarkMode: Boolean by
         darkModeViewModel.previewingIsDarkMode.collectAsStateWithLifecycle(initialValue = false)
     val screen: ColorPickerViewModel.Screen by
@@ -119,21 +166,12 @@ fun ColorFloatingSheet(
         darkModeViewModel.toggleDarkMode.collectAsStateWithLifecycle(initialValue = {})
     val isDarkModeToggleEnabled: Boolean by
         darkModeViewModel.isEnabled.collectAsStateWithLifecycle(initialValue = false)
+
     val colorSeedOptions: List<Pair<ColorType, List<ColorOptionViewModel>>> by
         colorPickerViewModel.colorSeedOptions.collectAsStateWithLifecycle(
             initialValue = emptyList()
         )
-    val previewingColorOptionKey: String? by
-        colorPickerViewModel.previewingColorOptionKey.collectAsStateWithLifecycle(
-            initialValue = null
-        )
-    val previewingStyle: Int? by
-        colorPickerViewModel.previewingStyle.collectAsStateWithLifecycle(initialValue = null)
     val styleOptions = colorPickerViewModel.styleOptions.map { StyleBounceable(it) }
-    val hueSliderPosition: Float by
-        colorPickerViewModel.hueSliderPosition.collectAsStateWithLifecycle(
-            initialValue = ColorPickerViewModel.HUE_INIT_VALUE
-        )
 
     PlatformTheme {
         val scheme =

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -56,7 +57,7 @@ fun BrushSlider(
         track = { sliderState ->
             SliderDefaults.Track(
                 modifier =
-                    Modifier.height(trackHeight).drawBehind {
+                    Modifier.minimumInteractiveComponentSize().height(trackHeight).drawBehind {
                         val trackCornerSize: Dp = trackHeight * 3 / 8
                         val trackInsideCornerSize: Dp = 2.dp
                         val thumbTrackGapSize: Dp = 6.0.dp

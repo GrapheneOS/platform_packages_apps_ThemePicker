@@ -16,11 +16,9 @@
 
 package com.android.customization.picker.color.ui.compose
 
-import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.updateTransition
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
@@ -28,11 +26,14 @@ import androidx.compose.material3.RippleDefaults.InsetFocusRingRippleThemeConfig
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.State
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
@@ -40,56 +41,56 @@ import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme
 import com.google.ux.material.libmonet.dynamiccolor.MaterialDynamicColors
 
 @Immutable
-interface CustomColorScheme {
-    val primary: Color
-    val primaryContainer: Color
-    val onPrimaryContainer: Color
-    val onPrimary: Color
-    val onPrimaryFixedVariant: Color
-    val secondary: Color
-    val onSecondary: Color
-    val secondaryFixedDim: Color
-    val secondaryContainer: Color
-    val onSecondaryContainer: Color
-    val tertiary: Color
-    val onTertiary: Color
-    val tertiaryContainer: Color
-    val onTertiaryContainer: Color
-    val tertiaryFixed: Color
-    val surfaceBright: Color
-    val surfaceDim: Color
-    val surface: Color
-    val surfaceContainer: Color
-    val surfaceContainerHigh: Color
-    val onSurface: Color
-    val onSurfaceVariant: Color
-}
+data class CustomColorScheme(
+    val primary: Color,
+    val onPrimary: Color,
+    val primaryContainer: Color,
+    val onPrimaryContainer: Color,
+    val onPrimaryFixedVariant: Color,
+    val secondary: Color,
+    val onSecondary: Color,
+    val secondaryContainer: Color,
+    val onSecondaryContainer: Color,
+    val secondaryFixedDim: Color,
+    val tertiary: Color,
+    val onTertiary: Color,
+    val tertiaryContainer: Color,
+    val onTertiaryContainer: Color,
+    val tertiaryFixed: Color,
+    val surface: Color,
+    val onSurface: Color,
+    val onSurfaceVariant: Color,
+    val surfaceBright: Color,
+    val surfaceDim: Color,
+    val surfaceContainer: Color,
+    val surfaceContainerHigh: Color,
+)
 
 val defaultCustomColorScheme =
-    object : CustomColorScheme {
-        override val primary: Color = Color.Transparent
-        override val primaryContainer: Color = Color.Transparent
-        override val onPrimary: Color = Color.Transparent
-        override val onPrimaryContainer: Color = Color.Transparent
-        override val onPrimaryFixedVariant: Color = Color.Transparent
-        override val secondary: Color = Color.Transparent
-        override val onSecondary: Color = Color.Transparent
-        override val secondaryFixedDim: Color = Color.Transparent
-        override val secondaryContainer: Color = Color.Transparent
-        override val onSecondaryContainer: Color = Color.Transparent
-        override val tertiary: Color = Color.Transparent
-        override val onTertiary: Color = Color.Transparent
-        override val tertiaryContainer: Color = Color.Transparent
-        override val onTertiaryContainer: Color = Color.Transparent
-        override val tertiaryFixed: Color = Color.Transparent
-        override val surfaceBright: Color = Color.Transparent
-        override val surfaceDim: Color = Color.Transparent
-        override val surface: Color = Color.Transparent
-        override val surfaceContainer: Color = Color.Transparent
-        override val surfaceContainerHigh: Color = Color.Transparent
-        override val onSurface: Color = Color.Transparent
-        override val onSurfaceVariant: Color = Color.Transparent
-    }
+    CustomColorScheme(
+        primary = Color.Transparent,
+        onPrimary = Color.Transparent,
+        primaryContainer = Color.Transparent,
+        onPrimaryContainer = Color.Transparent,
+        onPrimaryFixedVariant = Color.Transparent,
+        secondary = Color.Transparent,
+        onSecondary = Color.Transparent,
+        secondaryContainer = Color.Transparent,
+        onSecondaryContainer = Color.Transparent,
+        secondaryFixedDim = Color.Transparent,
+        tertiary = Color.Transparent,
+        onTertiary = Color.Transparent,
+        tertiaryContainer = Color.Transparent,
+        onTertiaryContainer = Color.Transparent,
+        tertiaryFixed = Color.Transparent,
+        surface = Color.Transparent,
+        onSurface = Color.Transparent,
+        onSurfaceVariant = Color.Transparent,
+        surfaceBright = Color.Transparent,
+        surfaceDim = Color.Transparent,
+        surfaceContainer = Color.Transparent,
+        surfaceContainerHigh = Color.Transparent,
+    )
 
 val LocalAnimatedColorScheme = compositionLocalOf { defaultCustomColorScheme }
 
@@ -116,70 +117,81 @@ fun ColorPreviewTheme(scheme: ColorScheme, content: @Composable () -> Unit) {
 
 @Composable
 fun updateTransitionData(colorScheme: ColorScheme): CustomColorScheme {
-    val transition = updateTransition(colorScheme)
-    val primary = transition.animateThemeColor { state -> state.primary }
-    val primaryContainer = transition.animateThemeColor { state -> state.primaryContainer }
-    val onPrimaryContainer = transition.animateThemeColor { state -> state.onPrimaryContainer }
-    val onPrimary = transition.animateThemeColor { state -> state.onPrimary }
-    val onPrimaryFixedVariant =
-        transition.animateThemeColor { state -> state.onPrimaryFixedVariant }
-    val secondary = transition.animateThemeColor { state -> state.secondary }
-    val onSecondary = transition.animateThemeColor { state -> state.onSecondary }
-    val secondaryFixedDim = transition.animateThemeColor { state -> state.secondaryFixedDim }
-    val secondaryContainer = transition.animateThemeColor { state -> state.secondaryContainer }
-    val tertiary = transition.animateThemeColor { state -> state.tertiary }
-    val tertiaryContainer = transition.animateThemeColor { state -> state.tertiaryContainer }
-    val onTertiaryContainer = transition.animateThemeColor { state -> state.onTertiaryContainer }
-    val onTertiary = transition.animateThemeColor { state -> state.onTertiary }
-    val tertiaryFixed = transition.animateThemeColor { state -> state.tertiaryFixed }
-    val onSecondaryContainer = transition.animateThemeColor { state -> state.onSecondaryContainer }
-    val surfaceBright = transition.animateThemeColor { state -> state.surfaceBright }
-    val surfaceDim = transition.animateThemeColor { state -> state.surfaceDim }
-    val surface = transition.animateThemeColor { state -> state.surface }
-    val surfaceContainer = transition.animateThemeColor { state -> state.surfaceContainer }
-    val surfaceContainerHigh = transition.animateThemeColor { state -> state.surfaceContainerHigh }
-    val onSurface = transition.animateThemeColor { state -> state.onSurface }
-    val onSurfaceVariant = transition.animateThemeColor { state -> state.onSurfaceVariant }
-    return remember(transition) {
-        object : CustomColorScheme {
-            override val primary: Color by primary
-            override val primaryContainer: Color by primaryContainer
-            override val onPrimaryContainer: Color by onPrimaryContainer
-            override val onPrimary: Color by onPrimary
-            override val onPrimaryFixedVariant: Color by onPrimaryFixedVariant
-            override val secondary: Color by secondary
-            override val onSecondary: Color by onSecondary
-            override val secondaryFixedDim: Color by secondaryFixedDim
-            override val secondaryContainer: Color by secondaryContainer
-            override val onSecondaryContainer: Color by onSecondaryContainer
-            override val tertiary: Color by tertiary
-            override val onTertiary: Color by onTertiary
-            override val tertiaryContainer: Color by tertiaryContainer
-            override val onTertiaryContainer: Color by onTertiaryContainer
-            override val tertiaryFixed: Color by tertiaryFixed
-            override val surfaceBright: Color by surfaceBright
-            override val surfaceDim: Color by surfaceDim
-            override val surface: Color by surface
-            override val surfaceContainer: Color by surfaceContainer
-            override val surfaceContainerHigh: Color by surfaceContainerHigh
-            override val onSurface: Color by onSurface
-            override val onSurfaceVariant: Color by onSurfaceVariant
+    val targetScheme = colorScheme.toCustomColorScheme()
+    var fromScheme by remember { mutableStateOf(targetScheme) }
+    var toScheme by remember { mutableStateOf(targetScheme) }
+    val progress = remember { Animatable(0f) }
+
+    LaunchedEffect(targetScheme) {
+        if (targetScheme != toScheme) {
+            fromScheme = lerp(fromScheme, toScheme, progress.value)
+            toScheme = targetScheme
+            progress.snapTo(0f)
+            progress.animateTo(
+                1f,
+                tween(
+                    durationMillis = ColorUpdateViewModel.COLOR_ANIMATION_DURATION_MILLIS.toInt(),
+                    easing = LinearEasing,
+                ),
+            )
         }
     }
+    return lerp(fromScheme, toScheme, progress.value)
 }
 
-@Composable
-fun Transition<ColorScheme>.animateThemeColor(
-    targetValueByState: @Composable (state: ColorScheme) -> Color
-): State<Color> {
-    return animateColor(
-        transitionSpec = {
-            tween(
-                durationMillis = ColorUpdateViewModel.COLOR_ANIMATION_DURATION_MILLIS.toInt(),
-                easing = LinearEasing,
-            )
-        },
-        targetValueByState = targetValueByState,
+fun lerp(start: CustomColorScheme, stop: CustomColorScheme, fraction: Float): CustomColorScheme {
+    return CustomColorScheme(
+        primary = lerp(start.primary, stop.primary, fraction),
+        onPrimary = lerp(start.onPrimary, stop.onPrimary, fraction),
+        primaryContainer = lerp(start.primaryContainer, stop.primaryContainer, fraction),
+        onPrimaryContainer = lerp(start.onPrimaryContainer, stop.onPrimaryContainer, fraction),
+        onPrimaryFixedVariant =
+            lerp(start.onPrimaryFixedVariant, stop.onPrimaryFixedVariant, fraction),
+        secondary = lerp(start.secondary, stop.secondary, fraction),
+        onSecondary = lerp(start.onSecondary, stop.onSecondary, fraction),
+        secondaryContainer = lerp(start.secondaryContainer, stop.secondaryContainer, fraction),
+        onSecondaryContainer =
+            lerp(start.onSecondaryContainer, stop.onSecondaryContainer, fraction),
+        secondaryFixedDim = lerp(start.secondaryFixedDim, stop.secondaryFixedDim, fraction),
+        tertiary = lerp(start.tertiary, stop.tertiary, fraction),
+        onTertiary = lerp(start.onTertiary, stop.onTertiary, fraction),
+        tertiaryContainer = lerp(start.tertiaryContainer, stop.tertiaryContainer, fraction),
+        onTertiaryContainer = lerp(start.onTertiaryContainer, stop.onTertiaryContainer, fraction),
+        tertiaryFixed = lerp(start.tertiaryFixed, stop.tertiaryFixed, fraction),
+        surface = lerp(start.surface, stop.surface, fraction),
+        onSurface = lerp(start.onSurface, stop.onSurface, fraction),
+        onSurfaceVariant = lerp(start.onSurfaceVariant, stop.onSurfaceVariant, fraction),
+        surfaceBright = lerp(start.surfaceBright, stop.surfaceBright, fraction),
+        surfaceDim = lerp(start.surfaceDim, stop.surfaceDim, fraction),
+        surfaceContainer = lerp(start.surfaceContainer, stop.surfaceContainer, fraction),
+        surfaceContainerHigh = lerp(start.surfaceContainerHigh, stop.surfaceContainerHigh, fraction),
+    )
+}
+
+fun ColorScheme.toCustomColorScheme(): CustomColorScheme {
+    return CustomColorScheme(
+        primary = primary,
+        onPrimary = onPrimary,
+        primaryContainer = primaryContainer,
+        onPrimaryContainer = onPrimaryContainer,
+        onPrimaryFixedVariant = onPrimaryFixedVariant,
+        secondary = secondary,
+        onSecondary = onSecondary,
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = onSecondaryContainer,
+        secondaryFixedDim = secondaryFixedDim,
+        tertiary = tertiary,
+        onTertiary = onTertiary,
+        tertiaryContainer = tertiaryContainer,
+        onTertiaryContainer = onTertiaryContainer,
+        tertiaryFixed = tertiaryFixed,
+        surface = surface,
+        onSurface = onSurface,
+        onSurfaceVariant = onSurfaceVariant,
+        surfaceBright = surfaceBright,
+        surfaceDim = surfaceDim,
+        surfaceContainer = surfaceContainer,
+        surfaceContainerHigh = surfaceContainerHigh,
     )
 }
 

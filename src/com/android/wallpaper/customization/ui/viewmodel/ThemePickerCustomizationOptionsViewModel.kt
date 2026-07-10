@@ -17,6 +17,7 @@
 package com.android.wallpaper.customization.ui.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import android.view.accessibility.AccessibilityManager
 import com.android.customization.packtheme.ui.viewmodel.PackThemeViewModel
 import com.android.customization.picker.clock.ui.viewmodel.ClockPickerViewModel
@@ -357,6 +358,10 @@ constructor(
                 !isInDrillDown
             }
             .distinctUntilChanged()
+
+    override fun onKeyguardQuickAffordanceActivityResult(intent: Intent?) {
+        keyguardQuickAffordancePickerViewModel2.onActivityResult(intent)
+    }
 
     @ViewModelScoped
     @AssistedFactory

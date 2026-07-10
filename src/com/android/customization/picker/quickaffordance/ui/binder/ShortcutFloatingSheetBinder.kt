@@ -18,9 +18,11 @@ package com.android.customization.picker.quickaffordance.ui.binder
 
 import android.app.Dialog
 import android.content.Context
+import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -58,6 +60,7 @@ object ShortcutFloatingSheetBinder {
         optionsViewModel: ThemePickerCustomizationOptionsViewModel,
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,
+        quickAffordancePickerLauncher: ActivityResultLauncher<Intent>? = null,
     ) {
         val viewModel = optionsViewModel.keyguardQuickAffordancePickerViewModel2
         val isFloatingSheetActive = { optionsViewModel.selectedOption.value == SHORTCUTS }
@@ -179,7 +182,11 @@ object ShortcutFloatingSheetBinder {
                 launch {
                     viewModel.activityStartRequests.collect { intent ->
                         if (intent != null) {
-                            view.context.startActivity(intent)
+                            if (quickAffordancePickerLauncher != null) {
+                                quickAffordancePickerLauncher.launch(intent)
+                            } else {
+                                view.context.startActivity(intent)
+                            }
                             viewModel.onActivityStarted()
                         }
                     }

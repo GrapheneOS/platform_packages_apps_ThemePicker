@@ -90,8 +90,9 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
     Box(modifier = modifier) {
         Row(
             modifier =
-                Modifier.fillMaxSize()
-                    .background(color = colorScheme.primaryContainer.copy(alpha = 0.5f))
+                Modifier.fillMaxSize().drawBehind {
+                    drawRect(color = colorScheme.primaryContainer.copy(alpha = 0.5f))
+                }
         ) {
             Column(
                 modifier =
@@ -110,7 +111,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                 Text(
                     text = DateTimeUtil.getSkeletonDate(LocalLocale.current.platformLocale),
                     style = MaterialTheme.typography.titleMedium,
-                    color = colorScheme.onSurface,
+                    color = { colorScheme.onSurface },
                 )
                 Text(
                     text =
@@ -123,7 +124,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                             fontWeight = FontWeight(600),
                             fontSize = TextUnit(64f, TextUnitType.Sp),
                         ),
-                    color = colorScheme.onSurface,
+                    color = { colorScheme.onSurface },
                 )
 
                 val interactionSource = remember { MutableInteractionSource() }
@@ -167,7 +168,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                         icon = {
                             Icon(
                                 painter = painterResource(R.drawable.ic_wifi),
-                                tint = colorScheme.onSurface,
+                                tint = { colorScheme.onSurface },
                                 contentDescription = null,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -219,7 +220,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                         icon = {
                             Icon(
                                 painter = painterResource(R.drawable.ic_location_on),
-                                tint = colorScheme.onSurface,
+                                tint = { colorScheme.onSurface },
                                 contentDescription = null,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -230,7 +231,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                         icon = {
                             Icon(
                                 painter = painterResource(R.drawable.ic_light_mode),
-                                tint = colorScheme.onSurface,
+                                tint = { colorScheme.onSurface },
                                 contentDescription = null,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -241,7 +242,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                         icon = {
                             Icon(
                                 painter = painterResource(R.drawable.ic_mic),
-                                tint = colorScheme.onSurface,
+                                tint = { colorScheme.onSurface },
                                 contentDescription = null,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -252,7 +253,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                         icon = {
                             Icon(
                                 painter = painterResource(R.drawable.ic_notifications_active),
-                                tint = colorScheme.onSurface,
+                                tint = { colorScheme.onSurface },
                                 contentDescription = null,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -279,7 +280,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                         icon = {
                             Icon(
                                 painter = painterResource(R.drawable.ic_timely),
-                                tint = colorScheme.onSurface,
+                                tint = { colorScheme.onSurface },
                                 contentDescription = null,
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -317,7 +318,7 @@ private fun Notification(
             modifier
                 .height(dimensionResource(R.dimen.common_tile_default_tile_height))
                 .clip(RoundedCornerShape(28.dp))
-                .background(color = colorScheme.surfaceDim)
+                .drawBehind { drawRect(colorScheme.surfaceDim) }
                 .padding(16.dp)
     ) {
         Row(
@@ -437,7 +438,7 @@ private fun SmallTile(icon: @Composable () -> Unit, modifier: Modifier = Modifie
             modifier
                 .height(dimensionResource(R.dimen.common_tile_default_tile_height))
                 .clip(RoundedCornerShape(50.dp))
-                .background(color = colorScheme.surfaceDim)
+                .drawBehind { drawRect(colorScheme.surfaceDim) }
                 .padding(
                     start = dimensionResource(R.dimen.common_tile_default_start_padding),
                     end = 12.dp,

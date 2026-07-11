@@ -234,6 +234,7 @@ constructor(
                                 ColorType.FREEFORM_COLOR to
                                     listOf(
                                         hueToColorOption(
+                                            context = appContext,
                                             hue = hue,
                                             isUsingThemeService = isUsingThemeService,
                                             isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,

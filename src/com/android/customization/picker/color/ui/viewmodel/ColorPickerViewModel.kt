@@ -63,7 +63,7 @@ import kotlinx.coroutines.withTimeout
 class ColorPickerViewModel
 @AssistedInject
 constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     private val colorUpdateViewModel: ColorUpdateViewModel,
     private val interactor: ColorPickerInteractor,
     private val logger: ThemesUserEventLogger,
@@ -149,6 +149,7 @@ constructor(
     private val tempFreeformColorOption =
         hueSliderPosition.map { hue ->
             hueToColorOption(
+                context = context,
                 hue = hue,
                 isUsingThemeService = interactor.isUsingThemeService,
                 isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
@@ -199,6 +200,7 @@ constructor(
             _tempOverridingStyle.value = null
             _overridingColorOption.value =
                 hueToColorOption(
+                    context = context,
                     hue = it,
                     isUsingThemeService = interactor.isUsingThemeService,
                     isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,

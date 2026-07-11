@@ -113,21 +113,44 @@ object ColorProviderUtil {
             builder.addOverlayPackage(OVERLAY_CATEGORY_SYSTEM_PALETTE, toColorString(colors[0]))
         }
         builder.title =
-            when (style) {
-                ThemeStyle.TONAL_SPOT ->
-                    context.getString(R.string.content_description_dynamic_color_option)
-                ThemeStyle.SPRITZ ->
-                    context.getString(R.string.content_description_neutral_color_option)
-                ThemeStyle.VIBRANT ->
-                    context.getString(R.string.content_description_vibrant_color_option)
-                ThemeStyle.EXPRESSIVE ->
-                    context.getString(R.string.content_description_expressive_color_option)
-                else -> context.getString(R.string.content_description_dynamic_color_option)
+            if (isColorPickerUpdateEnabled) {
+                context.getString(getColorSeedTitleResId(index))
+            } else {
+                when (style) {
+                    ThemeStyle.TONAL_SPOT ->
+                        context.getString(R.string.content_description_dynamic_color_option)
+
+                    ThemeStyle.SPRITZ ->
+                        context.getString(R.string.content_description_neutral_color_option)
+
+                    ThemeStyle.VIBRANT ->
+                        context.getString(R.string.content_description_vibrant_color_option)
+
+                    ThemeStyle.EXPRESSIVE ->
+                        context.getString(R.string.content_description_expressive_color_option)
+
+                    else -> context.getString(R.string.content_description_dynamic_color_option)
+                }
             }
-        builder.index = index
+        // Color option index value starts from 1.
+        builder.index = index + 1
         builder.isDefault = isDefault
         builder.type = ColorType.WALLPAPER_COLOR
         return builder.build()
+    }
+
+    /**
+     * Returns the corresponding res ID for the color seed title, based on the index, assuming that
+     * the index starts from 0
+     */
+    fun getColorSeedTitleResId(i: Int): Int {
+        return when (i) {
+            0 -> R.string.content_description_primary_wallpaper_color
+            1 -> R.string.content_description_secondary_wallpaper_color
+            2 -> R.string.content_description_tertiary_wallpaper_color
+            3 -> R.string.content_description_quaternary_wallpaper_color
+            else -> R.string.content_description_primary_wallpaper_color
+        }
     }
 
     /**
@@ -144,7 +167,8 @@ object ColorProviderUtil {
     ): ColorOptionImpl {
         val builder = ColorOptionImpl.Builder()
         builder.title = title
-        builder.index = index
+        // Color option index value starts from 1.
+        builder.index = index + 1
         builder.source = COLOR_SOURCE_PRESET
         builder.type = type
         var darkColorScheme = ColorScheme(colors, /* darkTheme= */ true)
@@ -358,8 +382,7 @@ object ColorProviderUtil {
             buildPreset(
                 title = title,
                 colors = colors,
-                // Color option index value starts from 1.
-                index = index + 1,
+                index = index,
                 style = style,
                 type = type,
                 isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
@@ -368,15 +391,14 @@ object ColorProviderUtil {
     }
 
     fun hueToColorOption(
+        context: Context,
         hue: Float,
         isUsingThemeService: Boolean,
         isColorPickerUpdateEnabled: Boolean,
     ): ColorOption {
         return buildPresetColorSeedOption(
-            // TODO(b/441279631): string needed for accessibility
-            title = "",
+            title = context.getString(R.string.content_description_freeform_color_option),
             colors = listOf(hueToColorInt(hue.toDouble())),
-            // Color option index value starts from 1.
             index = -1,
             style = DEFAULT_FREEFORM_COLOR_STYLE,
             type = ColorType.FREEFORM_COLOR,

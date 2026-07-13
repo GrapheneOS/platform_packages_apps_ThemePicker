@@ -19,6 +19,7 @@ package com.android.customization.picker.icon.ui.binder
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
 import android.widget.ImageView
 import android.widget.TextView
@@ -55,6 +56,17 @@ import kotlinx.coroutines.launch
 
 object AppIconFloatingSheetBinder {
 
+    interface AppIconFloatingSheetBinding {
+        fun onDestroy()
+    }
+
+    private var styleContentObserver: ViewTreeObserver? = null
+    private var styleContentOnGlobalLayoutListener: OnGlobalLayoutListener? = null
+    private var shapeContentObserver: ViewTreeObserver? = null
+    private var shapeContentOnGlobalLayoutListener: OnGlobalLayoutListener? = null
+    private var labelContentObserver: ViewTreeObserver? = null
+    private var labelContentOnGlobalLayoutListener: OnGlobalLayoutListener? = null
+
     fun bind(
         view: View,
         optionsViewModel: ThemePickerCustomizationOptionsViewModel,
@@ -62,12 +74,11 @@ object AppIconFloatingSheetBinder {
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,
         backgroundDispatcher: CoroutineDispatcher,
-    ) {
+    ): AppIconFloatingSheetBinding {
         val viewModel = optionsViewModel.appIconPickerViewModel
         val isFloatingSheetActive = { optionsViewModel.selectedOption.value == APP_ICONS }
 
         val tabs = view.requireViewById<FloatingToolbar>(R.id.floating_toolbar)
-        val tabAdapter: FloatingToolbarTabAdapter?
         tabs.isVisible = true
         val tabContainer =
             tabs.findViewById<ViewGroup>(com.android.wallpaper.R.id.floating_toolbar_tab_container)
@@ -79,7 +90,7 @@ object AppIconFloatingSheetBinder {
             shouldAnimate = isFloatingSheetActive,
             lifecycleOwner = lifecycleOwner,
         )
-        tabAdapter =
+        val tabAdapter =
             FloatingToolbarTabAdapter(
                     colorUpdateViewModel = WeakReference(colorUpdateViewModel),
                     shouldAnimateColor = isFloatingSheetActive,
@@ -150,60 +161,66 @@ object AppIconFloatingSheetBinder {
         val floatingSheetHeights: MutableStateFlow<FloatingSheetHeightsViewModel> =
             MutableStateFlow(FloatingSheetHeightsViewModel())
 
-        styleContent.viewTreeObserver.addOnGlobalLayoutListener(
+        styleContentObserver = styleContent.viewTreeObserver
+        styleContentObserver?.addOnGlobalLayoutListener(
             object : OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    styleIconHeight.value = styleIcon.height
-                    if (
-                        styleContent.height != 0 &&
-                            floatingSheetHeights.value.styleContentHeight != styleContent.height
-                    ) {
-                        floatingSheetHeights.value =
-                            floatingSheetHeights.value.copy(
-                                styleContentHeight = styleContent.height
-                            )
-                        // Keep the height of the style floating sheet fixed so text renders
-                        // correctly after changing tabs.
-                        styleContent.layoutParams =
-                            styleContent.layoutParams.apply { height = styleContent.height }
-                        styleContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    override fun onGlobalLayout() {
+                        styleIconHeight.value = styleIcon.height
+                        if (
+                            styleContent.height != 0 &&
+                                floatingSheetHeights.value.styleContentHeight != styleContent.height
+                        ) {
+                            floatingSheetHeights.value =
+                                floatingSheetHeights.value.copy(
+                                    styleContentHeight = styleContent.height
+                                )
+                            // Keep the height of the style floating sheet fixed so text renders
+                            // correctly after changing tabs.
+                            styleContent.layoutParams =
+                                styleContent.layoutParams.apply { height = styleContent.height }
+                            styleContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                        }
                     }
                 }
-            }
+                .also { styleContentOnGlobalLayoutListener = it }
         )
 
-        shapeContent.viewTreeObserver.addOnGlobalLayoutListener(
+        shapeContentObserver = shapeContent.viewTreeObserver
+        shapeContentObserver?.addOnGlobalLayoutListener(
             object : OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    if (
-                        shapeContent.height != 0 &&
-                            floatingSheetHeights.value.shapeContentHeight != shapeContent.height
-                    ) {
-                        floatingSheetHeights.value =
-                            floatingSheetHeights.value.copy(
-                                shapeContentHeight = shapeContent.height
-                            )
-                        shapeContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    override fun onGlobalLayout() {
+                        if (
+                            shapeContent.height != 0 &&
+                                floatingSheetHeights.value.shapeContentHeight != shapeContent.height
+                        ) {
+                            floatingSheetHeights.value =
+                                floatingSheetHeights.value.copy(
+                                    shapeContentHeight = shapeContent.height
+                                )
+                            shapeContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                        }
                     }
                 }
-            }
+                .also { shapeContentOnGlobalLayoutListener = it }
         )
 
-        labelContent.viewTreeObserver.addOnGlobalLayoutListener(
+        labelContentObserver = labelContent.viewTreeObserver
+        labelContentObserver?.addOnGlobalLayoutListener(
             object : OnGlobalLayoutListener {
-                override fun onGlobalLayout() {
-                    if (
-                        labelContent.height != 0 &&
-                            floatingSheetHeights.value.labelContentHeight != labelContent.height
-                    ) {
-                        floatingSheetHeights.value =
-                            floatingSheetHeights.value.copy(
-                                labelContentHeight = labelContent.height
-                            )
-                        labelContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    override fun onGlobalLayout() {
+                        if (
+                            labelContent.height != 0 &&
+                                floatingSheetHeights.value.labelContentHeight != labelContent.height
+                        ) {
+                            floatingSheetHeights.value =
+                                floatingSheetHeights.value.copy(
+                                    labelContentHeight = labelContent.height
+                                )
+                            labelContent.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                        }
                     }
                 }
-            }
+                .also { labelContentOnGlobalLayoutListener = it }
         )
 
         lifecycleOwner.lifecycleScope.launch {
@@ -319,6 +336,26 @@ object AppIconFloatingSheetBinder {
                     }
                 }
             }
+        }
+
+        return object : AppIconFloatingSheetBinding {
+            override fun onDestroy() {
+                styleContentObserver.safeRemove(styleContentOnGlobalLayoutListener)
+                styleContentObserver = null
+                styleContentOnGlobalLayoutListener = null
+                shapeContentObserver.safeRemove(shapeContentOnGlobalLayoutListener)
+                shapeContentObserver = null
+                shapeContentOnGlobalLayoutListener = null
+                labelContentObserver.safeRemove(labelContentOnGlobalLayoutListener)
+                labelContentObserver = null
+                labelContentOnGlobalLayoutListener = null
+            }
+        }
+    }
+
+    private fun ViewTreeObserver?.safeRemove(listener: OnGlobalLayoutListener?) {
+        if (this != null && listener != null && this.isAlive) {
+            this.removeOnGlobalLayoutListener(listener)
         }
     }
 

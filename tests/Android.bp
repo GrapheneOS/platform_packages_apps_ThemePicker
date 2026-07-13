@@ -57,6 +57,7 @@ android_test {
         "hamcrest",
         "hilt_android",
         "hilt_android_testing",
+        "mockito-kotlin2",
         "mockito-target-minus-junit4",
         "junit",
         "kotlinx_coroutines_test",

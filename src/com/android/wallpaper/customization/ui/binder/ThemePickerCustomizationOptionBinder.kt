@@ -61,6 +61,7 @@ import com.android.customization.picker.color.ui.view.ColorOptionIconView
 import com.android.customization.picker.color.ui.viewmodel.ColorOptionIconViewModel
 import com.android.customization.picker.grid.ui.binder.GridFloatingSheetBinder
 import com.android.customization.picker.icon.ui.binder.AppIconFloatingSheetBinder
+import com.android.customization.picker.icon.ui.binder.AppIconFloatingSheetBinder.AppIconFloatingSheetBinding
 import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
 import com.android.customization.picker.quickaffordance.ui.binder.ShortcutFloatingSheetBinder
 import com.android.customization.picker.quickaffordance.ui.compose.ShortcutsFloatingSheet
@@ -109,6 +110,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
     CustomizationOptionsBinder {
 
     var clockFloatingSheetBinding: ClockFloatingSheetBinding? = null
+    var appIconFloatingSheetBinding: AppIconFloatingSheetBinding? = null
 
     @OptIn(FlowPreview::class)
     override fun bind(
@@ -773,14 +775,15 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
         customizationOptionFloatingSheetViewMap
             ?.get(ThemePickerHomeCustomizationOption.APP_ICONS)
             ?.let {
-                AppIconFloatingSheetBinder.bind(
-                    it,
-                    optionsViewModel,
-                    iconStyleViewUtil,
-                    colorUpdateViewModel,
-                    lifecycleOwner,
-                    Dispatchers.IO,
-                )
+                appIconFloatingSheetBinding =
+                    AppIconFloatingSheetBinder.bind(
+                        it,
+                        optionsViewModel,
+                        iconStyleViewUtil,
+                        colorUpdateViewModel,
+                        lifecycleOwner,
+                        Dispatchers.IO,
+                    )
             }
 
         customizationOptionFloatingSheetViewMap?.get(ThemePickerHomeCustomizationOption.GRID)?.let {
@@ -798,6 +801,8 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 defaultCustomizationOptionsBinding.onDestroy()
                 clockFloatingSheetBinding?.onDestroy()
                 clockFloatingSheetBinding = null
+                appIconFloatingSheetBinding?.onDestroy()
+                appIconFloatingSheetBinding = null
             }
         }
     }

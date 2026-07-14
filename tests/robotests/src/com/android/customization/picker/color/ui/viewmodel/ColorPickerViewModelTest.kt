@@ -582,7 +582,7 @@ class ColorPickerViewModelTest {
             setupColorPickerUpdateTest()
             val colorOptions = collectLastValue(underTest.colorSeedOptions)
             val previewingStyle = collectLastValue(underTest.previewingStyle)
-            val previewingColorOptionKey = collectLastValue(underTest.previewingColorOptionKey)
+            val previewingColorOptionKey = collectPreviewingColorOptionKey()
             assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
             val getInitialOption: () -> ColorOptionViewModel? = {
                 getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)
@@ -688,7 +688,7 @@ class ColorPickerViewModelTest {
             setupColorPickerUpdateTest()
             val colorOptions = collectLastValue(underTest.colorSeedOptions)
             val previewingStyle = collectLastValue(underTest.previewingStyle)
-            val previewingColorOptionKey = collectLastValue(underTest.previewingColorOptionKey)
+            val previewingColorOptionKey = collectPreviewingColorOptionKey()
             assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
             val getInitialOption: () -> ColorOptionViewModel? = {
                 getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)
@@ -1191,5 +1191,91 @@ class ColorPickerViewModelTest {
             isUsingThemeService = interactor.isUsingThemeService,
             isColorPickerUpdateEnabled = BaseFlags.get(context).isColorPickerUpdateEnabled(),
         )
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun getCurrentScreenPreviewingColorOption_landing_noOverride_previewsSelectedOption() =
+        testScope.runTest {
+            val options = setupColorPickerUpdateTest()
+            val selectedOption = options[ColorType.WALLPAPER_COLOR]?.get(0)
+
+            val previewingColorOption = collectPreviewingColorOption()
+
+            assertThat(previewingColorOption()?.isEquivalent(selectedOption)).isTrue()
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun getCurrentScreenPreviewingColorOption_landing_withOverride_previewsOverridingOption() =
+        testScope.runTest {
+            val options = setupColorPickerUpdateTest()
+            val colorOptions = collectLastValue(underTest.colorSeedOptions)
+            val overridingOption = options[ColorType.WALLPAPER_COLOR]?.get(1)
+
+            val previewingColorOption = collectPreviewingColorOption()
+
+            // Act: Select the second wallpaper color option to override
+            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
+                ?.get(1)
+                ?.onClick
+                ?.invoke()
+
+            assertThat(previewingColorOption()?.isEquivalent(overridingOption)).isTrue()
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun getCurrentScreenPreviewingColorOption_freeform_noOverride_previewsOptionFromHue() =
+        testScope.runTest {
+            setupColorPickerUpdateTest()
+            val previewingColorOption = collectPreviewingColorOption()
+
+            // Act: Navigate to freeform picker
+            underTest.navigateToFreeformPicker()
+
+            // Expect the initial hue from the first wallpaper color (seed 1)
+            val expectedHue = ColorProviderUtil.colorIntToHue(1).toFloat()
+            assertThat(previewingColorOption()?.isEquivalent(hueToColorOption(expectedHue)))
+                .isTrue()
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun getCurrentScreenPreviewingColorOption_freeform_withOverride_previewsOptionFromOverridingHue() =
+        testScope.runTest {
+            setupColorPickerUpdateTest()
+            val previewingColorOption = collectPreviewingColorOption()
+
+            // Act: Navigate to freeform picker and update hue
+            underTest.navigateToFreeformPicker()
+            underTest.updateHue(120f)
+
+            assertThat(previewingColorOption()?.isEquivalent(hueToColorOption(120f))).isTrue()
+        }
+
+    private fun TestScope.collectPreviewingColorOptionKey(): () -> String? {
+        val selectedColorOption = collectLastValue(underTest.selectedColorOption)
+        val overridingColorOption = collectLastValue(underTest.overridingColorOption)
+        return {
+            underTest.getPreviewingColorOptionKey(selectedColorOption(), overridingColorOption())
+        }
+    }
+
+    private fun TestScope.collectPreviewingColorOption(): () -> ColorOption? {
+        val currentScreen = collectLastValue(underTest.currentScreen)
+        val selectedHue = collectLastValue(underTest.selectedHue)
+        val overridingHue = collectLastValue(underTest.overridingHue)
+        val selectedColorOption = collectLastValue(underTest.selectedColorOption)
+        val overridingColorOption = collectLastValue(underTest.overridingColorOption)
+        return {
+            underTest.getCurrentScreenPreviewingColorOption(
+                currentScreen() ?: ColorPickerViewModel.Screen.LANDING,
+                selectedHue(),
+                overridingHue(),
+                selectedColorOption(),
+                overridingColorOption(),
+            )
+        }
     }
 }

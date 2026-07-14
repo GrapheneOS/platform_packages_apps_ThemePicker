@@ -28,7 +28,6 @@ import com.android.customization.picker.mode.ui.viewmodel.DarkModeViewModel
 import com.android.customization.picker.quickaffordance.ui.viewmodel.KeyguardQuickAffordancePickerViewModel2
 import com.android.customization.picker.settings.ui.viewmodel.ColorContrastSectionViewModel2
 import com.android.wallpaper.config.BaseFlags
-import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.APP_ICONS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.COLORS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.GRID
@@ -131,44 +130,86 @@ constructor(
 
     private val loopCount = MutableSharedFlow<Int>(replay = 1).apply { onStart { emit(0) } }
 
+    private val isPreviewAnimPlaying = MutableStateFlow(true)
+
     /**
-     * Continues the preview loop animation for 3 additional loops from when this function is
+     * Continues the preview loop animation for an additional loop from when this function is
      * called, without cancelling the previous animation.
      */
     suspend fun restartPreviewLoopAnim() {
         loopCount.emit(0)
     }
 
+    /** Pauses or plays the preview loop animation, depending on the current state. */
+    fun togglePausePreviewAnim() {
+        val isPlaying = isPreviewAnimPlaying.value
+        isPreviewAnimPlaying.value = !isPlaying
+    }
+
     /**
-     * The home screen preview workspace changes every 3 seconds when the user is in the color
-     * picker, and stops after looping through all screens 3 times. Otherwise only the Launcher
-     * workspace is shown.
+     * In the color picker, each preview shows for [PREVIEW_LOOP_DURATION] before looping to the
+     * next one, and stops after looping through all screens for [MAX_PREVIEW_LOOP_COUNT].
+     * Otherwise, only the Launcher workspace is shown. The animation can be prolonged using
+     * [restartPreviewLoopAnim] and paused using [togglePausePreviewAnim]
      */
     val workspacePreviewScreen = selectedOption.flatMapLatest {
-        if (it == ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.COLORS) {
+        if (it == COLORS) {
             var loopPreviews: Job? = null
-            var increment: Job? = null
-            loopCount.transformLatest { count ->
+            var incrementLoopCount: Job? = null
+            var loopIdx = 0
+            var resumeIdx = 0
+            var remainingDuration = PREVIEW_LOOP_DURATION
+            var skipIncrementOnResume = false
+            var startTime: Long? = null
+            combine(loopCount, isPreviewAnimPlaying, ::Pair).transformLatest { (count, isPlaying) ->
                 val screenList = WorkspacePreviewScreen.entries
-                // Loop count was updated, cancel increment job that was started previously
-                increment?.cancel()
-                // Complete the previous loop animation before the new iteration
-                loopPreviews?.join()
-                if (count <= MAX_PREVIEW_LOOP_COUNT) {
-                    loopPreviews = viewModelScope.launch {
-                        if (count < MAX_PREVIEW_LOOP_COUNT) {
-                            for (idx in screenList.indices) {
-                                emit(screenList[idx])
-                                delay(PREVIEW_LOOP_DURATION)
+                // Loop count or play status was updated, cancel increment job that was started
+                // previously
+                val isIncrementLoopCountActive = incrementLoopCount?.isActive == true
+                if (isIncrementLoopCountActive) {
+                    incrementLoopCount.cancel()
+                }
+                if (isPlaying) {
+                    // Complete the previous loop animation before the new iteration
+                    loopPreviews?.join()
+                    if (count < MAX_PREVIEW_LOOP_COUNT) {
+                        loopPreviews = viewModelScope.launch {
+                            for (i in resumeIdx..<screenList.size) {
+                                loopIdx = i
+                                startTime = System.currentTimeMillis()
+                                emit(screenList[i])
+                                delay(remainingDuration)
+                                remainingDuration = PREVIEW_LOOP_DURATION
                             }
-                        } else {
-                            emit(WorkspacePreviewScreen.LAUNCHER)
+                            resumeIdx = 0
                         }
+                        if (skipIncrementOnResume) {
+                            // Loop animation one more time
+                            restartPreviewLoopAnim()
+                        } else {
+                            incrementLoopCount = viewModelScope.launch {
+                                loopPreviews.join()
+                                loopCount.emit(count + 1)
+                            }
+                        }
+                    } else {
+                        loopIdx = 0
+                        resumeIdx = 0
+                        startTime = null
+                        emit(WorkspacePreviewScreen.LAUNCHER)
+                        remainingDuration = PREVIEW_LOOP_DURATION
                     }
-                    increment = viewModelScope.launch {
-                        loopPreviews?.join()
-                        loopCount.emit(count + 1)
+                    skipIncrementOnResume = false
+                } else {
+                    loopPreviews?.cancel()
+                    if (startTime != null) {
+                        resumeIdx = loopIdx
+                        remainingDuration =
+                            PREVIEW_LOOP_DURATION -
+                                (System.currentTimeMillis() - startTime!!).milliseconds
+                        startTime = null
                     }
+                    skipIncrementOnResume = !isIncrementLoopCountActive
                 }
             }
         } else {
@@ -364,6 +405,6 @@ constructor(
 
     companion object {
         val PREVIEW_LOOP_DURATION = 3000.milliseconds
-        const val MAX_PREVIEW_LOOP_COUNT = 3
+        const val MAX_PREVIEW_LOOP_COUNT = 1
     }
 }

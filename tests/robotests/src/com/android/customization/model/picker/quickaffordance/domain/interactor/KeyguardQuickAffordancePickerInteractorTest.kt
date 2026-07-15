@@ -17,10 +17,12 @@
 
 package com.android.customization.model.picker.quickaffordance.domain.interactor
 
+import android.platform.test.annotations.EnableFlags
 import androidx.test.filters.SmallTest
 import com.android.customization.picker.quickaffordance.data.repository.KeyguardQuickAffordancePickerRepository
 import com.android.customization.picker.quickaffordance.domain.interactor.KeyguardQuickAffordancePickerInteractor
 import com.android.customization.picker.quickaffordance.shared.model.KeyguardQuickAffordancePickerSelectionModel
+import com.android.systemui.shared.Flags
 import com.android.systemui.shared.customization.data.content.FakeCustomizationProviderClient
 import com.android.systemui.shared.keyguard.shared.model.KeyguardQuickAffordanceSlots
 import com.android.wallpaper.testing.collectLastValue
@@ -36,6 +38,8 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.spy
+import org.mockito.kotlin.verify
 import org.robolectric.RobolectricTestRunner
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -53,7 +57,7 @@ class KeyguardQuickAffordancePickerInteractorTest {
         val testDispatcher = StandardTestDispatcher()
         testScope = TestScope(testDispatcher)
         Dispatchers.setMain(testDispatcher)
-        client = FakeCustomizationProviderClient()
+        client = spy(FakeCustomizationProviderClient())
         underTest =
             KeyguardQuickAffordancePickerInteractor(
                 repository =
@@ -71,59 +75,81 @@ class KeyguardQuickAffordancePickerInteractorTest {
     }
 
     @Test
-    fun select() =
-        testScope.runTest {
-            val selections = collectLastValue(underTest.selections)
+    fun select() = testScope.runTest {
+        val selections = collectLastValue(underTest.selections)
 
-            underTest.select(
-                slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
-                affordanceId = FakeCustomizationProviderClient.AFFORDANCE_1,
-            )
-            assertThat(selections())
-                .isEqualTo(
-                    listOf(
-                        KeyguardQuickAffordancePickerSelectionModel(
-                            slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
-                            affordanceId = FakeCustomizationProviderClient.AFFORDANCE_1,
-                        )
+        underTest.select(
+            slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
+            affordanceId = FakeCustomizationProviderClient.AFFORDANCE_1,
+        )
+        assertThat(selections())
+            .isEqualTo(
+                listOf(
+                    KeyguardQuickAffordancePickerSelectionModel(
+                        slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
+                        affordanceId = FakeCustomizationProviderClient.AFFORDANCE_1,
                     )
                 )
-
-            underTest.select(
-                slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
-                affordanceId = FakeCustomizationProviderClient.AFFORDANCE_2,
             )
-            assertThat(selections())
-                .isEqualTo(
-                    listOf(
-                        KeyguardQuickAffordancePickerSelectionModel(
-                            slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
-                            affordanceId = FakeCustomizationProviderClient.AFFORDANCE_2,
-                        )
+
+        underTest.select(
+            slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
+            affordanceId = FakeCustomizationProviderClient.AFFORDANCE_2,
+        )
+        assertThat(selections())
+            .isEqualTo(
+                listOf(
+                    KeyguardQuickAffordancePickerSelectionModel(
+                        slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
+                        affordanceId = FakeCustomizationProviderClient.AFFORDANCE_2,
                     )
                 )
-        }
+            )
+    }
 
     @Test
-    fun unselectAll() =
-        testScope.runTest {
-            client.setSlotCapacity(KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END, 3)
-            val selections = collectLastValue(underTest.selections)
-            underTest.select(
-                slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
-                affordanceId = FakeCustomizationProviderClient.AFFORDANCE_1,
-            )
-            underTest.select(
-                slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
-                affordanceId = FakeCustomizationProviderClient.AFFORDANCE_2,
-            )
-            underTest.select(
-                slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
-                affordanceId = FakeCustomizationProviderClient.AFFORDANCE_3,
-            )
+    fun unselectAll() = testScope.runTest {
+        client.setSlotCapacity(KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END, 3)
+        val selections = collectLastValue(underTest.selections)
+        underTest.select(
+            slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
+            affordanceId = FakeCustomizationProviderClient.AFFORDANCE_1,
+        )
+        underTest.select(
+            slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
+            affordanceId = FakeCustomizationProviderClient.AFFORDANCE_2,
+        )
+        underTest.select(
+            slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
+            affordanceId = FakeCustomizationProviderClient.AFFORDANCE_3,
+        )
 
-            underTest.unselectAllFromSlot(slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END)
+        underTest.unselectAllFromSlot(slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END)
 
-            assertThat(selections()).isEmpty()
-        }
+        assertThat(selections()).isEmpty()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_LAUNCH_QUICK_AFFORDANCES)
+    fun hasStagedAppLaunchShortcutChanges_emitsFromClient() = testScope.runTest {
+        client.setHasStagedShortcutChanges(false)
+        assertThat(collectLastValue(underTest.hasStagedAppLaunchShortcutChanges)()).isFalse()
+
+        client.setHasStagedShortcutChanges(true)
+        assertThat(collectLastValue(underTest.hasStagedAppLaunchShortcutChanges)()).isTrue()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_LAUNCH_QUICK_AFFORDANCES)
+    fun applyAppLaunchShortcutChanges_callsClient() = testScope.runTest {
+        underTest.applyAppLaunchShortcutChanges()
+        verify(client).applyAppLaunchShortcutChanges()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_LAUNCH_QUICK_AFFORDANCES)
+    fun resetAppLaunchShortcutChanges_callsClient() = testScope.runTest {
+        underTest.resetAppLaunchShortcutChanges()
+        verify(client).resetAppLaunchShortcutChanges()
+    }
 }

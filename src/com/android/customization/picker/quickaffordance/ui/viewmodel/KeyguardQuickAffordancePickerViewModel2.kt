@@ -125,6 +125,7 @@ constructor(
     fun resetPreview() {
         overridingQuickAffordances.tryEmit(emptyMap())
         _selectedSlotId.tryEmit(SLOT_ID_BOTTOM_START)
+        viewModelScope.launch { quickAffordanceInteractor.resetAppLaunchShortcutChanges() }
     }
 
     /** View-models for each slot, keyed by slot ID. */
@@ -137,8 +138,9 @@ constructor(
             ) { slots, affordances, previewingQuickAffordances, selectedSlotId ->
                 slots.associate { slot ->
                     val selectedAffordanceId = previewingQuickAffordances[slot.id]
-                    val selectedAffordances =
-                        affordances.filter { affordance -> selectedAffordanceId == affordance.id }
+                    val selectedAffordances = affordances.filter { affordance ->
+                        selectedAffordanceId == affordance.id
+                    }
 
                     val isSelected = selectedSlotId == slot.id
                     slot.id to
@@ -155,7 +157,8 @@ constructor(
                                             Icon.Loaded(
                                                 drawable =
                                                     getAffordanceIcon(
-                                                        affordanceModel.iconResourceId
+                                                        affordanceModel.iconResourceId,
+                                                        affordanceModel.iconPackageName,
                                                     ),
                                                 contentDescription =
                                                     Text.Loaded(getSlotContentDescription(slot.id)),
@@ -183,12 +186,11 @@ constructor(
                 initialValue = emptyMap(),
             )
 
-    val tabs: Flow<List<FloatingToolbarTabViewModel>> =
-        slots.map { slotById ->
-            slotById.values.map {
-                FloatingToolbarTabViewModel(it.getIcon(), it.name, it.isSelected, it.onClicked)
-            }
+    val tabs: Flow<List<FloatingToolbarTabViewModel>> = slots.map { slotById ->
+        slotById.values.map {
+            FloatingToolbarTabViewModel(it.getIcon(), it.name, it.isSelected, it.onClicked)
         }
+    }
 
     /** The list of all available quick affordances for the selected slot. */
     var quickAffordances: Flow<List<OptionItemViewModel2<Icon>>> = initiateQuickAffordances()
@@ -225,7 +227,8 @@ constructor(
                 )
             ) +
                 affordances.mapIndexed { index, affordance ->
-                    val affordanceIcon = getAffordanceIcon(affordance.iconResourceId)
+                    val affordanceIcon =
+                        getAffordanceIcon(affordance.iconResourceId, affordance.iconPackageName)
                     val isSelectedFlow: StateFlow<Boolean> =
                         combine(selectedSlotId, previewingQuickAffordances) {
                                 selectedSlotId,
@@ -284,19 +287,27 @@ constructor(
         }
 
     val onApply: Flow<(suspend () -> Unit)?> =
-        combine(overridingQuickAffordances, selectedQuickAffordancesGroupBySlotId) {
+        combine(
             overridingQuickAffordances,
-            selectedQuickAffordancesGroupBySlotId ->
-            // If all overridingQuickAffordances is empty or are same as the
-            // selectedQuickAffordancesGroupBySlotId, it is not yet edited
+            selectedQuickAffordancesGroupBySlotId,
+            quickAffordanceInteractor.hasStagedAppLaunchShortcutChanges,
+        ) {
+            overridingQuickAffordances,
+            selectedQuickAffordancesGroupBySlotId,
+            hasStagedAppLaunchShortcuts ->
+            // If all overridingQuickAffordances are empty or are same as the
+            // selectedQuickAffordancesGroupBySlotId or there are no staged shortcuts, it is not yet
+            // edited.
             val isQuickAffordancesEdited =
-                (!overridingQuickAffordances.all { (slotId, overridingQuickAffordanceId) ->
-                    selectedQuickAffordancesGroupBySlotId[slotId]
-                        ?.map { it.affordanceId }
-                        ?.contains(overridingQuickAffordanceId) ?: false
-                })
+                hasStagedAppLaunchShortcuts ||
+                    (!overridingQuickAffordances.all { (slotId, overridingQuickAffordanceId) ->
+                        selectedQuickAffordancesGroupBySlotId[slotId]
+                            ?.map { it.affordanceId }
+                            ?.contains(overridingQuickAffordanceId) ?: false
+                    })
             if (isQuickAffordancesEdited) {
                 {
+                    quickAffordanceInteractor.applyAppLaunchShortcutChanges()
                     overridingQuickAffordances.forEach { entry ->
                         val slotId = entry.key
                         val affordanceId = entry.value
@@ -452,29 +463,29 @@ constructor(
         )
     }
 
-    private suspend fun getAffordanceIcon(@DrawableRes iconResourceId: Int): Drawable {
-        return quickAffordanceInteractor.getAffordanceIcon(iconResourceId)
+    private suspend fun getAffordanceIcon(
+        @DrawableRes iconResourceId: Int,
+        iconPackageName: String? = null,
+    ): Drawable {
+        return quickAffordanceInteractor.getAffordanceIcon(iconResourceId, iconPackageName)
     }
 
-    val summary: Flow<KeyguardQuickAffordanceSummaryViewModel> =
-        slots.map { slots ->
-            val icon2 =
-                (slots[SLOT_ID_BOTTOM_END]?.selectedQuickAffordances?.firstOrNull())?.payload
-            val icon1 =
-                (slots[SLOT_ID_BOTTOM_START]?.selectedQuickAffordances?.firstOrNull())?.payload
+    val summary: Flow<KeyguardQuickAffordanceSummaryViewModel> = slots.map { slots ->
+        val icon2 = (slots[SLOT_ID_BOTTOM_END]?.selectedQuickAffordances?.firstOrNull())?.payload
+        val icon1 = (slots[SLOT_ID_BOTTOM_START]?.selectedQuickAffordances?.firstOrNull())?.payload
 
-            KeyguardQuickAffordanceSummaryViewModel(
-                description = toDescriptionText(applicationContext, slots),
-                icon1 =
-                    icon1
-                        ?: if (icon2 == null) {
-                            Icon.Resource(res = R.drawable.link_off, contentDescription = null)
-                        } else {
-                            null
-                        },
-                icon2 = icon2,
-            )
-        }
+        KeyguardQuickAffordanceSummaryViewModel(
+            description = toDescriptionText(applicationContext, slots),
+            icon1 =
+                icon1
+                    ?: if (icon2 == null) {
+                        Icon.Resource(res = R.drawable.link_off, contentDescription = null)
+                    } else {
+                        null
+                    },
+            icon2 = icon2,
+        )
+    }
 
     private fun toDescriptionText(
         context: Context,

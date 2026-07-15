@@ -48,6 +48,10 @@ constructor(
     /** List of slot-affordance pairs, modeling what the user has currently chosen for each slot. */
     val selections: Flow<List<SelectionModel>> = repository.selections
 
+    /** Flow of whether there are any staged app launch shortcut changes. */
+    val hasStagedAppLaunchShortcutChanges: Flow<Boolean> =
+        repository.hasStagedAppLaunchShortcutChanges
+
     /** Refresh fetched resources due to locale change */
     fun refreshDueToLocaleChange() {
         repository.refreshAffordancesDueToLocaleChange()
@@ -76,8 +80,21 @@ constructor(
         client.querySlots().forEach { client.deleteAllSelections(it.id) }
     }
 
-    /** Returns a [Drawable] for the given resource ID, from the system UI package. */
-    suspend fun getAffordanceIcon(@DrawableRes iconResourceId: Int): Drawable {
-        return client.getAffordanceIcon(iconResourceId)
+    /** Applies all staged app launch shortcuts. */
+    suspend fun applyAppLaunchShortcutChanges() {
+        client.applyAppLaunchShortcutChanges()
+    }
+
+    /** Resets staged app launch shortcuts. */
+    suspend fun resetAppLaunchShortcutChanges() {
+        client.resetAppLaunchShortcutChanges()
+    }
+
+    /** Returns a [Drawable] for the given resource ID, from the specified package. */
+    suspend fun getAffordanceIcon(
+        @DrawableRes iconResourceId: Int,
+        iconPackageName: String? = null,
+    ): Drawable {
+        return client.getAffordanceIcon(iconResourceId, iconPackageName)
     }
 }

@@ -130,6 +130,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
         navigateToScreenSaverSettingsActivity: () -> Unit,
         iconStyleViewUtil: IconStyleViewUtil,
         clockEditorlauncher: ActivityResultLauncher<Intent>?,
+        quickAffordancePickerLauncher: ActivityResultLauncher<Intent>?,
     ): CustomizationOptionsBinding {
         val defaultCustomizationOptionsBinding =
             defaultCustomizationOptionsBinder.bind(
@@ -149,6 +150,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 navigateToScreenSaverSettingsActivity,
                 iconStyleViewUtil,
                 clockEditorlauncher,
+                quickAffordancePickerLauncher,
             )
 
         customizationOptionsData as ThemePickerCustomizationOptionsData
@@ -738,6 +740,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                         optionsViewModel,
                         colorUpdateViewModel,
                         lifecycleOwner,
+                        quickAffordancePickerLauncher,
                     )
                 }
         }

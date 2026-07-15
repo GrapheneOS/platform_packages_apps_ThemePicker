@@ -43,6 +43,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,11 +51,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class KeyguardQuickAffordancePickerViewModel2
 @AssistedInject
@@ -361,6 +364,36 @@ constructor(
         _activityStartRequests.value = intent
     }
 
+    fun onActivityResult(intent: Intent?) {
+        if (intent != null) {
+            // If there's a staged key, then we want to select it
+            val stagedKey = intent.getStringExtra(EXTRA_STAGED_KEY) ?: return
+            val newMap =
+                overridingQuickAffordances.value.toMutableMap().apply {
+                    put(selectedSlotId.value, stagedKey)
+                }
+            overridingQuickAffordances.tryEmit(newMap)
+            viewModelScope.launch {
+                // When staging a newly created app launch shortcut (ie: via APP_LAUNCH_SETUP),
+                // the newly staged shortcut needs to propagate through from SysUI -> WPP.
+                // We wait up to for the affordances list to contain stagedKey before
+                // updating the selected index so that new shortcuts are properly found and
+                // highlighted, falling back to the current state if it times out.
+                val affordances =
+                    withTimeoutOrNull(300.milliseconds) {
+                        quickAffordanceInteractor.affordances.first { list ->
+                            list.any { it.id == stagedKey }
+                        }
+                    } ?: quickAffordanceInteractor.affordances.first()
+                val index = affordances.indexOfFirst { it.id == stagedKey }
+                if (index != -1) {
+                    // Take into account the "None" option:
+                    _selectedQuickAffordanceIndex.value = index + 1
+                }
+            }
+        }
+    }
+
     private fun showEnablementDialog(
         icon: Drawable,
         name: String,
@@ -513,6 +546,9 @@ constructor(
     }
 
     companion object {
+        // key for a newly staged app launch shortcut
+        private const val EXTRA_STAGED_KEY = "extra_staged_key"
+
         private fun KeyguardQuickAffordanceSlotViewModel.getIcon(): Icon =
             selectedQuickAffordances.firstOrNull()?.payload
                 ?: Icon.Resource(res = R.drawable.link_off, contentDescription = null)

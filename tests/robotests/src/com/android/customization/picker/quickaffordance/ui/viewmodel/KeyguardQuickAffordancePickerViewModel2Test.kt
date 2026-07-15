@@ -27,6 +27,7 @@ import androidx.test.filters.SmallTest
 import com.android.customization.module.logging.TestThemesUserEventLogger
 import com.android.customization.picker.quickaffordance.data.repository.KeyguardQuickAffordancePickerRepository
 import com.android.customization.picker.quickaffordance.domain.interactor.KeyguardQuickAffordancePickerInteractor
+import com.android.systemui.shared.Flags
 import com.android.systemui.shared.Flags.FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION
 import com.android.systemui.shared.customization.data.content.CustomizationProviderClient
 import com.android.systemui.shared.customization.data.content.FakeCustomizationProviderClient
@@ -54,6 +55,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.spy
+import org.mockito.kotlin.verify
 import org.robolectric.RobolectricTestRunner
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -80,7 +83,7 @@ class KeyguardQuickAffordancePickerViewModel2Test {
         testDispatcher = UnconfinedTestDispatcher()
         Dispatchers.setMain(testDispatcher)
         testScope = TestScope(testDispatcher)
-        client = FakeCustomizationProviderClient()
+        client = spy(FakeCustomizationProviderClient())
         val quickAffordanceInteractor =
             KeyguardQuickAffordancePickerInteractor(
                 repository =
@@ -107,24 +110,21 @@ class KeyguardQuickAffordancePickerViewModel2Test {
     }
 
     @Test
-    fun selectedSlotIdUpdates_whenClickingOnTabsAndCallingResetPreview() =
-        testScope.runTest {
-            val selectedSlotId = collectLastValue(underTest.selectedSlotId)
-            val tabs = collectLastValue(underTest.tabs)
+    fun selectedSlotIdUpdates_whenClickingOnTabsAndCallingResetPreview() = testScope.runTest {
+        val selectedSlotId = collectLastValue(underTest.selectedSlotId)
+        val tabs = collectLastValue(underTest.tabs)
 
-            // Default selected slot ID is bottom_start
-            assertThat(selectedSlotId())
-                .isEqualTo(KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START)
+        // Default selected slot ID is bottom_start
+        assertThat(selectedSlotId()).isEqualTo(KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START)
 
-            // Click on tab1
-            val tab1 = tabs()?.get(1) ?: throw NullPointerException("secondTab should not be null.")
-            tab1.onClick?.invoke()
-            assertThat(selectedSlotId()).isEqualTo(KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END)
+        // Click on tab1
+        val tab1 = tabs()?.get(1) ?: throw NullPointerException("secondTab should not be null.")
+        tab1.onClick?.invoke()
+        assertThat(selectedSlotId()).isEqualTo(KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END)
 
-            underTest.resetPreview()
-            assertThat(selectedSlotId())
-                .isEqualTo(KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START)
-        }
+        underTest.resetPreview()
+        assertThat(selectedSlotId()).isEqualTo(KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START)
+    }
 
     @Test
     fun selectedQuickAffordancesMapUpdates_whenClickingOnQuickAffordanceOptionsAndCallingResetPreview() =
@@ -188,123 +188,118 @@ class KeyguardQuickAffordancePickerViewModel2Test {
         }
 
     @Test
-    fun tabsUpdates_whenClickingOnTabsAndQuickAffordanceOptions() =
-        testScope.runTest {
-            val tabs = collectLastValue(underTest.tabs)
+    fun tabsUpdates_whenClickingOnTabsAndQuickAffordanceOptions() = testScope.runTest {
+        val tabs = collectLastValue(underTest.tabs)
 
-            val quickAffordances = collectLastValue(underTest.quickAffordances)
+        val quickAffordances = collectLastValue(underTest.quickAffordances)
 
-            // Default state of the 2 tabs
-            assertTabUiState(
-                tab = tabs()?.get(0),
-                icon = Icon.Resource(R.drawable.link_off, null),
-                text = "Left shortcut",
-                isSelected = true,
-            )
-            assertTabUiState(
-                tab = tabs()?.get(1),
-                icon = Icon.Resource(R.drawable.link_off, null),
-                text = "Right shortcut",
-                isSelected = false,
-            )
+        // Default state of the 2 tabs
+        assertTabUiState(
+            tab = tabs()?.get(0),
+            icon = Icon.Resource(R.drawable.link_off, null),
+            text = "Left shortcut",
+            isSelected = true,
+        )
+        assertTabUiState(
+            tab = tabs()?.get(1),
+            icon = Icon.Resource(R.drawable.link_off, null),
+            text = "Right shortcut",
+            isSelected = false,
+        )
 
-            // Click on tab 1
-            tabs()?.get(1)?.onClick?.invoke()
-            assertTabUiState(
-                tab = tabs()?.get(0),
-                icon = Icon.Resource(R.drawable.link_off, null),
-                text = "Left shortcut",
-                isSelected = false,
-            )
-            val tab1 = tabs()?.get(1)
-            assertTabUiState(
-                tab = tab1,
-                icon = Icon.Resource(R.drawable.link_off, null),
-                text = "Right shortcut",
-                isSelected = true,
-            )
+        // Click on tab 1
+        tabs()?.get(1)?.onClick?.invoke()
+        assertTabUiState(
+            tab = tabs()?.get(0),
+            icon = Icon.Resource(R.drawable.link_off, null),
+            text = "Left shortcut",
+            isSelected = false,
+        )
+        val tab1 = tabs()?.get(1)
+        assertTabUiState(
+            tab = tab1,
+            icon = Icon.Resource(R.drawable.link_off, null),
+            text = "Right shortcut",
+            isSelected = true,
+        )
 
-            // Click on quick affordance 1 when tab 1 is selected. Icon should change
-            val clickOnQuickAffordance1 =
-                collectLastValue(quickAffordances()?.get(1)?.onClicked ?: emptyFlow())
-            clickOnQuickAffordance1()?.invoke()
-            assertTabUiState(
-                tab = tabs()?.get(1),
-                icon =
-                    Icon.Loaded(
-                        FakeCustomizationProviderClient.ICON_1,
-                        Text.Loaded("Right shortcut"),
-                    ),
-                text = "Right shortcut",
-                isSelected = true,
-            )
-        }
+        // Click on quick affordance 1 when tab 1 is selected. Icon should change
+        val clickOnQuickAffordance1 =
+            collectLastValue(quickAffordances()?.get(1)?.onClicked ?: emptyFlow())
+        clickOnQuickAffordance1()?.invoke()
+        assertTabUiState(
+            tab = tabs()?.get(1),
+            icon =
+                Icon.Loaded(
+                    FakeCustomizationProviderClient.ICON_1,
+                    Text.Loaded("Right shortcut"),
+                ),
+            text = "Right shortcut",
+            isSelected = true,
+        )
+    }
 
     @Test
     @EnableFlags(FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION)
-    fun disabledAffordanceClick_flagOn_customHeadlineApplied() =
-        testScope.runTest {
-            val title = "Title"
-            client.addAffordance(
-                CustomizationProviderClient.Affordance(
-                    id = "disabled_affordance",
-                    name = "Disabled Affordance",
-                    iconResourceId = 10,
-                    isEnabled = false,
-                    enablementTitle = title,
-                )
+    fun disabledAffordanceClick_flagOn_customHeadlineApplied() = testScope.runTest {
+        val title = "Title"
+        client.addAffordance(
+            CustomizationProviderClient.Affordance(
+                id = "disabled_affordance",
+                name = "Disabled Affordance",
+                iconResourceId = 10,
+                isEnabled = false,
+                enablementTitle = title,
             )
+        )
 
-            val quickAffordances = collectLastValue(underTest.quickAffordances)
-            val disabledAffordance = quickAffordances()?.lastOrNull()
-            assertThat(disabledAffordance).isNotNull()
-            val onClick = collectLastValue(disabledAffordance!!.onClicked)
-            onClick()?.invoke()
+        val quickAffordances = collectLastValue(underTest.quickAffordances)
+        val disabledAffordance = quickAffordances()?.lastOrNull()
+        assertThat(disabledAffordance).isNotNull()
+        val onClick = collectLastValue(disabledAffordance!!.onClicked)
+        onClick()?.invoke()
 
-            val dialog = collectLastValue(underTest.dialog)
-            assertThat(dialog()).isNotNull()
-            assertThat(dialog()?.headline?.asString(context)).isEqualTo(title)
-        }
+        val dialog = collectLastValue(underTest.dialog)
+        assertThat(dialog()).isNotNull()
+        assertThat(dialog()?.headline?.asString(context)).isEqualTo(title)
+    }
 
     @Test
     @DisableFlags(FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION)
-    fun disabledAffordanceClick_flagOff_customHeadlineAndCancelIntentIgnored() =
-        testScope.runTest {
-            val title = "Title"
-            val cancelIntent = Intent("action_cancel")
-            client.addAffordance(
-                CustomizationProviderClient.Affordance(
-                    id = "disabled_affordance",
-                    name = "Disabled Affordance",
-                    iconResourceId = 10,
-                    isEnabled = false,
-                    enablementTitle = title,
-                    enablementCancelIntent = cancelIntent,
-                )
+    fun disabledAffordanceClick_flagOff_customHeadlineAndCancelIntentIgnored() = testScope.runTest {
+        val title = "Title"
+        val cancelIntent = Intent("action_cancel")
+        client.addAffordance(
+            CustomizationProviderClient.Affordance(
+                id = "disabled_affordance",
+                name = "Disabled Affordance",
+                iconResourceId = 10,
+                isEnabled = false,
+                enablementTitle = title,
+                enablementCancelIntent = cancelIntent,
             )
+        )
 
-            val quickAffordances = collectLastValue(underTest.quickAffordances)
-            val disabledAffordance = quickAffordances()?.lastOrNull()
-            assertThat(disabledAffordance).isNotNull()
-            val onClick = collectLastValue(disabledAffordance!!.onClicked)
-            onClick()?.invoke()
+        val quickAffordances = collectLastValue(underTest.quickAffordances)
+        val disabledAffordance = quickAffordances()?.lastOrNull()
+        assertThat(disabledAffordance).isNotNull()
+        val onClick = collectLastValue(disabledAffordance!!.onClicked)
+        onClick()?.invoke()
 
-            val dialog = collectLastValue(underTest.dialog)
-            assertThat(dialog()).isNotNull()
-            assertThat(dialog()?.headline?.asString(context))
-                .isEqualTo(
-                    context.getString(R.string.keyguard_affordance_enablement_dialog_headline)
-                )
+        val dialog = collectLastValue(underTest.dialog)
+        assertThat(dialog()).isNotNull()
+        assertThat(dialog()?.headline?.asString(context))
+            .isEqualTo(context.getString(R.string.keyguard_affordance_enablement_dialog_headline))
 
-            dialog()?.onCanceled?.invoke()
-            val activityStartRequest = collectLastValue(underTest.activityStartRequests)
-            assertThat(activityStartRequest()).isNull()
+        dialog()?.onCanceled?.invoke()
+        val activityStartRequest = collectLastValue(underTest.activityStartRequests)
+        assertThat(activityStartRequest()).isNull()
 
-            val cancelButton = dialog()?.buttons?.firstOrNull()
-            assertThat(cancelButton).isNotNull()
-            cancelButton?.onClicked?.invoke()
-            assertThat(activityStartRequest()).isNull()
-        }
+        val cancelButton = dialog()?.buttons?.firstOrNull()
+        assertThat(cancelButton).isNotNull()
+        cancelButton?.onClicked?.invoke()
+        assertThat(activityStartRequest()).isNull()
+    }
 
     @Test
     @EnableFlags(FLAG_ENABLE_LOCKSCREEN_SHORTCUT_ENABLEMENT_DIALOG_CUSTOMIZATION)
@@ -365,177 +360,204 @@ class KeyguardQuickAffordancePickerViewModel2Test {
         }
 
     @Test
-    fun quickAffordancesUpdates_whenClickingOnTabsAndQuickAffordanceOptions() =
-        testScope.runTest {
-            val quickAffordances = collectLastValue(underTest.quickAffordances)
+    fun quickAffordancesUpdates_whenClickingOnTabsAndQuickAffordanceOptions() = testScope.runTest {
+        val quickAffordances = collectLastValue(underTest.quickAffordances)
 
-            val tabs = collectLastValue(underTest.tabs)
+        val tabs = collectLastValue(underTest.tabs)
 
-            // The default quickAffordances snapshot
-            assertThat(quickAffordances()?.size).isEqualTo(4)
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(0),
-                key = "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::none",
-                icon = Icon.Resource(R.drawable.link_off, null),
-                text = Text.Resource(R.string.keyguard_affordance_none),
-                isSelected = true,
-            )
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(1),
-                key =
-                    "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::${FakeCustomizationProviderClient.AFFORDANCE_1}",
-                icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_1, null),
-                text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_1),
-                isSelected = false,
-            )
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(2),
-                key =
-                    "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::${FakeCustomizationProviderClient.AFFORDANCE_2}",
-                icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_2, null),
-                text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_2),
-                isSelected = false,
-            )
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(3),
-                key =
-                    "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::${FakeCustomizationProviderClient.AFFORDANCE_3}",
-                icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_3, null),
-                text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_3),
-                isSelected = false,
-            )
+        // The default quickAffordances snapshot
+        assertThat(quickAffordances()?.size).isEqualTo(4)
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(0),
+            key = "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::none",
+            icon = Icon.Resource(R.drawable.link_off, null),
+            text = Text.Resource(R.string.keyguard_affordance_none),
+            isSelected = true,
+        )
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(1),
+            key =
+                "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::${FakeCustomizationProviderClient.AFFORDANCE_1}",
+            icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_1, null),
+            text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_1),
+            isSelected = false,
+        )
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(2),
+            key =
+                "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::${FakeCustomizationProviderClient.AFFORDANCE_2}",
+            icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_2, null),
+            text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_2),
+            isSelected = false,
+        )
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(3),
+            key =
+                "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::${FakeCustomizationProviderClient.AFFORDANCE_3}",
+            icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_3, null),
+            text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_3),
+            isSelected = false,
+        )
 
-            // Click on quick affordance 2. Quick affordance 0 will be unselected and quick
-            // affordance 2 will be selected.
-            val onClickQuickAffordance2 =
-                collectLastValue(quickAffordances()?.get(2)?.onClicked ?: emptyFlow())
-            onClickQuickAffordance2()?.invoke()
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(0),
-                key = "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::none",
-                icon = Icon.Resource(R.drawable.link_off, null),
-                text = Text.Resource(R.string.keyguard_affordance_none),
-                isSelected = false,
-            )
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(2),
-                key =
-                    "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::${FakeCustomizationProviderClient.AFFORDANCE_2}",
-                icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_2, null),
-                text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_2),
-                isSelected = true,
-            )
+        // Click on quick affordance 2. Quick affordance 0 will be unselected and quick
+        // affordance 2 will be selected.
+        val onClickQuickAffordance2 =
+            collectLastValue(quickAffordances()?.get(2)?.onClicked ?: emptyFlow())
+        onClickQuickAffordance2()?.invoke()
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(0),
+            key = "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::none",
+            icon = Icon.Resource(R.drawable.link_off, null),
+            text = Text.Resource(R.string.keyguard_affordance_none),
+            isSelected = false,
+        )
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(2),
+            key =
+                "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START}::${FakeCustomizationProviderClient.AFFORDANCE_2}",
+            icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_2, null),
+            text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_2),
+            isSelected = true,
+        )
 
-            tabs()?.get(1)?.onClick?.invoke()
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(0),
-                key = "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::none",
-                icon = Icon.Resource(R.drawable.link_off, null),
-                text = Text.Resource(R.string.keyguard_affordance_none),
-                isSelected = true,
-            )
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(1),
-                key =
-                    "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::${FakeCustomizationProviderClient.AFFORDANCE_1}",
-                icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_1, null),
-                text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_1),
-                isSelected = false,
-            )
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(2),
-                key =
-                    "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::${FakeCustomizationProviderClient.AFFORDANCE_2}",
-                icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_2, null),
-                text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_2),
-                isSelected = false,
-            )
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(3),
-                key =
-                    "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::${FakeCustomizationProviderClient.AFFORDANCE_3}",
-                icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_3, null),
-                text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_3),
-                isSelected = false,
-            )
+        tabs()?.get(1)?.onClick?.invoke()
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(0),
+            key = "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::none",
+            icon = Icon.Resource(R.drawable.link_off, null),
+            text = Text.Resource(R.string.keyguard_affordance_none),
+            isSelected = true,
+        )
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(1),
+            key =
+                "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::${FakeCustomizationProviderClient.AFFORDANCE_1}",
+            icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_1, null),
+            text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_1),
+            isSelected = false,
+        )
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(2),
+            key =
+                "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::${FakeCustomizationProviderClient.AFFORDANCE_2}",
+            icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_2, null),
+            text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_2),
+            isSelected = false,
+        )
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(3),
+            key =
+                "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::${FakeCustomizationProviderClient.AFFORDANCE_3}",
+            icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_3, null),
+            text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_3),
+            isSelected = false,
+        )
 
-            // When tab 1 is selected, click on quick affordance 3. Quick affordance 0 will be
-            // unselected and quick affordance 3 will be selected.
-            val onClickQuickAffordance3 =
-                collectLastValue(quickAffordances()?.get(3)?.onClicked ?: emptyFlow())
-            onClickQuickAffordance3()?.invoke()
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(0),
-                key = "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::none",
-                icon = Icon.Resource(R.drawable.link_off, null),
-                text = Text.Resource(R.string.keyguard_affordance_none),
-                isSelected = false,
-            )
-            assertQuickAffordance(
-                testScope = this,
-                quickAffordance = quickAffordances()?.get(3),
-                key =
-                    "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::${FakeCustomizationProviderClient.AFFORDANCE_3}",
-                icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_3, null),
-                text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_3),
-                isSelected = true,
-            )
-        }
+        // When tab 1 is selected, click on quick affordance 3. Quick affordance 0 will be
+        // unselected and quick affordance 3 will be selected.
+        val onClickQuickAffordance3 =
+            collectLastValue(quickAffordances()?.get(3)?.onClicked ?: emptyFlow())
+        onClickQuickAffordance3()?.invoke()
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(0),
+            key = "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::none",
+            icon = Icon.Resource(R.drawable.link_off, null),
+            text = Text.Resource(R.string.keyguard_affordance_none),
+            isSelected = false,
+        )
+        assertQuickAffordance(
+            testScope = this,
+            quickAffordance = quickAffordances()?.get(3),
+            key =
+                "${KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END}::${FakeCustomizationProviderClient.AFFORDANCE_3}",
+            icon = Icon.Loaded(FakeCustomizationProviderClient.ICON_3, null),
+            text = Text.Loaded(FakeCustomizationProviderClient.AFFORDANCE_3),
+            isSelected = true,
+        )
+    }
 
     @Test
-    fun loggerShouldLogAndClientShouldUpdate_whenOnApply() =
-        testScope.runTest {
-            val onApply = collectLastValue(underTest.onApply)
+    fun loggerShouldLogAndClientShouldUpdate_whenOnApply() = testScope.runTest {
+        val onApply = collectLastValue(underTest.onApply)
 
-            val tabs = collectLastValue(underTest.tabs)
-            val quickAffordances = collectLastValue(underTest.quickAffordances)
+        val tabs = collectLastValue(underTest.tabs)
+        val quickAffordances = collectLastValue(underTest.quickAffordances)
 
-            // Select the preview quick affordances
-            val onClickAffordance1 =
-                collectLastValue(quickAffordances()?.get(1)?.onClicked ?: emptyFlow())
-            onClickAffordance1()?.invoke()
-            tabs()?.get(1)?.onClick?.invoke()
-            val onClickAffordance2 =
-                collectLastValue(quickAffordances()?.get(2)?.onClicked ?: emptyFlow())
-            onClickAffordance2()?.invoke()
+        // Select the preview quick affordances
+        val onClickAffordance1 =
+            collectLastValue(quickAffordances()?.get(1)?.onClicked ?: emptyFlow())
+        onClickAffordance1()?.invoke()
+        tabs()?.get(1)?.onClick?.invoke()
+        val onClickAffordance2 =
+            collectLastValue(quickAffordances()?.get(2)?.onClicked ?: emptyFlow())
+        onClickAffordance2()?.invoke()
 
-            onApply()?.invoke()
-            assertThat(client.querySelections())
-                .isEqualTo(
-                    listOf(
-                        CustomizationProviderClient.Selection(
-                            slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
-                            affordanceId = FakeCustomizationProviderClient.AFFORDANCE_1,
-                            affordanceName = FakeCustomizationProviderClient.AFFORDANCE_1,
-                        ),
-                        CustomizationProviderClient.Selection(
-                            slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
-                            affordanceId = FakeCustomizationProviderClient.AFFORDANCE_2,
-                            affordanceName = FakeCustomizationProviderClient.AFFORDANCE_2,
-                        ),
-                    )
+        onApply()?.invoke()
+        assertThat(client.querySelections())
+            .isEqualTo(
+                listOf(
+                    CustomizationProviderClient.Selection(
+                        slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
+                        affordanceId = FakeCustomizationProviderClient.AFFORDANCE_1,
+                        affordanceName = FakeCustomizationProviderClient.AFFORDANCE_1,
+                    ),
+                    CustomizationProviderClient.Selection(
+                        slotId = KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
+                        affordanceId = FakeCustomizationProviderClient.AFFORDANCE_2,
+                        affordanceName = FakeCustomizationProviderClient.AFFORDANCE_2,
+                    ),
                 )
-            assertThat(logger.shortcutLogs)
-                .isEqualTo(
-                    listOf(
-                        FakeCustomizationProviderClient.AFFORDANCE_1 to
-                            KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
-                        FakeCustomizationProviderClient.AFFORDANCE_2 to
-                            KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
-                    )
+            )
+        assertThat(logger.shortcutLogs)
+            .isEqualTo(
+                listOf(
+                    FakeCustomizationProviderClient.AFFORDANCE_1 to
+                        KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START,
+                    FakeCustomizationProviderClient.AFFORDANCE_2 to
+                        KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END,
                 )
-        }
+            )
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_LAUNCH_QUICK_AFFORDANCES)
+    fun resetPreview_resetsAppLaunchShortcutChanges() = testScope.runTest {
+        client.setHasStagedShortcutChanges(true)
+        underTest.resetPreview()
+        verify(client).resetAppLaunchShortcutChanges()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_LAUNCH_QUICK_AFFORDANCES)
+    fun onApply_appliesAppLaunchShortcutChanges() = testScope.runTest {
+        val onApply = collectLastValue(underTest.onApply)
+        client.setHasStagedShortcutChanges(true)
+
+        onApply()?.invoke()
+        verify(client).applyAppLaunchShortcutChanges()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_LAUNCH_QUICK_AFFORDANCES)
+    fun onApply_isAvailable_whenStagedChangesAreTrue() = testScope.runTest {
+        val onApply = collectLastValue(underTest.onApply)
+        client.setHasStagedShortcutChanges(false)
+        assertThat(onApply()).isNull()
+
+        client.setHasStagedShortcutChanges(true)
+        assertThat(onApply()).isNotNull()
+    }
 
     private fun assertTabUiState(
         tab: FloatingToolbarTabViewModel?,

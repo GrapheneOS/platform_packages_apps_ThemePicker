@@ -364,6 +364,11 @@ constructor(
         _activityStartRequests.value = intent
     }
 
+    /**
+     * Handles activity results for activities initiated from [requestActivityStart]. In particular,
+     * if the [intent] contains [EXTRA_STAGED_KEY] (which represents a recently staged app launch
+     * shortcut), this method will select the given key for the currently active slot id.
+     */
     fun onActivityResult(intent: Intent?) {
         if (intent != null) {
             // If there's a staged key, then we want to select it

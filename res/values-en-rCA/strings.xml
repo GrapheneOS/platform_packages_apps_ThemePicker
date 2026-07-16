@@ -155,7 +155,21 @@
     <string name="selected_state_description" msgid="3217357686885201307">"Selected"</string>
     <string name="freeform_color_picker_button" msgid="6106162554762380742">"Enter freeform color picker"</string>
     <string name="variant_color_picker_button" msgid="8072431429770422477">"Enter variant picker"</string>
-    <string name="freeform_color_picker_hue_slider" msgid="4324178962501034240">"Hue: <xliff:g id="ID_1">%1$s</xliff:g>"</string>
+    <string name="freeform_color_picker_hue_slider" msgid="1139420265446030583">"Hue: <xliff:g id="ID_1">%1$s</xliff:g>, <xliff:g id="ID_2">%2$s</xliff:g>"</string>
+  <string-array name="freeform_color_picker_hue_names">
+    <item msgid="5835042871503147497">"Rose"</item>
+    <item msgid="6895631739042914334">"Red"</item>
+    <item msgid="8585651661434923173">"Orange"</item>
+    <item msgid="7291781570752099630">"Yellow"</item>
+    <item msgid="4269877837617490524">"Chartreuse"</item>
+    <item msgid="4054762235264405649">"Green"</item>
+    <item msgid="5132930899182447486">"Teal"</item>
+    <item msgid="645249800469006777">"Cyan"</item>
+    <item msgid="4194126576052273514">"Blue"</item>
+    <item msgid="8563395695179781885">"Indigo"</item>
+    <item msgid="2686907042943006210">"Purple"</item>
+    <item msgid="3570101987158965327">"Pink"</item>
+  </string-array>
     <string name="system_colors_title" msgid="8011422955674152731">"Colors"</string>
     <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
     <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"Wifi"</string>
@@ -193,10 +207,11 @@
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"Primary neutral theme"</string>
     <string name="content_description_vibrant_color_option" msgid="2230249305878632821">"Primary vibrant theme"</string>
     <string name="content_description_expressive_color_option" msgid="6081295313456341282">"Primary expressive theme"</string>
-    <string name="content_description_primary_wallpaper_theme" msgid="8986535525886424305">"Primary wallpaper theme"</string>
-    <string name="content_description_secondary_wallpaper_theme" msgid="4517694675569851342">"Secondary wallpaper theme"</string>
-    <string name="content_description_tertiary_wallpaper_theme" msgid="7258769945815569362">"Tertiary wallpaper theme"</string>
-    <string name="content_description_quaternary_wallpaper_theme" msgid="752348163126731650">"Quaternary wallpaper theme"</string>
+    <string name="content_description_freeform_color_option" msgid="4093271514429738511">"Your custom color"</string>
+    <string name="content_description_primary_wallpaper_color" msgid="6846679699315876872">"Primary wallpaper color"</string>
+    <string name="content_description_secondary_wallpaper_color" msgid="4781112721064652911">"Secondary wallpaper color"</string>
+    <string name="content_description_tertiary_wallpaper_color" msgid="1101154354164415633">"Tertiary wallpaper color"</string>
+    <string name="content_description_quaternary_wallpaper_color" msgid="3249706478251182296">"Quaternary wallpaper color"</string>
     <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Neutral"</string>
     <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Soft"</string>
     <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Bright"</string>

@@ -144,42 +144,37 @@ constructor(
      * picker, and stops after looping through all screens 3 times. Otherwise only the Launcher
      * workspace is shown.
      */
-    val workspacePreviewScreen =
-        selectedOption.flatMapLatest {
-            if (
-                it == ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.COLORS
-            ) {
-                var loopPreviews: Job? = null
-                var increment: Job? = null
-                loopCount.transformLatest { count ->
-                    val screenList = WorkspacePreviewScreen.entries
-                    // Loop count was updated, cancel increment job that was started previously
-                    increment?.cancel()
-                    // Complete the previous loop animation before the new iteration
-                    loopPreviews?.join()
-                    if (count <= MAX_PREVIEW_LOOP_COUNT) {
-                        loopPreviews =
-                            viewModelScope.launch {
-                                if (count < MAX_PREVIEW_LOOP_COUNT) {
-                                    for (idx in screenList.indices) {
-                                        emit(screenList[idx])
-                                        delay(PREVIEW_LOOP_DURATION)
-                                    }
-                                } else {
-                                    emit(WorkspacePreviewScreen.LAUNCHER)
-                                }
+    val workspacePreviewScreen = selectedOption.flatMapLatest {
+        if (it == ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.COLORS) {
+            var loopPreviews: Job? = null
+            var increment: Job? = null
+            loopCount.transformLatest { count ->
+                val screenList = WorkspacePreviewScreen.entries
+                // Loop count was updated, cancel increment job that was started previously
+                increment?.cancel()
+                // Complete the previous loop animation before the new iteration
+                loopPreviews?.join()
+                if (count <= MAX_PREVIEW_LOOP_COUNT) {
+                    loopPreviews = viewModelScope.launch {
+                        if (count < MAX_PREVIEW_LOOP_COUNT) {
+                            for (idx in screenList.indices) {
+                                emit(screenList[idx])
+                                delay(PREVIEW_LOOP_DURATION)
                             }
-                        increment =
-                            viewModelScope.launch {
-                                loopPreviews?.join()
-                                loopCount.emit(count + 1)
-                            }
+                        } else {
+                            emit(WorkspacePreviewScreen.LAUNCHER)
+                        }
+                    }
+                    increment = viewModelScope.launch {
+                        loopPreviews?.join()
+                        loopCount.emit(count + 1)
                     }
                 }
-            } else {
-                flowOf(WorkspacePreviewScreen.LAUNCHER)
             }
+        } else {
+            flowOf(WorkspacePreviewScreen.LAUNCHER)
         }
+    }
 
     override val discardChangesDialogViewModel =
         defaultCustomizationOptionsViewModel.discardChangesDialogViewModel
@@ -228,57 +223,52 @@ constructor(
         }
     }
 
-    val onCustomizeClockClicked: Flow<(() -> Unit)?> =
-        selectedOption.map {
-            if (it == null) {
-                {
-                    defaultCustomizationOptionsViewModel.selectOption(CLOCK)
-                    // When we are about to transition to the clock customization screen, hide the
-                    // keyguard preview renderer's smartspace as well as the clock. Because, we will
-                    // show the picker's clock controller view clock when the transition ends.
-                    // Please also see clockPickerViewModel.setShowPickerClockControllerView().
-                    clockPickerViewModel.setShowKeyguardPreviewRendererSmartspace(false)
-                }
-            } else {
-                null
+    val onCustomizeClockClicked: Flow<(() -> Unit)?> = selectedOption.map {
+        if (it == null) {
+            {
+                defaultCustomizationOptionsViewModel.selectOption(CLOCK)
+                // When we are about to transition to the clock customization screen, hide the
+                // keyguard preview renderer's smartspace as well as the clock. Because, we will
+                // show the picker's clock controller view clock when the transition ends.
+                // Please also see clockPickerViewModel.setShowPickerClockControllerView().
+                clockPickerViewModel.setShowKeyguardPreviewRendererSmartspace(false)
             }
+        } else {
+            null
         }
+    }
 
-    val onCustomizeShortcutClicked: Flow<(() -> Unit)?> =
-        selectedOption.map {
-            if (it == null) {
-                { defaultCustomizationOptionsViewModel.selectOption(SHORTCUTS) }
-            } else {
-                null
-            }
+    val onCustomizeShortcutClicked: Flow<(() -> Unit)?> = selectedOption.map {
+        if (it == null) {
+            { defaultCustomizationOptionsViewModel.selectOption(SHORTCUTS) }
+        } else {
+            null
         }
+    }
 
-    val onCustomizeColorsClicked: Flow<(() -> Unit)?> =
-        selectedOption.map {
-            if (it == null) {
-                { defaultCustomizationOptionsViewModel.selectOption(COLORS) }
-            } else {
-                null
-            }
+    val onCustomizeColorsClicked: Flow<(() -> Unit)?> = selectedOption.map {
+        if (it == null) {
+            { defaultCustomizationOptionsViewModel.selectOption(COLORS) }
+        } else {
+            null
         }
+    }
 
-    val onCustomizeIconsClicked: Flow<(() -> Unit)?> =
-        selectedOption.map {
-            if (it == null) {
-                { defaultCustomizationOptionsViewModel.selectOption(APP_ICONS) }
-            } else {
-                null
-            }
+    val onCustomizeIconsClicked: Flow<(() -> Unit)?> = selectedOption.map {
+        if (it == null) {
+            { defaultCustomizationOptionsViewModel.selectOption(APP_ICONS) }
+        } else {
+            null
         }
+    }
 
-    val onCustomizeShapeGridClicked: Flow<(() -> Unit)?> =
-        selectedOption.map {
-            if (it == null) {
-                { defaultCustomizationOptionsViewModel.selectOption(GRID) }
-            } else {
-                null
-            }
+    val onCustomizeShapeGridClicked: Flow<(() -> Unit)?> = selectedOption.map {
+        if (it == null) {
+            { defaultCustomizationOptionsViewModel.selectOption(GRID) }
+        } else {
+            null
         }
+    }
     private val isApplyInProgress: MutableStateFlow<Boolean> = MutableStateFlow(false)
     @OptIn(ExperimentalCoroutinesApi::class)
     val onApplyButtonClicked: Flow<((onComplete: () -> Unit) -> Unit)?> =
@@ -310,14 +300,13 @@ constructor(
                     fun(onComplete: () -> Unit) {
                         // Prevent double apply
                         if (onApplyJob?.isActive != true) {
-                            onApplyJob =
-                                viewModelScope.launch {
-                                    isApplyInProgress.value = true
-                                    onApply()
-                                    onComplete()
-                                    isApplyInProgress.value = false
-                                    onApplyJob = null
-                                }
+                            onApplyJob = viewModelScope.launch {
+                                isApplyInProgress.value = true
+                                onApply()
+                                onComplete()
+                                isApplyInProgress.value = false
+                                onApplyJob = null
+                            }
                         }
                     }
                 } else {

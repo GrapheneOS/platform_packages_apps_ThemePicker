@@ -129,6 +129,9 @@
     <!-- Clock font style of sharp. It is used in the style update toast message. [CHAR LIMIT=NONE] -->
     <string name="clock_style_sharp">sharp</string>
 
+    <!-- Title for the custom clocks feature that we can generate clocks with user's text prompt -->
+    <string name="custom_clocks_title">Custom clocks</string>
+
     <!-- Title of a section of the customization picker where the user can select a Grid size for
         the home screen. [CHAR LIMIT=15] -->
     <string name="grid_title">App grid</string>
@@ -179,6 +182,9 @@
 
     <!-- Title of a tab to change the app icon theme [CHAR LIMIT=15] -->
     <string name="app_icons_style">Style</string>
+
+    <!-- Title for the custom icons feature that we can generate different app icon styles -->
+    <string name="custom_icons_title">Custom icons</string>
 
     <!-- Label for a button that allows the user to apply the currently selected Theme.
         [CHAR LIMIT=20] -->

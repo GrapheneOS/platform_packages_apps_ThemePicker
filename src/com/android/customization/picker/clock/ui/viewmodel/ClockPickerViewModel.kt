@@ -47,6 +47,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
+import kotlin.collections.forEach
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -94,53 +95,52 @@ constructor(
     // Tabs
     private val _selectedTab = MutableStateFlow(Tab.STYLE)
     val selectedTab: StateFlow<Tab> = _selectedTab.asStateFlow()
-    val tabs: Flow<List<FloatingToolbarTabViewModel>> =
-        selectedTab.map {
-            listOf(
-                FloatingToolbarTabViewModel(
-                    icon =
-                        Icon.Resource(
-                            res = R.drawable.ic_clock_filled_24px,
-                            contentDescription = Text.Resource(R.string.clock_style),
-                        ),
-                    text = context.getString(R.string.clock_style),
-                    isSelected = it == Tab.STYLE,
-                    onClick =
-                        if (it == Tab.STYLE) null
-                        else {
-                            { _selectedTab.value = Tab.STYLE }
-                        },
-                ),
-                FloatingToolbarTabViewModel(
-                    icon =
-                        Icon.Resource(
-                            res = com.android.wallpaper.R.drawable.ic_palette_filled_24px,
-                            contentDescription = Text.Resource(R.string.clock_color),
-                        ),
-                    text = context.getString(R.string.clock_color),
-                    isSelected = it == Tab.COLOR,
-                    onClick =
-                        if (it == Tab.COLOR) null
-                        else {
-                            { _selectedTab.value = Tab.COLOR }
-                        },
-                ),
-                FloatingToolbarTabViewModel(
-                    icon =
-                        Icon.Resource(
-                            res = R.drawable.ic_font_size_filled_24px,
-                            contentDescription = Text.Resource(R.string.clock_size),
-                        ),
-                    text = context.getString(R.string.clock_size),
-                    isSelected = it == Tab.SIZE,
-                    onClick =
-                        if (it == Tab.SIZE) null
-                        else {
-                            { _selectedTab.value = Tab.SIZE }
-                        },
-                ),
-            )
-        }
+    val tabs: Flow<List<FloatingToolbarTabViewModel>> = selectedTab.map {
+        listOf(
+            FloatingToolbarTabViewModel(
+                icon =
+                    Icon.Resource(
+                        res = R.drawable.ic_clock_filled_24px,
+                        contentDescription = Text.Resource(R.string.clock_style),
+                    ),
+                text = context.getString(R.string.clock_style),
+                isSelected = it == Tab.STYLE,
+                onClick =
+                    if (it == Tab.STYLE) null
+                    else {
+                        { _selectedTab.value = Tab.STYLE }
+                    },
+            ),
+            FloatingToolbarTabViewModel(
+                icon =
+                    Icon.Resource(
+                        res = com.android.wallpaper.R.drawable.ic_palette_filled_24px,
+                        contentDescription = Text.Resource(R.string.clock_color),
+                    ),
+                text = context.getString(R.string.clock_color),
+                isSelected = it == Tab.COLOR,
+                onClick =
+                    if (it == Tab.COLOR) null
+                    else {
+                        { _selectedTab.value = Tab.COLOR }
+                    },
+            ),
+            FloatingToolbarTabViewModel(
+                icon =
+                    Icon.Resource(
+                        res = R.drawable.ic_font_size_filled_24px,
+                        contentDescription = Text.Resource(R.string.clock_size),
+                    ),
+                text = context.getString(R.string.clock_size),
+                isSelected = it == Tab.SIZE,
+                onClick =
+                    if (it == Tab.SIZE) null
+                    else {
+                        { _selectedTab.value = Tab.SIZE }
+                    },
+            ),
+        )
+    }
 
     // Clock style
     private val overridingClock = MutableStateFlow<ClockMetadataModel?>(null)
@@ -209,6 +209,39 @@ constructor(
 
                 buildList {
                     var index = 0
+                    val aiClockPresets =
+                        clockStyleViewUtil?.getPresetClockViewModels(
+                            context = context,
+                            onPresetClockSelected = { selectedClockId ->
+                                // TODO (b/534863461): Handle navigation to editor
+                            },
+                        ) ?: emptyList()
+
+                    val restrictedPresets = aiClockPresets.take(3)
+                    restrictedPresets.forEach { presetOption ->
+                        val isSelectedFlow =
+                            previewingClock
+                                .map { it.clockId == presetOption.key.value }
+                                .stateIn(viewModelScope)
+                        add(
+                            presetOption.copy(
+                                isSelected = isSelectedFlow,
+                                onClicked =
+                                    isSelectedFlow.map { isSelected ->
+                                        if (isSelected) null
+                                        else {
+                                            fun() {
+                                                // TODO (b/534863461): Handle UX state update for
+                                                // selection
+                                            }
+                                        }
+                                    },
+                                shouldTintForeground = false,
+                            )
+                        )
+                        index++
+                    }
+
                     val customClockStyleThumbnail =
                         clockStyleViewUtil.getClockEditorEntryPointOptionViewModel(context) {
                             intent: Intent ->
@@ -262,8 +295,9 @@ constructor(
             }
             .distinctUntilChanged()
 
-    private val groups: Flow<List<AxisPresetConfig.Group>?> =
-        previewingClock.map { it.axisPresetConfig?.groups }
+    private val groups: Flow<List<AxisPresetConfig.Group>?> = previewingClock.map {
+        it.axisPresetConfig?.groups
+    }
     private val previewingClockPresetGroupIndex: Flow<Int> =
         previewingClockPresetIndexedStyle.map { it?.groupIndex ?: 0 }.distinctUntilChanged()
     val shouldShowPresetSlider: Flow<Boolean> = previewingClock.map { it.axisPresetConfig != null }
@@ -369,15 +403,14 @@ constructor(
             selectedClockSize ->
             overridingClockSize ?: selectedClockSize
         }
-    val onClockSizeSwitchCheckedChange: Flow<(() -> Unit)> =
-        previewingClockSize.map {
-            {
-                when (it) {
-                    ClockSize.DYNAMIC -> overridingClockSize.value = ClockSize.SMALL
-                    ClockSize.SMALL -> overridingClockSize.value = ClockSize.DYNAMIC
-                }
+    val onClockSizeSwitchCheckedChange: Flow<(() -> Unit)> = previewingClockSize.map {
+        {
+            when (it) {
+                ClockSize.DYNAMIC -> overridingClockSize.value = ClockSize.SMALL
+                ClockSize.SMALL -> overridingClockSize.value = ClockSize.DYNAMIC
             }
         }
+    }
 
     // Clock color
     private val overridingClockColorId = MutableStateFlow<String?>(null)

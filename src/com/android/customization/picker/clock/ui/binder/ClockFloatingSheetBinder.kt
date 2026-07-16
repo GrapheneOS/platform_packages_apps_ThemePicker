@@ -455,8 +455,9 @@ object ClockFloatingSheetBinder {
                 launch {
                     viewModel.clockStyleOptions.collect { styleOptions ->
                         clockStyleAdapter.setItems(styleOptions) {
-                            val dividerIndex =
-                                styleOptions.indexOfLast { it.payload?.hasPresets ?: false }
+                            val dividerIndex = styleOptions.indexOfLast {
+                                it.payload?.hasPresets ?: false
+                            }
                             var indexToFocus = styleOptions.indexOfFirst { it.isSelected.value }
                             indexToFocus = if (indexToFocus < 0) 0 else indexToFocus
                             (clockStyleList.layoutManager as LinearLayoutManager)
@@ -698,6 +699,7 @@ object ClockFloatingSheetBinder {
                 view
                     .findViewById<ImageView>(R.id.foreground)
                     ?.setImageDrawable(styleModel.thumbnail)
+
                 view.accessibilityDelegate =
                     object : View.AccessibilityDelegate() {
                         override fun onInitializeAccessibilityNodeInfo(

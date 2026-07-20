@@ -21,7 +21,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalRippleThemeConfiguration
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleDefaults.InsetFocusRingRippleThemeConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -101,18 +100,16 @@ fun ColorPreviewTheme(scheme: ColorScheme, content: @Composable () -> Unit) {
     val isFocusRingsEnabled = remember { BaseFlags.get(context).isFocusRingsEnabled() }
 
     // Done at the root so that the whole content tree will receive the LocalAnimatedColorScheme.
-    MaterialTheme(colorScheme = scheme) {
-        val providers =
-            if (isFocusRingsEnabled) {
-                arrayOf(
-                    LocalAnimatedColorScheme provides colorTransitionData,
-                    LocalRippleThemeConfiguration provides InsetFocusRingRippleThemeConfiguration,
-                )
-            } else {
-                arrayOf(LocalAnimatedColorScheme provides colorTransitionData)
-            }
-        CompositionLocalProvider(values = providers, content = content)
-    }
+    val providers =
+        if (isFocusRingsEnabled) {
+            arrayOf(
+                LocalAnimatedColorScheme provides colorTransitionData,
+                LocalRippleThemeConfiguration provides InsetFocusRingRippleThemeConfiguration,
+            )
+        } else {
+            arrayOf(LocalAnimatedColorScheme provides colorTransitionData)
+        }
+    CompositionLocalProvider(values = providers, content = content)
 }
 
 @Composable

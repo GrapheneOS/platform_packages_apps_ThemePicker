@@ -18,11 +18,14 @@ package com.android.wallpaper.picker.common.preview.ui.binder
 
 import android.view.SurfaceView
 import android.view.View
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.customization.picker.clock.ui.view.ClockViewFactory
 import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption
 import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomizationOptionsViewModel
 import com.android.wallpaper.model.Screen
 import com.android.wallpaper.model.wallpaper.DeviceDisplayType
@@ -73,15 +76,24 @@ constructor(
                     ViewCompositionStrategy.DisposeOnLifecycleDestroyed(lifecycleOwner)
                 )
                 setContent {
-                    ColorPreviewScreens(
-                        optionsViewModel = optionsViewModel,
-                        colorPickerViewModel = optionsViewModel.colorPickerViewModel2,
-                        darkModeViewModel = optionsViewModel.darkModeViewModel,
-                        displayUtils = displayUtils,
-                    )
+                    val selectedOption by
+                        optionsViewModel.selectedOption.collectAsStateWithLifecycle()
+                    val isColorsSelected =
+                        selectedOption == ThemePickerHomeCustomizationOption.COLORS
+                    alternativeWorkspaceView.visibility =
+                        if (isColorsSelected) View.VISIBLE else View.GONE
+                    if (isColorsSelected) {
+                        ColorPreviewScreens(
+                            optionsViewModel = optionsViewModel,
+                            colorPickerViewModel = optionsViewModel.colorPickerViewModel2,
+                            darkModeViewModel = optionsViewModel.darkModeViewModel,
+                            displayUtils = displayUtils,
+                        )
+                    }
                 }
-                visibility = View.VISIBLE
             }
+        } else {
+            alternativeWorkspaceView.visibility = View.GONE
         }
     }
 }

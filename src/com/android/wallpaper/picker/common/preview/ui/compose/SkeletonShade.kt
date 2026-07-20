@@ -87,6 +87,15 @@ import kotlin.math.abs
 @Composable
 fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val locale = LocalLocale.current.platformLocale
+    val statusBarHeight =
+        remember(context, density) {
+            with(density) { SystemBarUtils.getStatusBarHeight(context).toDp() }
+        }
+    val skeletonDate = remember(locale) { DateTimeUtil.getSkeletonDate(locale) }
+    val skeletonTime = remember(context, locale) { DateTimeUtil.getSkeletonTime(context, locale) }
     Box(modifier = modifier) {
         Row(
             modifier =
@@ -100,25 +109,14 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                         .fillMaxWidth(fraction = if (isDualShade) 0.5f else 1f)
                         .padding(horizontal = 16.dp)
             ) {
-                Spacer(
-                    modifier =
-                        Modifier.height(
-                            with(LocalDensity.current) {
-                                SystemBarUtils.getStatusBarHeight(LocalContext.current).toDp()
-                            }
-                        )
-                )
+                Spacer(modifier = Modifier.height(statusBarHeight))
                 Text(
-                    text = DateTimeUtil.getSkeletonDate(LocalLocale.current.platformLocale),
+                    text = skeletonDate,
                     style = MaterialTheme.typography.titleMedium,
                     color = { colorScheme.onSurface },
                 )
                 Text(
-                    text =
-                        DateTimeUtil.getSkeletonTime(
-                            context = LocalContext.current,
-                            locale = LocalLocale.current.platformLocale,
-                        ),
+                    text = skeletonTime,
                     style =
                         MaterialTheme.typography.headlineLargeEmphasized.copy(
                             fontWeight = FontWeight(600),
@@ -130,7 +128,11 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                 val interactionSource = remember { MutableInteractionSource() }
                 val colors =
                     SliderDefaults.colors()
-                        .copy(inactiveTrackColor = colorScheme.surfaceContainerHigh)
+                        .copy(
+                            thumbColor = colorScheme.primary,
+                            activeTrackColor = colorScheme.primary,
+                            inactiveTrackColor = colorScheme.surfaceContainerHigh,
+                        )
                 val enabled = true
                 Slider(
                     value = 0.8f,
@@ -267,14 +269,7 @@ fun SkeletonShade(isDualShade: Boolean, modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxHeight().fillMaxWidth().padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Spacer(
-                        modifier =
-                            Modifier.height(
-                                with(LocalDensity.current) {
-                                    SystemBarUtils.getStatusBarHeight(LocalContext.current).toDp()
-                                }
-                            )
-                    )
+                    Spacer(modifier = Modifier.height(statusBarHeight))
                     Notification(
                         label = stringResource(R.string.color_picker_skeleton_shade_notification),
                         icon = {

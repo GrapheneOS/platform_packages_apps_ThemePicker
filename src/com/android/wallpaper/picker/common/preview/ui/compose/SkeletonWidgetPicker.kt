@@ -36,8 +36,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -73,21 +73,19 @@ import com.android.themepicker.R
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun SkeletonWidgetPicker(isTwoPane: Boolean, modifier: Modifier = Modifier) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val statusBarHeight =
+        remember(context, density) {
+            with(density) { SystemBarUtils.getStatusBarHeight(context).toDp() }
+        }
     Column(
         modifier =
             modifier
                 .fillMaxSize()
                 .background(color = colorScheme.primaryContainer.copy(alpha = 0.5f))
     ) {
-        // TODO (b/441279631): add scalable, translatable preview content with correct colors
-        Spacer(
-            modifier =
-                Modifier.height(
-                    with(LocalDensity.current) {
-                        SystemBarUtils.getStatusBarHeight(LocalContext.current).toDp()
-                    }
-                )
-        )
+        Spacer(modifier = Modifier.height(statusBarHeight))
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -467,12 +465,12 @@ private fun CalendarWidget() {
                         style = MaterialTheme.typography.bodyMedium,
                         color = colorScheme.onPrimaryContainer,
                     )
+                    val context = LocalContext.current
+                    val locale = LocalLocale.current.platformLocale
+                    val skeletonTime =
+                        remember(context, locale) { DateTimeUtil.getSkeletonTime(context, locale) }
                     Text(
-                        text =
-                            DateTimeUtil.getSkeletonTime(
-                                context = LocalContext.current,
-                                locale = LocalLocale.current.platformLocale,
-                            ),
+                        text = skeletonTime,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colorScheme.onPrimaryContainer,
                     )

@@ -27,6 +27,7 @@ import com.android.customization.picker.icon.ui.viewmodel.AppIconPickerViewModel
 import com.android.customization.picker.mode.ui.viewmodel.DarkModeViewModel
 import com.android.customization.picker.quickaffordance.ui.viewmodel.KeyguardQuickAffordancePickerViewModel2
 import com.android.customization.picker.settings.ui.viewmodel.ColorContrastSectionViewModel2
+import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.APP_ICONS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.COLORS
@@ -59,6 +60,8 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -130,7 +133,10 @@ constructor(
 
     private val loopCount = MutableSharedFlow<Int>(replay = 1).apply { onStart { emit(0) } }
 
-    private val isPreviewAnimPlaying = MutableStateFlow(true)
+    private val _isPreviewAnimPlaying = MutableStateFlow(true)
+    val isPreviewAnimPlaying = _isPreviewAnimPlaying.asStateFlow()
+    private val _toastMessage = MutableSharedFlow<String>()
+    val toastMessage = _toastMessage.asSharedFlow()
 
     /**
      * Continues the preview loop animation for an additional loop from when this function is
@@ -140,10 +146,20 @@ constructor(
         loopCount.emit(0)
     }
 
-    /** Pauses or plays the preview loop animation, depending on the current state. */
-    fun togglePausePreviewAnim() {
-        val isPlaying = isPreviewAnimPlaying.value
-        isPreviewAnimPlaying.value = !isPlaying
+    /** Pauses or plays the preview loop animation, depending on the current state */
+    suspend fun togglePausePreviewAnim() {
+        val isPlaying = _isPreviewAnimPlaying.value
+        val updatedIsPlaying = !isPlaying
+        _isPreviewAnimPlaying.value = updatedIsPlaying
+        val animState =
+            if (updatedIsPlaying) {
+                appContext.resources.getString(R.string.anim_playing)
+            } else {
+                appContext.resources.getString(R.string.anim_paused)
+            }
+        val toastMessage =
+            appContext.resources.getString(R.string.color_picker_preview_anim_toast, animState)
+        _toastMessage.emit(toastMessage)
     }
 
     /**
@@ -161,7 +177,8 @@ constructor(
             var remainingDuration = PREVIEW_LOOP_DURATION
             var skipIncrementOnResume = false
             var startTime: Long? = null
-            combine(loopCount, isPreviewAnimPlaying, ::Pair).transformLatest { (count, isPlaying) ->
+            combine(loopCount, _isPreviewAnimPlaying, ::Pair).transformLatest { (count, isPlaying)
+                ->
                 val screenList = WorkspacePreviewScreen.entries
                 // Loop count or play status was updated, cancel increment job that was started
                 // previously

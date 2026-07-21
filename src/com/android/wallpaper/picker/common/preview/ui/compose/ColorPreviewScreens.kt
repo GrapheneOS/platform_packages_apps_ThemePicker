@@ -22,27 +22,24 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.visible
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
-import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -98,78 +95,98 @@ fun ColorPreviewScreens(
         val scheme = previewScheme?.let { getColorScheme(it) } ?: MaterialTheme.colorScheme
 
         ColorPreviewTheme(scheme) {
-            var size by remember { mutableStateOf(IntSize.Zero) }
+            val context = LocalContext.current
+            val displaySize = remember(context) { displayUtils.getActiveDisplaySize(context) }
+            val displayWidth = displaySize.x
+            val displayHeight = displaySize.y
+            val displayWidthDp = with(LocalDensity.current) { displayWidth.toDp() }
+            val displayHeightDp = with(LocalDensity.current) { displayHeight.toDp() }
+
             Box(
                 modifier =
                     Modifier.fillMaxSize()
-                        .onSizeChanged { newSize -> size = newSize }
-                        .wrapContentSize(unbounded = true)
+                        .clickable(onClick = optionsViewModel::togglePausePreviewAnim)
             ) {
-                val displaySize = displayUtils.getActiveDisplaySize(context = LocalContext.current)
-                val displayWidth = displaySize.x
-                val displayHeight = displaySize.y
-                val displayWidthDp = with(LocalDensity.current) { displayWidth.toDp() }
-                val displayHeightDp = with(LocalDensity.current) { displayHeight.toDp() }
-                val contentScale = size.width / displayWidth.toFloat()
-
                 // Render content in full screen, then scale down to fit preview
-                Box(
-                    modifier =
-                        Modifier.size(width = displayWidthDp, height = displayHeightDp)
-                            .align(Alignment.Center)
-                            .scale(contentScale)
-                            .clearAndSetSemantics { hideFromAccessibility() }
-                ) {
-                    // Do not animate surface view since setting alpha does not work, only set
-                    // visibility
-                    AndroidView(
-                        modifier =
-                            Modifier.fillMaxSize()
-                                .visible(
-                                    previewScreen == WorkspacePreviewScreen.SHADE ||
-                                        previewScreen == WorkspacePreviewScreen.WIDGET_PICKER
-                                ),
-                        factory = { context ->
-                            CustomizationSurfaceView(context).apply {
-                                compositionOrder = MEDIA_OVERLAY_SURFACE_LAYER
-                                fun blur() {
-                                    val sc = this.surfaceControl
-                                    val t = SurfaceControl.Transaction()
-                                    t.setBackgroundBlurRadius(sc, 100)
-                                    t.apply()
-                                }
-                                holder.addCallback(
-                                    object : SurfaceHolder.Callback {
-                                        override fun surfaceCreated(holder: SurfaceHolder) {
-                                            blur()
+                Layout(
+                    content = {
+                        Box(
+                            modifier =
+                                Modifier.size(width = displayWidthDp, height = displayHeightDp)
+                                    .clearAndSetSemantics { hideFromAccessibility() }
+                        ) {
+                            // Do not animate surface view since setting alpha does not work, only
+                            // set visibility
+                            AndroidView(
+                                modifier =
+                                    Modifier.fillMaxSize()
+                                        .visible(
+                                            previewScreen == WorkspacePreviewScreen.SHADE ||
+                                                previewScreen ==
+                                                    WorkspacePreviewScreen.WIDGET_PICKER
+                                        ),
+                                factory = { context ->
+                                    CustomizationSurfaceView(context).apply {
+                                        compositionOrder = MEDIA_OVERLAY_SURFACE_LAYER
+                                        fun blur() {
+                                            val sc = this.surfaceControl
+                                            val t = SurfaceControl.Transaction()
+                                            t.setBackgroundBlurRadius(sc, 100)
+                                            t.apply()
                                         }
+                                        holder.addCallback(
+                                            object : SurfaceHolder.Callback {
+                                                override fun surfaceCreated(holder: SurfaceHolder) {
+                                                    blur()
+                                                }
 
-                                        override fun surfaceChanged(
-                                            p0: SurfaceHolder,
-                                            p1: Int,
-                                            p2: Int,
-                                            p3: Int,
-                                        ) {}
+                                                override fun surfaceChanged(
+                                                    p0: SurfaceHolder,
+                                                    p1: Int,
+                                                    p2: Int,
+                                                    p3: Int,
+                                                ) {}
 
-                                        override fun surfaceDestroyed(holder: SurfaceHolder) {}
+                                                override fun surfaceDestroyed(
+                                                    holder: SurfaceHolder
+                                                ) {}
+                                            }
+                                        )
                                     }
+                                },
+                            )
+                            AnimatedContent(
+                                targetState = previewScreen,
+                                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            ) { value ->
+                                SkeletonShade(
+                                    isDualShade = displayWidthDp > 600.dp,
+                                    modifier =
+                                        Modifier.visible(value == WorkspacePreviewScreen.SHADE),
+                                )
+                                SkeletonWidgetPicker(
+                                    isTwoPane = displayWidthDp > 600.dp,
+                                    modifier =
+                                        Modifier.visible(
+                                            value == WorkspacePreviewScreen.WIDGET_PICKER
+                                        ),
                                 )
                             }
-                        },
-                    )
-                    AnimatedContent(
-                        targetState = previewScreen,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                    ) { value ->
-                        SkeletonShade(
-                            isDualShade = displayWidthDp > 600.dp,
-                            modifier = Modifier.visible(value == WorkspacePreviewScreen.SHADE),
-                        )
-                        SkeletonWidgetPicker(
-                            isTwoPane = displayWidthDp > 600.dp,
-                            modifier =
-                                Modifier.visible(value == WorkspacePreviewScreen.WIDGET_PICKER),
-                        )
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                ) { measurables, constraints ->
+                    val placeable =
+                        measurables.first().measure(Constraints.fixed(displayWidth, displayHeight))
+                    val contentScale = constraints.maxWidth.toFloat() / displayWidth
+                    layout(constraints.maxWidth, constraints.maxHeight) {
+                        placeable.placeWithLayer(
+                            x = (constraints.maxWidth - displayWidth) / 2,
+                            y = (constraints.maxHeight - displayHeight) / 2,
+                        ) {
+                            scaleX = contentScale
+                            scaleY = contentScale
+                        }
                     }
                 }
             }

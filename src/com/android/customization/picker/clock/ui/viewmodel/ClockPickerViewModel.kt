@@ -212,8 +212,8 @@ constructor(
                     val aiClockPresets =
                         clockStyleViewUtil?.getPresetClockViewModels(
                             context = context,
-                            onPresetClockSelected = { selectedClockId ->
-                                // TODO (b/534863461): Handle navigation to editor
+                            requestNavigation = { intent: Intent ->
+                                viewModelScope.launch { _clockEditorNavigationRequest.emit(intent) }
                             },
                         ) ?: emptyList()
 
@@ -226,16 +226,6 @@ constructor(
                         add(
                             presetOption.copy(
                                 isSelected = isSelectedFlow,
-                                onClicked =
-                                    isSelectedFlow.map { isSelected ->
-                                        if (isSelected) null
-                                        else {
-                                            fun() {
-                                                // TODO (b/534863461): Handle UX state update for
-                                                // selection
-                                            }
-                                        }
-                                    },
                                 shouldTintForeground = false,
                             )
                         )

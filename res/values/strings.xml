@@ -26,6 +26,9 @@
         [CHAR LIMIT=15] -->
     <string name="clock_title">Clock</string>
 
+    <!-- Title of classic clock items section in clock style list. [CHAR LIMIT=15] -->
+    <string name="classic_clock_title">Classic Clock</string>
+
     <!-- Description of a section of the customization picker where the user can select a Clock
         face. [CHAR LIMIT=15] -->
     <string name="clock_description">Pick a custom clock</string>
@@ -835,6 +838,12 @@
     [CHAR LIMIT=128].
     -->
     <string name="custom_clocks_label">Custom Clocks</string>
+
+    <!--
+    New badge indicating new functionality for clock customization
+    [CHAR LIMIT=128].
+    -->
+    <string name="custom_clocks_new_badge">NEW</string>
 
     <!--
     Accessibility label for the Clock face width label.

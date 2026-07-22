@@ -636,6 +636,12 @@
     <string name="keyguard_quick_affordance_none_selected">None</string>
 
     <!--
+    Confirm button in a dialog box confirming that a lock screen shortcut will be deleted.
+    [CHAR LIMIT=30].
+    -->
+    <string name="keyguard_quick_affordance_delete_dialog_confirm_button">Delete</string>
+
+    <!--
     Summary for a setting that lets the user toggle between showing or hiding notifications on their
     device's lock screen. This one is shown when the user is allowing notifications to show on their
     device's lock screen.

@@ -640,6 +640,13 @@
     [CHAR LIMIT=30].
     -->
     <string name="keyguard_quick_affordance_delete_dialog_confirm_button">Delete</string>
+    <!--
+    Accessibility string for confirm button in a dialog box confirming that a lock screen shortcut
+    will be deleted.
+    [CHAR LIMIT=30].
+    -->
+    <string name="content_description_quick_affordance_delete_confirm_button">Delete</string>
+
 
     <!--
     Summary for a setting that lets the user toggle between showing or hiding notifications on their

@@ -108,7 +108,8 @@ object ClockFloatingSheetBinder {
             tabs.findViewById<ViewGroup>(com.android.wallpaper.R.id.floating_toolbar_tab_container)
         val isDesktopUi: Boolean = BaseFlags.get(appContext).shouldShowDesktopUi(view.context)
         val enableFocusRings: Boolean = BaseFlags.get(appContext).isFocusRingsEnabled()
-        val isClockEditorEnabled: Boolean = BaseFlags.get(appContext).isAiClocksEnabled()
+        val isClockEditorEnabled: Boolean =
+            BaseFlags.get(appContext).isAiClocksEnabled(view.context)
         ColorUpdateBinder.bind(
             setColor = { color ->
                 DrawableCompat.setTint(DrawableCompat.wrap(tabContainer.background), color)

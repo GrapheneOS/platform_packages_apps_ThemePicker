@@ -22,6 +22,44 @@
     android:clipToPadding="false"
     android:clipChildren="false">
 
+    <LinearLayout
+        android:id="@+id/clock_customization_title_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/clock_customization_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/custom_clocks_label"
+            android:text="@string/custom_clocks_label"
+            style="@style/CustomizationOptionEntrySubtitleTextStyle"
+            android:textStyle="bold"
+            android:textColor="@color/materialColorOnSurfaceVariant"
+            android:lineSpacingExtra="1sp" />
+
+        <!-- "NEW" Pill Badge -->
+        <TextView
+            android:id="@+id/clock_customization_new_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/badge_new_background"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:text="@string/custom_clocks_new_badge"
+            android:textAppearance="@style/TextAppearance.DeviceDefault.Small.LabelMedium"
+            android:textColor="@color/materialColorSurface"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+
     <FrameLayout
         android:id="@+id/clock_style_list_container"
         android:layout_width="match_parent"

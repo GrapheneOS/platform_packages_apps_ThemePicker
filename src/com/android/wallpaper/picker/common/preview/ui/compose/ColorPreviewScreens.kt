@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.visible
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -67,18 +68,46 @@ fun ColorPreviewScreens(
     darkModeViewModel: DarkModeViewModel,
     displayUtils: DisplayUtils,
 ) {
+    val selectedColorOption by
+        colorPickerViewModel.selectedColorOption.collectAsStateWithLifecycle(initialValue = null)
+    val overridingColorOption by
+        colorPickerViewModel.overridingColorOption.collectAsStateWithLifecycle()
+    val selectedStyle by
+        colorPickerViewModel.selectedStyle.collectAsStateWithLifecycle(initialValue = null)
+    val overridingStyle by
+        colorPickerViewModel.overridingStyle.collectAsStateWithLifecycle(initialValue = null)
+    val selectedHue by colorPickerViewModel.selectedHue.collectAsStateWithLifecycle()
+    val overridingHue by colorPickerViewModel.overridingHue.collectAsStateWithLifecycle()
+    val currentScreen by colorPickerViewModel.currentScreen.collectAsStateWithLifecycle()
+
+    val previewingColorOption: ColorOption? by remember {
+        derivedStateOf {
+            colorPickerViewModel.getCurrentScreenPreviewingColorOption(
+                currentScreen = currentScreen,
+                selectedHue = selectedHue,
+                overridingHue = overridingHue,
+                selectedColorOption = selectedColorOption,
+                overridingColorOption = overridingColorOption,
+            )
+        }
+    }
+    val previewingStyle: Int? by remember {
+        derivedStateOf {
+            colorPickerViewModel.getPreviewingStyle(
+                selectedStyle = selectedStyle,
+                overridingStyle = overridingStyle,
+                selectedColorOption = selectedColorOption,
+                overridingColorOption = overridingColorOption,
+            )
+        }
+    }
+
     val previewScreen by
         optionsViewModel.workspacePreviewScreen.collectAsStateWithLifecycle(
             initialValue = WorkspacePreviewScreen.LAUNCHER
         )
-    val previewingColorOption: ColorOption? by
-        colorPickerViewModel.tempPreviewingColorOption.collectAsStateWithLifecycle(
-            initialValue = null
-        )
     val previewingIsDarkMode: Boolean by
         darkModeViewModel.previewingIsDarkMode.collectAsStateWithLifecycle(initialValue = false)
-    val previewingStyle: Int? by
-        colorPickerViewModel.previewingStyle.collectAsStateWithLifecycle(initialValue = null)
 
     LaunchedEffect(previewingColorOption, previewingIsDarkMode, previewingStyle) {
         optionsViewModel.restartPreviewLoopAnim()

@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"वॉलपेपर और स्टाइल"</string>
     <string name="theme_title" msgid="2144932106319405101">"शैली"</string>
     <string name="clock_title" msgid="2126046720254613991">"घड़ी"</string>
+    <!-- no translation found for classic_clock_title (8269505353897926791) -->
+    <skip />
     <string name="clock_description" msgid="3563839327378948">"घड़ी आइकॉन चुनें"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"पसंद के मुताबिक घड़ी का आइकॉन बदलें"</string>
     <string name="select_clock_action_description" msgid="5025888763471843648">"स्मार्टवॉच की स्क्रीन के डिज़ाइन के लिए विकल्प <xliff:g id="ID_1">%1$s</xliff:g>"</string>
@@ -224,6 +226,8 @@
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"स्मार्टवॉच की स्क्रीन का डिज़ाइन चुनने के लिए बाईं ओर स्वाइप करें"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"स्मार्टवॉच की स्क्रीन का डिज़ाइन चुनने के लिए दाईं ओर स्वाइप करें"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"स्मार्टवॉच की स्क्रीन का डिज़ाइन पसंद के मुताबिक बनाएं"</string>
+    <!-- no translation found for custom_clocks_new_badge (348511244904094222) -->
+    <skip />
     <string name="clock_face_width" msgid="5818129719338363570">"वॉच फ़ेस की चौड़ाई"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d से %3$d तक"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"बंद किया गया, %1$d, %2$d से %3$d तक"</string>

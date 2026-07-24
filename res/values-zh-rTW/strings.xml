@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"桌布和樣式"</string>
     <string name="theme_title" msgid="2144932106319405101">"樣式"</string>
     <string name="clock_title" msgid="2126046720254613991">"時鐘"</string>
+    <!-- no translation found for classic_clock_title (8269505353897926791) -->
+    <skip />
     <string name="clock_description" msgid="3563839327378948">"選擇自訂時鐘"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"變更自訂時鐘"</string>
     <string name="select_clock_action_description" msgid="5025888763471843648">"錶面選項 <xliff:g id="ID_1">%1$s</xliff:g>"</string>
@@ -224,6 +226,8 @@
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"向左滑動可選擇其他錶面"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"向右滑動可選擇其他錶面"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"自訂錶面"</string>
+    <!-- no translation found for custom_clocks_new_badge (348511244904094222) -->
+    <skip />
     <string name="clock_face_width" msgid="5818129719338363570">"錶面寬度"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d，範圍介於 %2$d 到 %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"已停用，%1$d，範圍介於 %2$d 到 %3$d"</string>

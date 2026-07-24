@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"वॉलपेपर आणि शैली"</string>
     <string name="theme_title" msgid="2144932106319405101">"शैली"</string>
     <string name="clock_title" msgid="2126046720254613991">"घड्याळ"</string>
+    <!-- no translation found for classic_clock_title (8269505353897926791) -->
+    <skip />
     <string name="clock_description" msgid="3563839327378948">"कस्टम क्लॉक निवडा"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"कस्टम क्लॉक बदला"</string>
     <string name="select_clock_action_description" msgid="5025888763471843648">"क्लॉक फेस पर्याय <xliff:g id="ID_1">%1$s</xliff:g>"</string>
@@ -224,6 +226,8 @@
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"वेगळे क्लॉक फेस निवडण्यासाठी डावीकडे स्‍वाइप करा"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"वेगळे क्लॉक फेस निवडण्यासाठी उजवीकडे स्‍वाइप करा"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"कस्टम क्लॉक"</string>
+    <!-- no translation found for custom_clocks_new_badge (348511244904094222) -->
+    <skip />
     <string name="clock_face_width" msgid="5818129719338363570">"घड्याळाची रूंदी"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d ते %3$d पर्यंतची रेंज"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"बंद केलेले, %1$d, %2$d ते %3$d पर्यंतची रेंज"</string>

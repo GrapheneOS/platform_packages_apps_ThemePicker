@@ -63,6 +63,8 @@ data class CustomColorScheme(
     val surfaceDim: Color,
     val surfaceContainer: Color,
     val surfaceContainerHigh: Color,
+    val surfaceContainerHighest: Color,
+    val outline: Color,
 )
 
 val defaultCustomColorScheme =
@@ -89,6 +91,8 @@ val defaultCustomColorScheme =
         surfaceDim = Color.Transparent,
         surfaceContainer = Color.Transparent,
         surfaceContainerHigh = Color.Transparent,
+        surfaceContainerHighest = Color.Transparent,
+        outline = Color.Transparent,
     )
 
 val LocalAnimatedColorScheme = compositionLocalOf { defaultCustomColorScheme }
@@ -161,7 +165,11 @@ fun lerp(start: CustomColorScheme, stop: CustomColorScheme, fraction: Float): Cu
         surfaceBright = lerp(start.surfaceBright, stop.surfaceBright, fraction),
         surfaceDim = lerp(start.surfaceDim, stop.surfaceDim, fraction),
         surfaceContainer = lerp(start.surfaceContainer, stop.surfaceContainer, fraction),
-        surfaceContainerHigh = lerp(start.surfaceContainerHigh, stop.surfaceContainerHigh, fraction),
+        surfaceContainerHigh =
+            lerp(start.surfaceContainerHigh, stop.surfaceContainerHigh, fraction),
+        surfaceContainerHighest =
+            lerp(start.surfaceContainerHighest, stop.surfaceContainerHighest, fraction),
+        outline = lerp(start.outline, stop.outline, fraction),
     )
 }
 
@@ -189,6 +197,8 @@ fun ColorScheme.toCustomColorScheme(): CustomColorScheme {
         surfaceDim = surfaceDim,
         surfaceContainer = surfaceContainer,
         surfaceContainerHigh = surfaceContainerHigh,
+        surfaceContainerHighest = surfaceContainerHighest,
+        outline = outline,
     )
 }
 

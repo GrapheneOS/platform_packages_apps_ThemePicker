@@ -19,7 +19,6 @@ package com.android.customization.picker.color.ui.compose
 import android.content.theming.ThemeStyle
 import android.graphics.RuntimeShader
 import androidx.annotation.ColorInt
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.Orientation.Horizontal
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -46,10 +45,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -147,7 +144,6 @@ fun ColorVariantPicker(
         ) {
             itemsIndexed(styleOptions) { idx, option ->
                 val isSelected = option.style == selectedOption
-                val animatedAlpha: Float by animateFloatAsState(if (isSelected) 1f else 0.25f)
                 val scheme =
                     remember(previewingSeedColors, previewingIsDarkMode) {
                         if (!previewingSeedColors.isNullOrEmpty()) {
@@ -192,7 +188,7 @@ fun ColorVariantPicker(
                     Spacer(modifier = Modifier.height(3.dp))
 
                     Text(
-                        modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = animatedAlpha },
+                        modifier = Modifier.fillMaxWidth(),
                         text =
                             when (option.style) {
                                 ThemeStyle.SPRITZ ->
@@ -211,7 +207,9 @@ fun ColorVariantPicker(
                             } else {
                                 MaterialTheme.typography.labelSmall
                             },
-                        color = { colorScheme.onSurface },
+                        color = {
+                            if (isSelected) colorScheme.onSurface else colorScheme.onSurfaceVariant
+                        },
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -231,23 +229,22 @@ fun GradientOption(
 ) {
     ColorOption(isSelected = isSelected, modifier = modifier) {
         val materialColors = MaterialDynamicColors()
-        val colors =
-            scheme?.let {
-                when (style) {
-                    ThemeStyle.SPRITZ ->
-                        VariantColors(
-                            background = materialColors.secondaryFixed().getArgb(scheme),
-                            midLayer = materialColors.secondaryFixed().getArgb(scheme),
-                            topLayer = materialColors.primaryFixed().getArgb(scheme),
-                        )
-                    else ->
-                        VariantColors(
-                            background = materialColors.tertiaryFixed().getArgb(scheme),
-                            midLayer = materialColors.secondaryFixed().getArgb(scheme),
-                            topLayer = materialColors.primaryFixed().getArgb(scheme),
-                        )
-                }
+        val colors = scheme?.let {
+            when (style) {
+                ThemeStyle.SPRITZ ->
+                    VariantColors(
+                        background = materialColors.secondaryFixed().getArgb(scheme),
+                        midLayer = materialColors.secondaryFixed().getArgb(scheme),
+                        topLayer = materialColors.primaryFixed().getArgb(scheme),
+                    )
+                else ->
+                    VariantColors(
+                        background = materialColors.tertiaryFixed().getArgb(scheme),
+                        midLayer = materialColors.secondaryFixed().getArgb(scheme),
+                        topLayer = materialColors.primaryFixed().getArgb(scheme),
+                    )
             }
+        }
         val shader = RuntimeShader(CUSTOM_SHADER)
         val shaderBrush = ShaderBrush(shader)
         shader.setFloatUniform("resolution", size.width, size.height)

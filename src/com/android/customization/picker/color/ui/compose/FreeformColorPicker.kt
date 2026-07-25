@@ -57,7 +57,7 @@ fun FreeformColorPicker(
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(R.string.color_freeform_editor_description),
-                color = { colorScheme.onSurface },
+                color = colorScheme.onSurface,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )

@@ -342,7 +342,7 @@ fun ColorFloatingSheetLanding(
                     ) { text ->
                         Text(
                             text = stringResource(text),
-                            color = { colorScheme.onSurface },
+                            color = colorScheme.onSurface,
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
@@ -414,7 +414,7 @@ fun ColorFloatingSheetLanding(
             ) {
                 Text(
                     text = stringResource(R.string.mode_title),
-                    color = { colorScheme.onSurface },
+                    color = colorScheme.onSurface,
                     style = MaterialTheme.typography.titleMedium,
                 )
 
@@ -432,7 +432,7 @@ fun ColorFloatingSheetLanding(
                                         ),
                                     contentDescription = null,
                                     modifier = Modifier.size(SwitchDefaults.IconSize),
-                                    tint = { colorScheme.primary },
+                                    tint = colorScheme.primary,
                                 )
                             }
                         } else {
@@ -588,7 +588,7 @@ fun SelectableColorSeedOption(
                 Icon(
                     modifier = Modifier.fillMaxSize(),
                     painter = painterResource(R.drawable.edit_icon_foreground),
-                    tint = { colorScheme.onPrimary },
+                    tint = colorScheme.onPrimary,
                     contentDescription = null,
                 )
             }
@@ -695,7 +695,7 @@ private fun DesktopColorSeedRow(
                                     ColorType.PRESET_COLOR -> R.string.preset_color_tab_2_desktop
                                 }
                             ),
-                        color = { colorScheme.onSurface },
+                        color = colorScheme.onSurface,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

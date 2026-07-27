@@ -17,13 +17,16 @@
 package com.android.customization.picker.quickaffordance.ui.viewmodel
 
 import android.annotation.SuppressLint
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.drawable.Drawable
+import android.util.Log
 import androidx.annotation.DrawableRes
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.quickaffordance.domain.interactor.KeyguardQuickAffordancePickerInteractor
+import com.android.systemui.shared.Flags.appLaunchQuickAffordances
 import com.android.systemui.shared.Flags.enableLockscreenShortcutEnablementDialogCustomization
 import com.android.systemui.shared.keyguard.shared.model.KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END
 import com.android.systemui.shared.keyguard.shared.model.KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START
@@ -239,6 +242,28 @@ constructor(
                                 previewingQuickAffordances[selectedSlotId] == affordance.id
                             }
                             .stateIn(viewModelScope)
+                    val onDeleteFlow =
+                        if (affordance.deleteConfirmationActionIntent != null) {
+                            combine(isSelectedFlow, selectedSlotId) { isSelected, selectedSlotId ->
+                                if (isSelected) {
+                                    {
+                                        showDeleteConfirmationDialog(
+                                            icon = affordanceIcon,
+                                            title = affordance.deleteTitle,
+                                            description = affordance.deleteDescription,
+                                            pendingIntent =
+                                                affordance.deleteConfirmationActionIntent,
+                                            slotId = selectedSlotId,
+                                        )
+                                    }
+                                } else {
+                                    null
+                                }
+                            }
+                        } else {
+                            flowOf(null)
+                        }
+
                     OptionItemViewModel2<Icon>(
                         key =
                             selectedSlotId
@@ -248,7 +273,28 @@ constructor(
                         text = Text.Loaded(affordance.name),
                         isSelected = isSelectedFlow,
                         onClicked =
-                            if (affordance.isEnabled) {
+                            if (appLaunchQuickAffordances()) {
+                                combine(isSelectedFlow, selectedSlotId, onDeleteFlow) {
+                                    isSelected,
+                                    selectedSlotId,
+                                    onDelete ->
+                                    if (isSelected && onDelete != null) {
+                                        onDelete
+                                    } else if (!isSelected && affordance.isEnabled) {
+                                        {
+                                            // the one is to offset for the none item added above
+                                            _selectedQuickAffordanceIndex.value = index + 1
+                                            val newMap =
+                                                overridingQuickAffordances.value
+                                                    .toMutableMap()
+                                                    .apply { put(selectedSlotId, affordance.id) }
+                                            overridingQuickAffordances.tryEmit(newMap)
+                                        }
+                                    } else {
+                                        null
+                                    }
+                                }
+                            } else if (affordance.isEnabled) {
                                 combine(isSelectedFlow, selectedSlotId) { isSelected, selectedSlotId
                                     ->
                                     if (!isSelected) {
@@ -284,6 +330,7 @@ constructor(
                             } else {
                                 null
                             },
+                        onDelete = onDeleteFlow,
                         isEnabled = affordance.isEnabled,
                     )
                 }
@@ -463,6 +510,51 @@ constructor(
             )
     }
 
+    private fun showDeleteConfirmationDialog(
+        icon: Drawable,
+        title: String?,
+        description: String?,
+        pendingIntent: PendingIntent?,
+        slotId: String,
+    ) {
+        _dialog.value =
+            DialogViewModel(
+                icon = Icon.Loaded(drawable = icon, contentDescription = null),
+                headline = title?.let { Text.Loaded(it) },
+                message = description?.let { Text.Loaded(it) },
+                buttons =
+                    listOf(
+                        ButtonViewModel(
+                            text = Text.Resource(R.string.cancel),
+                            style = ButtonStyle.Secondary,
+                        ),
+                        ButtonViewModel(
+                            text =
+                                Text.Resource(
+                                    R.string.keyguard_quick_affordance_delete_dialog_confirm_button
+                                ),
+                            style = ButtonStyle.Primary,
+                            onClicked = {
+                                try {
+                                    pendingIntent?.send()
+                                } catch (e: Exception) {
+                                    Log.e(
+                                        TAG,
+                                        "Failed to send delete confirmation pending intent",
+                                        e,
+                                    )
+                                }
+                                val newMap =
+                                    overridingQuickAffordances.value.toMutableMap().apply {
+                                        put(slotId, KEYGUARD_QUICK_AFFORDANCE_ID_NONE)
+                                    }
+                                overridingQuickAffordances.tryEmit(newMap)
+                            },
+                        ),
+                    ),
+            )
+    }
+
     /** Returns a view-model for the special "None" option. */
     @SuppressLint("UseCompatLoadingForDrawables")
     private suspend fun none(
@@ -551,6 +643,7 @@ constructor(
     }
 
     companion object {
+        private const val TAG = "KeyguardQuickAffordancePickerViewModel2"
         // key for a newly staged app launch shortcut
         private const val EXTRA_STAGED_KEY = "extra_staged_key"
 

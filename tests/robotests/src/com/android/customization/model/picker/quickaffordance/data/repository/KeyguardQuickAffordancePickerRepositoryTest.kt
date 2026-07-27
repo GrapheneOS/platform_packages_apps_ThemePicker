@@ -17,6 +17,7 @@
 
 package com.android.customization.model.picker.quickaffordance.data.repository
 
+import android.app.PendingIntent
 import android.content.Intent
 import android.platform.test.annotations.EnableFlags
 import androidx.test.filters.SmallTest
@@ -38,6 +39,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.kotlin.mock
 import org.robolectric.RobolectricTestRunner
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -159,5 +161,32 @@ class KeyguardQuickAffordancePickerRepositoryTest {
 
         client.setHasStagedShortcutChanges(true)
         assertThat(repository.hasStagedAppLaunchShortcutChanges.first()).isTrue()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_LAUNCH_QUICK_AFFORDANCES)
+    fun affordances_mapsDeletionFields() = testScope.runTest {
+        val id = "affordance_id"
+        val deleteTitle = "Delete title"
+        val deleteDescription = "Delete description"
+        val pendingIntent = mock<PendingIntent>()
+        client.addAffordance(
+            CustomizationProviderClient.Affordance(
+                id = id,
+                name = "name",
+                iconResourceId = 10,
+                deleteTitle = deleteTitle,
+                deleteDescription = deleteDescription,
+                deleteConfirmationActionIntent = pendingIntent,
+            )
+        )
+
+        testScope.advanceUntilIdle()
+
+        val affordance = repository.affordances.first().find { it.id == id }
+        assertThat(affordance).isNotNull()
+        assertThat(affordance?.deleteTitle).isEqualTo(deleteTitle)
+        assertThat(affordance?.deleteDescription).isEqualTo(deleteDescription)
+        assertThat(affordance?.deleteConfirmationActionIntent).isEqualTo(pendingIntent)
     }
 }

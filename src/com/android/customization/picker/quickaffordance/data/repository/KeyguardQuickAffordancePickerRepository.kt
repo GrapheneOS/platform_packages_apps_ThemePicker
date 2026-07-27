@@ -84,6 +84,9 @@ constructor(
             enablementActionIntent = enablementActionIntent,
             enablementCancelIntent = enablementCancelIntent,
             configureIntent = configureIntent,
+            deleteTitle = deleteTitle,
+            deleteDescription = deleteDescription,
+            deleteConfirmationActionIntent = deleteConfirmationActionIntent,
         )
     }
 

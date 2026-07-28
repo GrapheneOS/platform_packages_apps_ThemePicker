@@ -242,20 +242,33 @@ constructor(
                                 previewingQuickAffordances[selectedSlotId] == affordance.id
                             }
                             .stateIn(viewModelScope)
+                    val deleteAction: (String) -> () -> Unit = { slotId ->
+                        {
+                            showDeleteConfirmationDialog(
+                                icon = affordanceIcon,
+                                title = affordance.deleteTitle,
+                                description = affordance.deleteDescription,
+                                pendingIntent = affordance.deleteConfirmationActionIntent,
+                                slotId = slotId,
+                            )
+                        }
+                    }
+                    val selectAction: (String) -> () -> Unit = { slotId ->
+                        {
+                            // the one is to offset for the none item added above
+                            _selectedQuickAffordanceIndex.value = index + 1
+                            val newMap =
+                                overridingQuickAffordances.value.toMutableMap().apply {
+                                    put(slotId, affordance.id)
+                                }
+                            overridingQuickAffordances.tryEmit(newMap)
+                        }
+                    }
                     val onDeleteFlow =
                         if (affordance.deleteConfirmationActionIntent != null) {
                             combine(isSelectedFlow, selectedSlotId) { isSelected, selectedSlotId ->
                                 if (isSelected) {
-                                    {
-                                        showDeleteConfirmationDialog(
-                                            icon = affordanceIcon,
-                                            title = affordance.deleteTitle,
-                                            description = affordance.deleteDescription,
-                                            pendingIntent =
-                                                affordance.deleteConfirmationActionIntent,
-                                            slotId = selectedSlotId,
-                                        )
-                                    }
+                                    deleteAction(selectedSlotId)
                                 } else {
                                     null
                                 }
@@ -273,45 +286,7 @@ constructor(
                         text = Text.Loaded(affordance.name),
                         isSelected = isSelectedFlow,
                         onClicked =
-                            if (appLaunchQuickAffordances()) {
-                                combine(isSelectedFlow, selectedSlotId, onDeleteFlow) {
-                                    isSelected,
-                                    selectedSlotId,
-                                    onDelete ->
-                                    if (isSelected && onDelete != null) {
-                                        onDelete
-                                    } else if (!isSelected && affordance.isEnabled) {
-                                        {
-                                            // the one is to offset for the none item added above
-                                            _selectedQuickAffordanceIndex.value = index + 1
-                                            val newMap =
-                                                overridingQuickAffordances.value
-                                                    .toMutableMap()
-                                                    .apply { put(selectedSlotId, affordance.id) }
-                                            overridingQuickAffordances.tryEmit(newMap)
-                                        }
-                                    } else {
-                                        null
-                                    }
-                                }
-                            } else if (affordance.isEnabled) {
-                                combine(isSelectedFlow, selectedSlotId) { isSelected, selectedSlotId
-                                    ->
-                                    if (!isSelected) {
-                                        {
-                                            // the one is to offset for the none item added above
-                                            _selectedQuickAffordanceIndex.value = index + 1
-                                            val newMap =
-                                                overridingQuickAffordances.value
-                                                    .toMutableMap()
-                                                    .apply { put(selectedSlotId, affordance.id) }
-                                            overridingQuickAffordances.tryEmit(newMap)
-                                        }
-                                    } else {
-                                        null
-                                    }
-                                }
-                            } else {
+                            if (!affordance.isEnabled) {
                                 flowOf {
                                     showEnablementDialog(
                                         icon = affordanceIcon,
@@ -322,6 +297,24 @@ constructor(
                                         cancelIntent = affordance.enablementCancelIntent,
                                         title = affordance.enablementTitle,
                                     )
+                                }
+                            } else {
+                                combine(
+                                    isSelectedFlow,
+                                    selectedSlotId,
+                                ) { isSelected, selectedSlotId ->
+                                    if (isSelected) {
+                                        if (
+                                            appLaunchQuickAffordances() &&
+                                                affordance.deleteConfirmationActionIntent != null
+                                        ) {
+                                            deleteAction(selectedSlotId)
+                                        } else {
+                                            null
+                                        }
+                                    } else {
+                                        selectAction(selectedSlotId)
+                                    }
                                 }
                             },
                         onLongClicked =

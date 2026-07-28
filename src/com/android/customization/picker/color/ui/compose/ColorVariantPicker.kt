@@ -166,7 +166,11 @@ fun ColorVariantPicker(
                                     coroutineScope.launch { option.clickBounceAnimate() }
                                 },
                                 interactionSource = remember { MutableInteractionSource() },
-                                indication = ripple(focusRingShape = roundedCornerShape),
+                                indication =
+                                    ripple(
+                                        focusRingShape = roundedCornerShape,
+                                        enablePressIndication = false,
+                                    ),
                                 role = Role.RadioButton,
                             )
                             .semantics(mergeDescendants = true) {}
@@ -231,23 +235,22 @@ fun GradientOption(
 ) {
     ColorOption(isSelected = isSelected, modifier = modifier) {
         val materialColors = MaterialDynamicColors()
-        val colors =
-            scheme?.let {
-                when (style) {
-                    ThemeStyle.SPRITZ ->
-                        VariantColors(
-                            background = materialColors.secondaryFixed().getArgb(scheme),
-                            midLayer = materialColors.secondaryFixed().getArgb(scheme),
-                            topLayer = materialColors.primaryFixed().getArgb(scheme),
-                        )
-                    else ->
-                        VariantColors(
-                            background = materialColors.tertiaryFixed().getArgb(scheme),
-                            midLayer = materialColors.secondaryFixed().getArgb(scheme),
-                            topLayer = materialColors.primaryFixed().getArgb(scheme),
-                        )
-                }
+        val colors = scheme?.let {
+            when (style) {
+                ThemeStyle.SPRITZ ->
+                    VariantColors(
+                        background = materialColors.secondaryFixed().getArgb(scheme),
+                        midLayer = materialColors.secondaryFixed().getArgb(scheme),
+                        topLayer = materialColors.primaryFixed().getArgb(scheme),
+                    )
+                else ->
+                    VariantColors(
+                        background = materialColors.tertiaryFixed().getArgb(scheme),
+                        midLayer = materialColors.secondaryFixed().getArgb(scheme),
+                        topLayer = materialColors.primaryFixed().getArgb(scheme),
+                    )
             }
+        }
         val shader = RuntimeShader(CUSTOM_SHADER)
         val shaderBrush = ShaderBrush(shader)
         shader.setFloatUniform("resolution", size.width, size.height)

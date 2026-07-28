@@ -16,14 +16,15 @@
 
 package com.android.customization.picker.quickaffordance.ui.viewmodel
 
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.filters.SmallTest
+import androidx.test.platform.app.InstrumentationRegistry
 import com.android.customization.module.logging.TestThemesUserEventLogger
 import com.android.customization.picker.quickaffordance.data.repository.KeyguardQuickAffordancePickerRepository
 import com.android.customization.picker.quickaffordance.domain.interactor.KeyguardQuickAffordancePickerInteractor
@@ -56,6 +57,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.spy
+import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.robolectric.RobolectricTestRunner
 
@@ -78,7 +80,7 @@ class KeyguardQuickAffordancePickerViewModel2Test {
 
     @Before
     fun setUp() {
-        context = ApplicationProvider.getApplicationContext()
+        context = InstrumentationRegistry.getInstrumentation().targetContext
         broadcastDispatcher = BroadcastDispatcher(context, Looper.getMainLooper())
         testDispatcher = UnconfinedTestDispatcher()
         Dispatchers.setMain(testDispatcher)
@@ -230,10 +232,7 @@ class KeyguardQuickAffordancePickerViewModel2Test {
         assertTabUiState(
             tab = tabs()?.get(1),
             icon =
-                Icon.Loaded(
-                    FakeCustomizationProviderClient.ICON_1,
-                    Text.Loaded("Right shortcut"),
-                ),
+                Icon.Loaded(FakeCustomizationProviderClient.ICON_1, Text.Loaded("Right shortcut")),
             text = "Right shortcut",
             isSelected = true,
         )
@@ -590,5 +589,76 @@ class KeyguardQuickAffordancePickerViewModel2Test {
         assertThat(quickAffordance.isTextUserVisible).isEqualTo(true)
         assertThat(testScope.collectLastValue(quickAffordance.isSelected)()).isEqualTo(isSelected)
         assertThat(quickAffordance.isEnabled).isEqualTo(true)
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_LAUNCH_QUICK_AFFORDANCES)
+    fun quickAffordance_onDelete_emitsDialogViewModel() = testScope.runTest {
+        val pendingIntent = mock<PendingIntent>()
+        client.addAffordance(
+            CustomizationProviderClient.Affordance(
+                id = "custom_affordance_1",
+                name = "Custom Affordance 1",
+                iconResourceId = 1,
+                deleteTitle = "Delete title",
+                deleteDescription = "Delete description",
+                deleteConfirmationActionIntent = pendingIntent,
+            )
+        )
+
+        val selectedSlotId = collectLastValue(underTest.selectedSlotId)
+        val quickAffordances = collectLastValue(underTest.quickAffordances)
+        val dialog = collectLastValue(underTest.dialog)
+
+        // Select the affordance
+        val optionItems = quickAffordances()
+        val item1 = optionItems?.find {
+            testScope.collectLastValue(it.key)()?.endsWith("custom_affordance_1") == true
+        }
+        val isSelected = collectLastValue(item1!!.isSelected)
+        val onDelete = collectLastValue(item1.onDelete!!)
+        val onClicked = collectLastValue(item1.onClicked)
+
+        // First click selects the affordance
+        onClicked()?.invoke()
+        testScope.testScheduler.advanceUntilIdle()
+
+        assertThat(isSelected()).isTrue()
+        assertThat(onDelete()).isNotNull()
+        assertThat(onClicked()).isNotNull()
+
+        // Second click on the selected item triggers deletion dialog
+        onClicked()?.invoke()
+
+        assertThat(dialog()).isNotNull()
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_APP_LAUNCH_QUICK_AFFORDANCES)
+    fun quickAffordance_withConfigureIntent_onClicked_launchesActivity() = testScope.runTest {
+        val configureIntent = Intent("action_configure")
+        client.addAffordance(
+            CustomizationProviderClient.Affordance(
+                id = "create_app_launch",
+                name = "App launch",
+                iconResourceId = 1,
+                configureIntent = configureIntent,
+            )
+        )
+
+        val selectedSlotId = collectLastValue(underTest.selectedSlotId)
+        val quickAffordances = collectLastValue(underTest.quickAffordances)
+        val activityStartRequests = collectLastValue(underTest.activityStartRequests)
+
+        val optionItems = quickAffordances()
+        val item = optionItems?.find {
+            testScope.collectLastValue(it.key)()?.endsWith("create_app_launch") == true
+        }
+        val isSelected = collectLastValue(item!!.isSelected)
+        val onLongClicked = item.onLongClicked
+        assertThat(onLongClicked).isNotNull()
+        onLongClicked?.invoke()
+
+        assertThat(activityStartRequests()).isEqualTo(configureIntent)
     }
 }

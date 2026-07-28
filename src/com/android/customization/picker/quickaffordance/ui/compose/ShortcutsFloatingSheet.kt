@@ -24,6 +24,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -41,6 +42,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
@@ -53,16 +56,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.compose.theme.PlatformTheme
 import com.android.compose.ui.graphics.painter.rememberDrawablePainter
 import com.android.customization.picker.quickaffordance.ui.viewmodel.KeyguardQuickAffordancePickerViewModel2
+import com.android.systemui.shared.Flags
 import com.android.themepicker.R
 import com.android.wallpaper.picker.common.icon.ui.viewmodel.Icon
 import com.android.wallpaper.picker.customization.ui.viewmodel.FloatingToolbarTabViewModel
 import com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2
+import kotlinx.coroutines.flow.flowOf
 
 // TODO: b/404820955 - Plug correct colors inherited from the device into all composables
 // TODO(b/409112907) Evaluate Compose performance before enabling flag
@@ -174,6 +180,7 @@ private fun TabButton(modifier: Modifier = Modifier, shortcutTab: FloatingToolba
 @Composable
 private fun ShortcutItem(modifier: Modifier = Modifier, slotIcon: OptionItemViewModel2<Icon>) {
     val iconState by slotIcon.onClicked.collectAsStateWithLifecycle({})
+    val deleteState by (slotIcon.onDelete ?: flowOf(null)).collectAsStateWithLifecycle(null)
     val isIconSelected by slotIcon.isSelected.collectAsStateWithLifecycle(false)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -191,38 +198,63 @@ private fun ShortcutItem(modifier: Modifier = Modifier, slotIcon: OptionItemView
                     ),
             )
         val iconColor = animateColorAsState(selectedColor)
-        FilledTonalButton(
-            enabled = slotIcon.isEnabled,
-            onClick = { iconState?.invoke() },
-            shape = RoundedCornerShape(cornerShapeRadius.value),
-            modifier = Modifier.size(56.dp),
-            contentPadding = PaddingValues(16.dp),
-            colors =
-                ButtonColors(
-                    containerColor = iconColor.value,
-                    contentColor = iconColor.value,
-                    disabledContainerColor = iconColor.value,
-                    disabledContentColor = iconColor.value,
-                ),
-        ) {
-            when (val curIcon = slotIcon.payload) {
-                is Icon.Resource -> {
-                    val drawable = painterResource(curIcon.res)
-                    Image(
-                        painter = drawable,
-                        contentDescription = slotIcon.text.asComposeString(),
-                        modifier = Modifier.fillMaxSize().clip(CircleShape),
-                        contentScale = ContentScale.Crop,
+        Box(contentAlignment = Alignment.TopEnd) {
+            FilledTonalButton(
+                enabled = slotIcon.isEnabled,
+                onClick = { iconState?.invoke() },
+                shape = RoundedCornerShape(cornerShapeRadius.value),
+                modifier = Modifier.size(56.dp),
+                contentPadding = PaddingValues(16.dp),
+                colors =
+                    ButtonColors(
+                        containerColor = iconColor.value,
+                        contentColor = iconColor.value,
+                        disabledContainerColor = iconColor.value,
+                        disabledContentColor = iconColor.value,
+                    ),
+            ) {
+                when (val curIcon = slotIcon.payload) {
+                    is Icon.Resource -> {
+                        val drawable = painterResource(curIcon.res)
+                        Image(
+                            painter = drawable,
+                            contentDescription = slotIcon.text.asComposeString(),
+                            modifier = Modifier.fillMaxSize().clip(CircleShape),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                    is Icon.Loaded -> {
+                        Image(
+                            painter = rememberDrawablePainter(curIcon.drawable),
+                            contentDescription = slotIcon.text.asComposeString(),
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    else -> {}
+                }
+            }
+            if (Flags.appLaunchQuickAffordances() && deleteState != null) {
+                IconButton(
+                    onClick = { deleteState?.invoke() },
+                    modifier =
+                        Modifier.size(24.dp)
+                            .align(Alignment.TopEnd)
+                            .padding(2.dp)
+                            .background(
+                                color = colorScheme.secondaryContainer,
+                                shape = CircleShape,
+                            ),
+                ) {
+                    Icon(
+                        painter = painterResource(com.android.wallpaper.R.drawable.ic_delete_24px),
+                        contentDescription =
+                            stringResource(
+                                R.string.content_description_quick_affordance_delete_confirm_button
+                            ),
+                        tint = colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(14.dp),
                     )
                 }
-                is Icon.Loaded -> {
-                    Image(
-                        painter = rememberDrawablePainter(curIcon.drawable),
-                        contentDescription = slotIcon.text.asComposeString(),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                else -> {}
             }
         }
         Text(

@@ -17,6 +17,7 @@
 
 package com.android.customization.picker.quickaffordance.shared.model
 
+import android.app.PendingIntent
 import android.content.Intent
 import androidx.annotation.DrawableRes
 
@@ -59,4 +60,10 @@ data class KeyguardQuickAffordancePickerAffordanceModel(
      * affordance.
      */
     val configureIntent: Intent?,
+    /** Optional title for deletion confirmation dialog. */
+    val deleteTitle: String? = null,
+    /** Optional description for deletion confirmation dialog. */
+    val deleteDescription: String? = null,
+    /** Optional [PendingIntent] to execute when deletion is confirmed. */
+    val deleteConfirmationActionIntent: PendingIntent? = null,
 )

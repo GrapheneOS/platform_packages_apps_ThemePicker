@@ -432,12 +432,23 @@ fun ColorFloatingSheetLanding(
                                         ),
                                     contentDescription = null,
                                     modifier = Modifier.size(SwitchDefaults.IconSize),
-                                    tint = colorScheme.primary,
                                 )
                             }
                         } else {
                             null
                         },
+                    colors =
+                        SwitchDefaults.colors()
+                            .copy(
+                                checkedThumbColor = colorScheme.onPrimary,
+                                checkedTrackColor = colorScheme.primary,
+                                checkedBorderColor = Color.Transparent,
+                                checkedIconColor = colorScheme.primary,
+                                uncheckedThumbColor = colorScheme.outline,
+                                uncheckedTrackColor = colorScheme.surfaceContainerHighest,
+                                uncheckedBorderColor = colorScheme.outline,
+                                uncheckedIconColor = colorScheme.surfaceContainerHighest,
+                            ),
                 )
             }
         }

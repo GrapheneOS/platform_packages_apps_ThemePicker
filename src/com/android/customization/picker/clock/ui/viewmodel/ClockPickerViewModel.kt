@@ -64,8 +64,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -98,6 +97,7 @@ constructor(
     // Tabs
     private val _selectedTab = MutableStateFlow(Tab.STYLE)
     val selectedTab: StateFlow<Tab> = _selectedTab.asStateFlow()
+
     val tabs: Flow<List<FloatingToolbarTabViewModel>> = selectedTab.map {
         listOf(
             FloatingToolbarTabViewModel(
@@ -201,18 +201,12 @@ constructor(
     val clockEditorNavigationRequest: SharedFlow<Intent> = _clockEditorNavigationRequest
 
     private val clockPresetsFlow: Flow<List<OptionItemViewModel2<ClockStyleModel>>> =
-        flow {
-                val presets =
-                    clockStyleViewUtil
-                        ?.getPresetClockViewModelsFlow(
-                            context = context,
-                            requestNavigation = { intent: Intent ->
-                                viewModelScope.launch { _clockEditorNavigationRequest.emit(intent) }
-                            },
-                        )
-                        ?.firstOrNull() ?: emptyList()
-                emit(presets)
-            }
+        (clockStyleViewUtil?.getPresetClockViewModelsFlow(
+                context = context,
+                requestNavigation = { intent: Intent ->
+                    viewModelScope.launch { _clockEditorNavigationRequest.emit(intent) }
+                },
+            ) ?: flowOf(emptyList()))
             .onStart { emit(emptyList()) }
             .catch { e -> emit(emptyList()) }
             .flowOn(backgroundDispatcher)

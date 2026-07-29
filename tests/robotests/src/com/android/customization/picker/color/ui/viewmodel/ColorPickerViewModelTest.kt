@@ -141,686 +141,631 @@ class ColorPickerViewModelTest {
 
     @Test
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_suspendsUntilColorUpdate() =
-        testScope.runTest {
-            repository.setOptions(4, 4, ColorType.WALLPAPER_COLOR, 0)
-            val colorTypes = collectLastValue(underTest.colorTypeTabs)
-            val colorOptions = collectLastValue(underTest.colorOptions)
-            val onApply = collectLastValue(underTest.onApply)
+    fun onApply_suspendsUntilColorUpdate() = testScope.runTest {
+        repository.setOptions(4, 4, ColorType.WALLPAPER_COLOR, 0)
+        val colorTypes = collectLastValue(underTest.colorTypeTabs)
+        val colorOptions = collectLastValue(underTest.colorOptions)
+        val onApply = collectLastValue(underTest.onApply)
 
-            // Select "Wallpaper colors" tab
-            colorTypes()?.get(0)?.onClick?.invoke()
-            // Select a color option to preview
-            selectColorOption(colorOptions(), 1)
-            // Apply the selected color option
-            val job = testScope.launch { onApply()?.invoke() }
+        // Select "Wallpaper colors" tab
+        colorTypes()?.get(0)?.onClick?.invoke()
+        // Select a color option to preview
+        selectColorOption(colorOptions(), 1)
+        // Apply the selected color option
+        val job = testScope.launch { onApply()?.invoke() }
 
-            assertThat(job.isActive).isTrue()
+        assertThat(job.isActive).isTrue()
 
-            colorUpdateViewModel.updateColors()
+        colorUpdateViewModel.updateColors()
 
-            assertThat(job.isActive).isFalse()
-        }
-
-    @Test
-    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_isNullWhenApplyingSameColorOption_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-            val onApply = collectLastValue(underTest.onApply)
-
-            // Select a color option that is already applied
-            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
-                ?.get(0)
-                ?.onClick
-                ?.invoke()
-            // Apply the selection
-            assertThat(onApply()).isNull()
-        }
-
-    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_isNotNullWhenApplyingStyle_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-            val onApply = collectLastValue(underTest.onApply)
-
-            // Select a color option that is already applied
-            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
-                ?.get(0)
-                ?.onClick
-                ?.invoke()
-            // Select a style that is new
-            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
-            // Apply the selection
-            assertThat(onApply()).isNotNull()
-        }
+        assertThat(job.isActive).isFalse()
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_suspendsUntilColorUpdate_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-            val onApply = collectLastValue(underTest.onApply)
+    fun onApply_isNullWhenApplyingSameColorOption_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
+        val onApply = collectLastValue(underTest.onApply)
 
-            // Select a color option to preview
-            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
-                ?.get(1)
-                ?.onClick
-                ?.invoke()
-            // Apply the selection
-            val job = testScope.launch { onApply()?.invoke() }
+        // Select a color option that is already applied
+        getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)?.onClick?.invoke()
+        // Apply the selection
+        assertThat(onApply()).isNull()
+    }
 
-            assertThat(job.isActive).isTrue()
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun onApply_isNotNullWhenApplyingStyle_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
+        val onApply = collectLastValue(underTest.onApply)
 
-            colorUpdateViewModel.updateColors()
+        // Select a color option that is already applied
+        getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)?.onClick?.invoke()
+        // Select a style that is new
+        underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+        // Apply the selection
+        assertThat(onApply()).isNotNull()
+    }
 
-            assertThat(job.isActive).isFalse()
-        }
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun onApply_suspendsUntilColorUpdate_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
+        val onApply = collectLastValue(underTest.onApply)
+
+        // Select a color option to preview
+        getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(1)?.onClick?.invoke()
+        // Apply the selection
+        val job = testScope.launch { onApply()?.invoke() }
+
+        assertThat(job.isActive).isTrue()
+
+        colorUpdateViewModel.updateColors()
+
+        assertThat(job.isActive).isFalse()
+    }
 
     @Test
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_suspendsUntilTimeout() =
-        testScope.runTest {
-            repository.setOptions(4, 4, ColorType.WALLPAPER_COLOR, 0)
-            val colorTypes = collectLastValue(underTest.colorTypeTabs)
-            val colorOptions = collectLastValue(underTest.colorOptions)
-            val onApply = collectLastValue(underTest.onApply)
+    fun onApply_suspendsUntilTimeout() = testScope.runTest {
+        repository.setOptions(4, 4, ColorType.WALLPAPER_COLOR, 0)
+        val colorTypes = collectLastValue(underTest.colorTypeTabs)
+        val colorOptions = collectLastValue(underTest.colorOptions)
+        val onApply = collectLastValue(underTest.onApply)
 
-            // Select "Wallpaper colors" tab
-            colorTypes()?.get(0)?.onClick?.invoke()
-            // Select a color option to preview
-            selectColorOption(colorOptions(), 1)
-            // Apply the selected color option
-            val job = testScope.launch { onApply()?.invoke() }
+        // Select "Wallpaper colors" tab
+        colorTypes()?.get(0)?.onClick?.invoke()
+        // Select a color option to preview
+        selectColorOption(colorOptions(), 1)
+        // Apply the selected color option
+        val job = testScope.launch { onApply()?.invoke() }
 
-            assertThat(job.isActive).isTrue()
+        assertThat(job.isActive).isTrue()
 
-            advanceTimeBy(ColorPickerViewModel.COLOR_UPDATE_TIMEOUT_MILLIS)
-            runCurrent()
+        advanceTimeBy(ColorPickerViewModel.COLOR_UPDATE_TIMEOUT_MILLIS)
+        runCurrent()
 
-            assertThat(job.isActive).isFalse()
-        }
+        assertThat(job.isActive).isFalse()
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_suspendsUntilTimeout_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-            val onApply = collectLastValue(underTest.onApply)
+    fun onApply_suspendsUntilTimeout_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
+        val onApply = collectLastValue(underTest.onApply)
 
-            // Select a color option to preview
-            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
-                ?.get(1)
-                ?.onClick
-                ?.invoke()
-            // Apply the selection
-            val job = testScope.launch { onApply()?.invoke() }
+        // Select a color option to preview
+        getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(1)?.onClick?.invoke()
+        // Apply the selection
+        val job = testScope.launch { onApply()?.invoke() }
 
-            assertThat(job.isActive).isTrue()
+        assertThat(job.isActive).isTrue()
 
-            advanceTimeBy(ColorPickerViewModel.COLOR_UPDATE_TIMEOUT_MILLIS)
-            runCurrent()
+        advanceTimeBy(ColorPickerViewModel.COLOR_UPDATE_TIMEOUT_MILLIS)
+        runCurrent()
 
-            assertThat(job.isActive).isFalse()
-        }
+        assertThat(job.isActive).isFalse()
+    }
 
     @Test
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_wallpaperColor_shouldLogColor() =
-        testScope.runTest {
-            repository.setOptions(
-                listOf(
-                    repository.buildWallpaperOption(
-                        ColorProviderUtil.COLOR_SOURCE_HOME,
-                        ThemeStyle.EXPRESSIVE,
-                        121212,
-                    )
-                ),
-                listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
-                ColorType.PRESET_COLOR,
-                0,
-            )
+    fun onApply_wallpaperColor_shouldLogColor() = testScope.runTest {
+        repository.setOptions(
+            listOf(
+                repository.buildWallpaperOption(
+                    ColorProviderUtil.COLOR_SOURCE_HOME,
+                    ThemeStyle.EXPRESSIVE,
+                    121212,
+                )
+            ),
+            listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
+            ColorType.PRESET_COLOR,
+            0,
+        )
 
-            val colorTypes = collectLastValue(underTest.colorTypeTabs)
-            val colorOptions = collectLastValue(underTest.colorOptions)
+        val colorTypes = collectLastValue(underTest.colorTypeTabs)
+        val colorOptions = collectLastValue(underTest.colorOptions)
 
-            // Select "Wallpaper colors" tab
-            colorTypes()?.get(0)?.onClick?.invoke()
-            // Select a color option to preview
-            selectColorOption(colorOptions(), 0)
-            // Apply the selected color option
-            applySelection()
+        // Select "Wallpaper colors" tab
+        colorTypes()?.get(0)?.onClick?.invoke()
+        // Select a color option to preview
+        selectColorOption(colorOptions(), 0)
+        // Apply the selected color option
+        applySelection()
 
-            assertThat(logger.themeColorSource)
-                .isEqualTo(StyleEnums.COLOR_SOURCE_HOME_SCREEN_WALLPAPER)
-            assertThat(logger.themeColorStyle)
-                .isEqualTo(ThemeStyle.toString(ThemeStyle.EXPRESSIVE).hashCode())
-            assertThat(logger.themeSeedColor).isEqualTo(121212)
-        }
+        assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_HOME_SCREEN_WALLPAPER)
+        assertThat(logger.themeColorStyle)
+            .isEqualTo(ThemeStyle.toString(ThemeStyle.EXPRESSIVE).hashCode())
+        assertThat(logger.themeSeedColor).isEqualTo(121212)
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_wallpaperColor_shouldLogSelection_colorPickerUpdate() =
-        testScope.runTest {
-            repository.setOptions(
-                listOf(
-                    repository.buildWallpaperOption(
-                        ColorProviderUtil.COLOR_SOURCE_HOME,
-                        ThemeStyle.EXPRESSIVE,
-                        121212,
-                    )
-                ),
-                listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
-                ColorType.PRESET_COLOR,
-                0,
-            )
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
+    fun onApply_wallpaperColor_shouldLogSelection_colorPickerUpdate() = testScope.runTest {
+        repository.setOptions(
+            listOf(
+                repository.buildWallpaperOption(
+                    ColorProviderUtil.COLOR_SOURCE_HOME,
+                    ThemeStyle.EXPRESSIVE,
+                    121212,
+                )
+            ),
+            listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
+            ColorType.PRESET_COLOR,
+            0,
+        )
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
 
-            // Select a color option to preview
-            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
-                ?.get(0)
-                ?.onClick
-                ?.invoke()
-            // Apply the selection
-            applySelection()
+        // Select a color option to preview
+        getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)?.onClick?.invoke()
+        // Apply the selection
+        applySelection()
 
-            assertThat(logger.themeColorSource)
-                .isEqualTo(StyleEnums.COLOR_SOURCE_HOME_SCREEN_WALLPAPER)
-            assertThat(logger.themeColorStyle)
-                .isEqualTo(ThemeStyle.toString(ThemeStyle.EXPRESSIVE).hashCode())
-            assertThat(logger.themeSeedColor).isEqualTo(121212)
-        }
+        assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_HOME_SCREEN_WALLPAPER)
+        assertThat(logger.themeColorStyle)
+            .isEqualTo(ThemeStyle.toString(ThemeStyle.EXPRESSIVE).hashCode())
+        assertThat(logger.themeSeedColor).isEqualTo(121212)
+    }
 
     @Test
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_presetColor_shouldLogColor() =
-        testScope.runTest {
-            repository.setOptions(
-                listOf(
-                    repository.buildWallpaperOption(
-                        ColorProviderUtil.COLOR_SOURCE_LOCK,
-                        ThemeStyle.EXPRESSIVE,
-                        121212,
-                    )
-                ),
-                listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
-                ColorType.WALLPAPER_COLOR,
-                0,
-            )
+    fun onApply_presetColor_shouldLogColor() = testScope.runTest {
+        repository.setOptions(
+            listOf(
+                repository.buildWallpaperOption(
+                    ColorProviderUtil.COLOR_SOURCE_LOCK,
+                    ThemeStyle.EXPRESSIVE,
+                    121212,
+                )
+            ),
+            listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
+            ColorType.WALLPAPER_COLOR,
+            0,
+        )
 
-            val colorTypes = collectLastValue(underTest.colorTypeTabs)
-            val colorOptions = collectLastValue(underTest.colorOptions)
+        val colorTypes = collectLastValue(underTest.colorTypeTabs)
+        val colorOptions = collectLastValue(underTest.colorOptions)
 
-            // Select "Wallpaper colors" tab
-            colorTypes()?.get(1)?.onClick?.invoke()
-            // Select a color option to preview
-            selectColorOption(colorOptions(), 0)
-            // Apply the selected color option
-            applySelection()
+        // Select "Wallpaper colors" tab
+        colorTypes()?.get(1)?.onClick?.invoke()
+        // Select a color option to preview
+        selectColorOption(colorOptions(), 0)
+        // Apply the selected color option
+        applySelection()
 
-            assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_PRESET_COLOR)
-            assertThat(logger.themeColorStyle)
-                .isEqualTo(ThemeStyle.toString(ThemeStyle.FRUIT_SALAD).hashCode())
-            assertThat(logger.themeSeedColor).isEqualTo(-54321)
-        }
-
-    @Test
-    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_presetColor_shouldLogSelection_colorPickerUpdate() =
-        testScope.runTest {
-            repository.setOptions(
-                listOf(
-                    repository.buildWallpaperOption(
-                        ColorProviderUtil.COLOR_SOURCE_HOME,
-                        ThemeStyle.EXPRESSIVE,
-                        121212,
-                    )
-                ),
-                listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
-                ColorType.WALLPAPER_COLOR,
-                0,
-            )
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-
-            // Select a color option to preview
-            getColorOptionsOfType(colorOptions(), ColorType.PRESET_COLOR)?.get(0)?.onClick?.invoke()
-            // Apply the selection
-            applySelection()
-
-            assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_PRESET_COLOR)
-            assertThat(logger.themeColorStyle)
-                .isEqualTo(ThemeStyle.toString(ThemeStyle.FRUIT_SALAD).hashCode())
-            assertThat(logger.themeSeedColor).isEqualTo(-54321)
-        }
+        assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_PRESET_COLOR)
+        assertThat(logger.themeColorStyle)
+            .isEqualTo(ThemeStyle.toString(ThemeStyle.FRUIT_SALAD).hashCode())
+        assertThat(logger.themeSeedColor).isEqualTo(-54321)
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_style_shouldLogSelection_colorPickerUpdate() =
-        testScope.runTest {
-            repository.setOptions(
-                listOf(
-                    repository.buildWallpaperOption(
-                        ColorProviderUtil.COLOR_SOURCE_HOME,
-                        ThemeStyle.EXPRESSIVE,
-                        121212,
-                    )
-                ),
-                listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
-                ColorType.WALLPAPER_COLOR,
-                0,
-            )
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
+    fun onApply_presetColor_shouldLogSelection_colorPickerUpdate() = testScope.runTest {
+        repository.setOptions(
+            listOf(
+                repository.buildWallpaperOption(
+                    ColorProviderUtil.COLOR_SOURCE_HOME,
+                    ThemeStyle.EXPRESSIVE,
+                    121212,
+                )
+            ),
+            listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
+            ColorType.WALLPAPER_COLOR,
+            0,
+        )
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
 
-            // Select a color option that is already applied
-            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
-                ?.get(0)
-                ?.onClick
-                ?.invoke()
-            // Select a new style
-            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
-            // Apply the selection
-            applySelection()
+        // Select a color option to preview
+        getColorOptionsOfType(colorOptions(), ColorType.PRESET_COLOR)?.get(0)?.onClick?.invoke()
+        // Apply the selection
+        applySelection()
 
-            assertThat(logger.themeColorSource)
-                .isEqualTo(StyleEnums.COLOR_SOURCE_HOME_SCREEN_WALLPAPER)
-            assertThat(logger.themeColorStyle)
-                .isEqualTo(ThemeStyle.toString(ThemeStyle.VIBRANT).hashCode())
-            assertThat(logger.themeSeedColor).isEqualTo(121212)
-        }
+        assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_PRESET_COLOR)
+        assertThat(logger.themeColorStyle)
+            .isEqualTo(ThemeStyle.toString(ThemeStyle.FRUIT_SALAD).hashCode())
+        assertThat(logger.themeSeedColor).isEqualTo(-54321)
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_seedAndStyle_shouldLogSelection_colorPickerUpdate() =
-        testScope.runTest {
-            repository.setOptions(
-                listOf(
-                    repository.buildWallpaperOption(
-                        ColorProviderUtil.COLOR_SOURCE_HOME,
-                        ThemeStyle.EXPRESSIVE,
-                        121212,
-                    )
-                ),
-                listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
-                ColorType.WALLPAPER_COLOR,
-                0,
-            )
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
+    fun onApply_style_shouldLogSelection_colorPickerUpdate() = testScope.runTest {
+        repository.setOptions(
+            listOf(
+                repository.buildWallpaperOption(
+                    ColorProviderUtil.COLOR_SOURCE_HOME,
+                    ThemeStyle.EXPRESSIVE,
+                    121212,
+                )
+            ),
+            listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
+            ColorType.WALLPAPER_COLOR,
+            0,
+        )
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
 
-            // Select a color option to preview
-            getColorOptionsOfType(colorOptions(), ColorType.PRESET_COLOR)?.get(0)?.onClick?.invoke()
-            // Select a new style
-            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
-            // Apply the selection
-            applySelection()
+        // Select a color option that is already applied
+        getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)?.onClick?.invoke()
+        // Select a new style
+        underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+        // Apply the selection
+        applySelection()
 
-            assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_PRESET_COLOR)
-            assertThat(logger.themeColorStyle)
-                .isEqualTo(ThemeStyle.toString(ThemeStyle.VIBRANT).hashCode())
-            assertThat(logger.themeSeedColor).isEqualTo(-54321)
-        }
+        assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_HOME_SCREEN_WALLPAPER)
+        assertThat(logger.themeColorStyle)
+            .isEqualTo(ThemeStyle.toString(ThemeStyle.VIBRANT).hashCode())
+        assertThat(logger.themeSeedColor).isEqualTo(121212)
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun onApply_seedAndStyle_shouldLogSelection_colorPickerUpdate() = testScope.runTest {
+        repository.setOptions(
+            listOf(
+                repository.buildWallpaperOption(
+                    ColorProviderUtil.COLOR_SOURCE_HOME,
+                    ThemeStyle.EXPRESSIVE,
+                    121212,
+                )
+            ),
+            listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
+            ColorType.WALLPAPER_COLOR,
+            0,
+        )
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
+
+        // Select a color option to preview
+        getColorOptionsOfType(colorOptions(), ColorType.PRESET_COLOR)?.get(0)?.onClick?.invoke()
+        // Select a new style
+        underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+        // Apply the selection
+        applySelection()
+
+        assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_PRESET_COLOR)
+        assertThat(logger.themeColorStyle)
+            .isEqualTo(ThemeStyle.toString(ThemeStyle.VIBRANT).hashCode())
+        assertThat(logger.themeSeedColor).isEqualTo(-54321)
+    }
 
     @Test
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_failure_shouldNotLogColor() =
-        testScope.runTest {
-            repository.setOptions(
-                listOf(
-                    repository.buildWallpaperOption(
-                        ColorProviderUtil.COLOR_SOURCE_LOCK,
-                        ThemeStyle.EXPRESSIVE,
-                        121212,
-                    )
-                ),
-                listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
-                ColorType.PRESET_COLOR,
-                0,
-            )
+    fun onApply_failure_shouldNotLogColor() = testScope.runTest {
+        repository.setOptions(
+            listOf(
+                repository.buildWallpaperOption(
+                    ColorProviderUtil.COLOR_SOURCE_LOCK,
+                    ThemeStyle.EXPRESSIVE,
+                    121212,
+                )
+            ),
+            listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
+            ColorType.PRESET_COLOR,
+            0,
+        )
 
-            val colorTypes = collectLastValue(underTest.colorTypeTabs)
-            val colorOptions = collectLastValue(underTest.colorOptions)
+        val colorTypes = collectLastValue(underTest.colorTypeTabs)
+        val colorOptions = collectLastValue(underTest.colorOptions)
 
-            repository.applySuccess = false
-            // Select "Wallpaper colors" tab
-            colorTypes()?.get(0)?.onClick?.invoke()
-            // Select a color option to preview
-            selectColorOption(colorOptions(), 0)
-            // Apply the selected color option
-            applySelection()
+        repository.applySuccess = false
+        // Select "Wallpaper colors" tab
+        colorTypes()?.get(0)?.onClick?.invoke()
+        // Select a color option to preview
+        selectColorOption(colorOptions(), 0)
+        // Apply the selected color option
+        applySelection()
 
-            assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_UNSPECIFIED)
-            assertThat(logger.themeColorStyle).isEqualTo(-1)
-            assertThat(logger.themeSeedColor).isEqualTo(-1)
-        }
+        assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_UNSPECIFIED)
+        assertThat(logger.themeColorStyle).isEqualTo(-1)
+        assertThat(logger.themeSeedColor).isEqualTo(-1)
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun onApply_failure_shouldNotLogSelection_colorPickerUpdate() =
-        testScope.runTest {
-            repository.setOptions(
-                listOf(
-                    repository.buildWallpaperOption(
-                        ColorProviderUtil.COLOR_SOURCE_HOME,
-                        ThemeStyle.EXPRESSIVE,
-                        121212,
-                    )
-                ),
-                listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
-                ColorType.PRESET_COLOR,
-                0,
-            )
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
+    fun onApply_failure_shouldNotLogSelection_colorPickerUpdate() = testScope.runTest {
+        repository.setOptions(
+            listOf(
+                repository.buildWallpaperOption(
+                    ColorProviderUtil.COLOR_SOURCE_HOME,
+                    ThemeStyle.EXPRESSIVE,
+                    121212,
+                )
+            ),
+            listOf(repository.buildPresetOption(ThemeStyle.FRUIT_SALAD, -54321)),
+            ColorType.PRESET_COLOR,
+            0,
+        )
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
 
-            repository.applySuccess = false
-            // Select a color option to preview
-            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
-                ?.get(0)
-                ?.onClick
-                ?.invoke()
-            // Apply the selected color option
-            applySelection()
+        repository.applySuccess = false
+        // Select a color option to preview
+        getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)?.onClick?.invoke()
+        // Apply the selected color option
+        applySelection()
 
-            assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_UNSPECIFIED)
-            assertThat(logger.themeColorStyle).isEqualTo(-1)
-            assertThat(logger.themeSeedColor).isEqualTo(-1)
-        }
+        assertThat(logger.themeColorSource).isEqualTo(StyleEnums.COLOR_SOURCE_UNSPECIFIED)
+        assertThat(logger.themeColorStyle).isEqualTo(-1)
+        assertThat(logger.themeSeedColor).isEqualTo(-1)
+    }
 
     @Test
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun selectColorOption() =
-        testScope.runTest {
-            repository.setOptions(4, 4, ColorType.WALLPAPER_COLOR, 0)
-            val colorTypes = collectLastValue(underTest.colorTypeTabs)
-            val colorOptions = collectLastValue(underTest.colorOptions)
+    fun selectColorOption() = testScope.runTest {
+        repository.setOptions(4, 4, ColorType.WALLPAPER_COLOR, 0)
+        val colorTypes = collectLastValue(underTest.colorTypeTabs)
+        val colorOptions = collectLastValue(underTest.colorOptions)
 
-            // Initially, the wallpaper color tab should be selected
-            assertPickerUiState(
-                colorTypes = colorTypes(),
-                colorOptions = colorOptions(),
-                selectedColorTypeText = "Wallpaper colors",
-                selectedColorOptionIndex = 0,
-            )
+        // Initially, the wallpaper color tab should be selected
+        assertPickerUiState(
+            colorTypes = colorTypes(),
+            colorOptions = colorOptions(),
+            selectedColorTypeText = "Wallpaper colors",
+            selectedColorOptionIndex = 0,
+        )
 
-            // Select "Basic colors" tab
-            colorTypes()?.get(1)?.onClick?.invoke()
-            assertPickerUiState(
-                colorTypes = colorTypes(),
-                colorOptions = colorOptions(),
-                selectedColorTypeText = "Basic colors",
-                selectedColorOptionIndex = -1,
-            )
+        // Select "Basic colors" tab
+        colorTypes()?.get(1)?.onClick?.invoke()
+        assertPickerUiState(
+            colorTypes = colorTypes(),
+            colorOptions = colorOptions(),
+            selectedColorTypeText = "Basic colors",
+            selectedColorOptionIndex = -1,
+        )
 
-            // Select a color option
-            selectColorOption(colorOptions(), 2)
+        // Select a color option
+        selectColorOption(colorOptions(), 2)
 
-            // Check original option is no longer selected
-            colorTypes()?.get(0)?.onClick?.invoke()
-            assertPickerUiState(
-                colorTypes = colorTypes(),
-                colorOptions = colorOptions(),
-                selectedColorTypeText = "Wallpaper colors",
-                selectedColorOptionIndex = -1,
-            )
+        // Check original option is no longer selected
+        colorTypes()?.get(0)?.onClick?.invoke()
+        assertPickerUiState(
+            colorTypes = colorTypes(),
+            colorOptions = colorOptions(),
+            selectedColorTypeText = "Wallpaper colors",
+            selectedColorOptionIndex = -1,
+        )
 
-            // Check new option is selected
-            colorTypes()?.get(1)?.onClick?.invoke()
-            assertPickerUiState(
-                colorTypes = colorTypes(),
-                colorOptions = colorOptions(),
-                selectedColorTypeText = "Basic colors",
-                selectedColorOptionIndex = 2,
-            )
-        }
-
-    @Test
-    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun selectSeedAndStyle_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-            val previewingStyle = collectLastValue(underTest.previewingStyle)
-            val previewingColorOptionKey = collectPreviewingColorOptionKey()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
-            val getInitialOption: () -> ColorOptionViewModel? = {
-                getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)
-            }
-            assertThat(previewingColorOptionKey()).isEqualTo(getInitialOption()?.key)
-
-            // Select a new color option
-            val getNewOption: () -> ColorOptionViewModel? = {
-                getColorOptionsOfType(colorOptions(), ColorType.PRESET_COLOR)?.get(0)
-            }
-            getNewOption()?.onClick?.invoke()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.EXPRESSIVE)
-            // Select a new style
-            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
-
-            assertThat(previewingColorOptionKey()).isEqualTo(getNewOption()?.key)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-        }
+        // Check new option is selected
+        colorTypes()?.get(1)?.onClick?.invoke()
+        assertPickerUiState(
+            colorTypes = colorTypes(),
+            colorOptions = colorOptions(),
+            selectedColorTypeText = "Basic colors",
+            selectedColorOptionIndex = 2,
+        )
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun confirmAndCancelStyleOptionSelection_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val previewingStyle = collectLastValue(underTest.previewingStyle)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
-
-            // Select a new style
-            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            // Confirm style selection
-            underTest.confirmStyleOptionSelection()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            // Select a new style
-            underTest.onStyleOptionClick(ThemeStyle.SPRITZ)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.SPRITZ)
-
-            // Cancel style selection
-            underTest.cancelStyleOptionSelection()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            // Reset style selection
-            underTest.resetStyleOptionSelection()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+    fun selectSeedAndStyle_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
+        val previewingStyle = collectLastValue(underTest.previewingStyle)
+        val previewingColorOptionKey = collectPreviewingColorOptionKey()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+        val getInitialOption: () -> ColorOptionViewModel? = {
+            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)
         }
+        assertThat(previewingColorOptionKey()).isEqualTo(getInitialOption()?.key)
+
+        // Select a new color option
+        val getNewOption: () -> ColorOptionViewModel? = {
+            getColorOptionsOfType(colorOptions(), ColorType.PRESET_COLOR)?.get(0)
+        }
+        getNewOption()?.onClick?.invoke()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.EXPRESSIVE)
+        // Select a new style
+        underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+
+        assertThat(previewingColorOptionKey()).isEqualTo(getNewOption()?.key)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun doubleConfirmStyleOptionSelection_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val previewingStyle = collectLastValue(underTest.previewingStyle)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+    fun confirmAndCancelStyleOptionSelection_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val previewingStyle = collectLastValue(underTest.previewingStyle)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
 
-            // Select a new style
-            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+        // Select a new style
+        underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
 
-            // Confirm style selection
-            underTest.confirmStyleOptionSelection()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+        // Confirm style selection
+        underTest.confirmStyleOptionSelection()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
 
-            // Confirm style selection again without selecting new style
-            underTest.confirmStyleOptionSelection()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-        }
+        // Select a new style
+        underTest.onStyleOptionClick(ThemeStyle.SPRITZ)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.SPRITZ)
 
-    @Test
-    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun applyAndResetStyleOptionSelection_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val previewingStyle = collectLastValue(underTest.previewingStyle)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+        // Cancel style selection
+        underTest.cancelStyleOptionSelection()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
 
-            // Select a new style
-            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            // Confirm style selection
-            underTest.confirmStyleOptionSelection()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            // Apply style selection
-            applySelection()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            // Select a new style
-            underTest.onStyleOptionClick(ThemeStyle.SPRITZ)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.SPRITZ)
-
-            // Reset style selection
-            underTest.resetStyleOptionSelection()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-        }
+        // Reset style selection
+        underTest.resetStyleOptionSelection()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun resetPreview_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-            val previewingStyle = collectLastValue(underTest.previewingStyle)
-            val previewingColorOptionKey = collectPreviewingColorOptionKey()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
-            val getInitialOption: () -> ColorOptionViewModel? = {
-                getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)
-            }
-            assertThat(previewingColorOptionKey()).isEqualTo(getInitialOption()?.key)
+    fun doubleConfirmStyleOptionSelection_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val previewingStyle = collectLastValue(underTest.previewingStyle)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
 
-            // Select a new color option
-            val getNewOption: () -> ColorOptionViewModel? = {
-                getColorOptionsOfType(colorOptions(), ColorType.PRESET_COLOR)?.get(0)
-            }
-            getNewOption()?.onClick?.invoke()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.EXPRESSIVE)
-            // Select a new style
-            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
-            // Confirm style selection
-            underTest.confirmStyleOptionSelection()
+        // Select a new style
+        underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
 
-            assertThat(previewingColorOptionKey()).isEqualTo(getNewOption()?.key)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+        // Confirm style selection
+        underTest.confirmStyleOptionSelection()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
 
-            // Reset preview
-            underTest.resetPreview()
-
-            assertThat(previewingColorOptionKey()).isEqualTo(getInitialOption()?.key)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
-        }
+        // Confirm style selection again without selecting new style
+        underTest.confirmStyleOptionSelection()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun freeformPicker_preview_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
-            val tempOverridingColorOption = collectLastValue(underTest.tempOverridingColorOption)
-            assertThat(tempOverridingColorOption()).isNull()
+    fun applyAndResetStyleOptionSelection_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val previewingStyle = collectLastValue(underTest.previewingStyle)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
 
-            underTest.navigateToFreeformPicker()
-            // freeform picker color should match the previewing color
-            val expectedHue = ColorProviderUtil.colorIntToHue(1).toFloat()
-            assertThat(hueSliderPosition()).isEqualTo(expectedHue)
-            assertThat(tempOverridingColorOption()?.isEquivalent(hueToColorOption(expectedHue)))
-                .isTrue()
+        // Select a new style
+        underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
 
-            underTest.updateHue(50f)
-            assertThat(tempOverridingColorOption()?.isEquivalent(hueToColorOption(50f))).isTrue()
-        }
+        // Confirm style selection
+        underTest.confirmStyleOptionSelection()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
 
-    @Test
-    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun freeformPicker_preview_afterColorSelection_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-            val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
-            val tempOverridingColorOption = collectLastValue(underTest.tempOverridingColorOption)
+        // Apply style selection
+        applySelection()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
 
-            // Select the second wallpaper color option (seed color 2)
-            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
-                ?.get(1)
-                ?.onClick
-                ?.invoke()
+        // Select a new style
+        underTest.onStyleOptionClick(ThemeStyle.SPRITZ)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.SPRITZ)
 
-            underTest.navigateToFreeformPicker()
-
-            // Hue should match seed color 2
-            val expectedHue = ColorProviderUtil.colorIntToHue(2).toFloat()
-            assertThat(hueSliderPosition()).isEqualTo(expectedHue)
-            assertThat(tempOverridingColorOption()?.isEquivalent(hueToColorOption(expectedHue)))
-                .isTrue()
-        }
+        // Reset style selection
+        underTest.resetStyleOptionSelection()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun freeformPicker_previewStyle_afterColorSelection_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-            val previewingStyle = collectLastValue(underTest.previewingStyle)
-
-            // Select the second wallpaper color option (seed color 2) which has VIBRANT style
-            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
-                ?.get(1)
-                ?.onClick
-                ?.invoke()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            underTest.navigateToFreeformPicker()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            underTest.updateHue(50f)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            underTest.confirmFreeformColor()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+    fun resetPreview_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
+        val previewingStyle = collectLastValue(underTest.previewingStyle)
+        val previewingColorOptionKey = collectPreviewingColorOptionKey()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+        val getInitialOption: () -> ColorOptionViewModel? = {
+            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(0)
         }
+        assertThat(previewingColorOptionKey()).isEqualTo(getInitialOption()?.key)
+
+        // Select a new color option
+        val getNewOption: () -> ColorOptionViewModel? = {
+            getColorOptionsOfType(colorOptions(), ColorType.PRESET_COLOR)?.get(0)
+        }
+        getNewOption()?.onClick?.invoke()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.EXPRESSIVE)
+        // Select a new style
+        underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+        // Confirm style selection
+        underTest.confirmStyleOptionSelection()
+
+        assertThat(previewingColorOptionKey()).isEqualTo(getNewOption()?.key)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+        // Reset preview
+        underTest.resetPreview()
+
+        assertThat(previewingColorOptionKey()).isEqualTo(getInitialOption()?.key)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun freeformPicker_previewStyle_afterStyleSelection_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val previewingStyle = collectLastValue(underTest.previewingStyle)
+    fun freeformPicker_preview_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
+        val tempOverridingColorOption = collectLastValue(underTest.tempOverridingColorOption)
+        assertThat(tempOverridingColorOption()).isNull()
 
-            // Initially, style is TONAL_SPOT from the selected wallpaper option
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+        underTest.navigateToFreeformPicker()
+        // freeform picker color should match the previewing color
+        val expectedHue = ColorProviderUtil.colorIntToHue(1).toFloat()
+        assertThat(hueSliderPosition()).isEqualTo(expectedHue)
+        assertThat(tempOverridingColorOption()?.isEquivalent(hueToColorOption(expectedHue)))
+            .isTrue()
 
-            // Change style in Landing and then go to Freeform, it should follow.
-            underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            underTest.navigateToFreeformPicker()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            underTest.updateHue(50f)
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-
-            underTest.confirmFreeformColor()
-            assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
-        }
+        underTest.updateHue(50f)
+        assertThat(tempOverridingColorOption()?.isEquivalent(hueToColorOption(50f))).isTrue()
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun tempPreviewingColorOption_initialState_previewsSelectedOption() =
-        testScope.runTest {
-            val options = setupColorPickerUpdateTest()
-            val selectedOption = options[ColorType.WALLPAPER_COLOR]?.get(0)
+    fun freeformPicker_preview_afterColorSelection_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
+        val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
+        val tempOverridingColorOption = collectLastValue(underTest.tempOverridingColorOption)
 
-            val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
+        // Select the second wallpaper color option (seed color 2)
+        getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(1)?.onClick?.invoke()
 
-            // Initially, no overriding color, so it should preview the selected option
-            assertThat(tempPreviewingColorOption()?.isEquivalent(selectedOption)).isTrue()
-        }
+        underTest.navigateToFreeformPicker()
+
+        // Hue should match seed color 2
+        val expectedHue = ColorProviderUtil.colorIntToHue(2).toFloat()
+        assertThat(hueSliderPosition()).isEqualTo(expectedHue)
+        assertThat(tempOverridingColorOption()?.isEquivalent(hueToColorOption(expectedHue)))
+            .isTrue()
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun freeformPicker_previewStyle_afterColorSelection_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val colorOptions = collectLastValue(underTest.colorSeedOptions)
+        val previewingStyle = collectLastValue(underTest.previewingStyle)
+
+        // Select the second wallpaper color option (seed color 2) which has VIBRANT style
+        getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)?.get(1)?.onClick?.invoke()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+        underTest.navigateToFreeformPicker()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+        underTest.updateHue(50f)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+        underTest.confirmFreeformColor()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun freeformPicker_previewStyle_afterStyleSelection_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val previewingStyle = collectLastValue(underTest.previewingStyle)
+
+        // Initially, style is TONAL_SPOT from the selected wallpaper option
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+
+        // Change style in Landing and then go to Freeform, it should follow.
+        underTest.onStyleOptionClick(ThemeStyle.VIBRANT)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+        underTest.navigateToFreeformPicker()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+        underTest.updateHue(50f)
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+
+        underTest.confirmFreeformColor()
+        assertThat(previewingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun tempPreviewingColorOption_initialState_previewsSelectedOption() = testScope.runTest {
+        val options = setupColorPickerUpdateTest()
+        val selectedOption = options[ColorType.WALLPAPER_COLOR]?.get(0)
+
+        val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
+
+        // Initially, no overriding color, so it should preview the selected option
+        assertThat(tempPreviewingColorOption()?.isEquivalent(selectedOption)).isTrue()
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
@@ -858,163 +803,155 @@ class ColorPickerViewModelTest {
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun tempPreviewingColorOption_returnToLanding_previewsSelectedOption() =
-        testScope.runTest {
-            val options = setupColorPickerUpdateTest()
-            val selectedOption = options[ColorType.WALLPAPER_COLOR]?.get(0)
+    fun tempPreviewingColorOption_returnToLanding_previewsSelectedOption() = testScope.runTest {
+        val options = setupColorPickerUpdateTest()
+        val selectedOption = options[ColorType.WALLPAPER_COLOR]?.get(0)
 
-            val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
+        val tempPreviewingColorOption = collectLastValue(underTest.tempPreviewingColorOption)
 
-            underTest.navigateToFreeformPicker()
-            underTest.updateHue(50f)
+        underTest.navigateToFreeformPicker()
+        underTest.updateHue(50f)
 
-            // Change screen back to landing
-            underTest.navigateToLanding()
+        // Change screen back to landing
+        underTest.navigateToLanding()
 
-            // It should go back to previewing the selected option
-            assertThat(tempPreviewingColorOption()?.isEquivalent(selectedOption)).isTrue()
-        }
-
-    @Test
-    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun freeformPicker_confirmAndCancel_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
-            val expectedInitialHue = ColorProviderUtil.colorIntToHue(1).toFloat()
-            assertThat(hueSliderPosition()).isEqualTo(expectedInitialHue)
-
-            underTest.navigateToFreeformPicker()
-            underTest.updateHue(50f)
-            underTest.confirmFreeformColor()
-
-            assertThat(hueSliderPosition()).isEqualTo(50f)
-
-            underTest.navigateToFreeformPicker()
-            underTest.updateHue(90f)
-            underTest.cancelFreeformColor()
-
-            assertThat(hueSliderPosition()).isEqualTo(50f)
-        }
+        // It should go back to previewing the selected option
+        assertThat(tempPreviewingColorOption()?.isEquivalent(selectedOption)).isTrue()
+    }
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun freeformPicker_apply_colorPickerUpdate() =
-        testScope.runTest {
-            setupColorPickerUpdateTest()
-            val colorOptions = collectLastValue(underTest.colorSeedOptions)
-            val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
-            val selectedColorOption = collectLastValue(underTest.selectedColorOption)
-            val expectedInitialHue = ColorProviderUtil.colorIntToHue(1).toFloat()
-            assertThat(hueSliderPosition()).isEqualTo(expectedInitialHue)
+    fun freeformPicker_confirmAndCancel_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
+        val expectedInitialHue = ColorProviderUtil.colorIntToHue(1).toFloat()
+        assertThat(hueSliderPosition()).isEqualTo(expectedInitialHue)
 
-            underTest.navigateToFreeformPicker()
-            underTest.updateHue(50f)
-            underTest.confirmFreeformColor()
-            applySelection()
+        underTest.navigateToFreeformPicker()
+        underTest.updateHue(50f)
+        underTest.confirmFreeformColor()
 
-            assertThat(hueSliderPosition()).isEqualTo(50f)
-            assertThat(selectedColorOption()?.isEquivalent(hueToColorOption(50f))).isTrue()
-        }
+        assertThat(hueSliderPosition()).isEqualTo(50f)
+
+        underTest.navigateToFreeformPicker()
+        underTest.updateHue(90f)
+        underTest.cancelFreeformColor()
+
+        assertThat(hueSliderPosition()).isEqualTo(50f)
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun freeformPicker_apply_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val hueSliderPosition = collectLastValue(underTest.hueSliderPosition)
+        val selectedColorOption = collectLastValue(underTest.selectedColorOption)
+        val expectedInitialHue = ColorProviderUtil.colorIntToHue(1).toFloat()
+        assertThat(hueSliderPosition()).isEqualTo(expectedInitialHue)
+
+        underTest.navigateToFreeformPicker()
+        underTest.updateHue(50f)
+        underTest.confirmFreeformColor()
+        applySelection()
+
+        assertThat(hueSliderPosition()).isEqualTo(50f)
+        assertThat(selectedColorOption()?.isEquivalent(hueToColorOption(50f))).isTrue()
+    }
 
     @Test
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun previewingAndOverriding_initialState() =
-        testScope.runTest {
-            val wallpaperOptions = setupPreviewingTest()
+    fun previewingAndOverriding_initialState() = testScope.runTest {
+        val wallpaperOptions = setupPreviewingTest()
 
-            val overridingColorOption = collectLastValue(underTest.overridingColorOption)
-            val previewingColorOption = collectLastValue(underTest.previewingColorOption)
-            val overridingColorOptionIndex = collectLastValue(underTest.overridingColorOptionIndex)
-            val colorOptions = collectLastValue(underTest.colorOptions)
-            val onApply = collectLastValue(underTest.onApply)
+        val overridingColorOption = collectLastValue(underTest.overridingColorOption)
+        val previewingColorOption = collectLastValue(underTest.previewingColorOption)
+        val overridingColorOptionIndex = collectLastValue(underTest.overridingColorOptionIndex)
+        val colorOptions = collectLastValue(underTest.colorOptions)
+        val onApply = collectLastValue(underTest.onApply)
 
-            // Assert Initial state: no override, previewing the selected option.
-            assertThat(overridingColorOption()).isNull()
-            assertThat(previewingColorOption()?.isEquivalent(wallpaperOptions[0])).isTrue()
-            assertThat(overridingColorOptionIndex()).isEqualTo(0) // Default value.
-            assertThat(onApply()).isNull()
-            assertColorOptionUiState(colorOptions(), selectedColorOptionIndex = 0)
-        }
-
-    @Test
-    @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun previewingAndOverriding_previews() =
-        testScope.runTest {
-            val wallpaperOptions = setupPreviewingTest()
-
-            val overridingColorOption = collectLastValue(underTest.overridingColorOption)
-            val previewingColorOption = collectLastValue(underTest.previewingColorOption)
-            val overridingColorOptionIndex = collectLastValue(underTest.overridingColorOptionIndex)
-            val colorOptions = collectLastValue(underTest.colorOptions)
-            val onApply = collectLastValue(underTest.onApply)
-
-            // Act: User clicks a different option (index 1) to preview it.
-            selectColorOption(colorOptions(), 1)
-            runCurrent()
-
-            // Assert state after previewing: overriding option is set.
-            assertThat(overridingColorOption()?.isEquivalent(wallpaperOptions[1])).isTrue()
-            assertThat(previewingColorOption()?.isEquivalent(wallpaperOptions[1])).isTrue()
-            assertThat(overridingColorOptionIndex()).isEqualTo(1)
-            assertThat(onApply()).isNotNull()
-            assertColorOptionUiState(colorOptions(), selectedColorOptionIndex = 1)
-        }
+        // Assert Initial state: no override, previewing the selected option.
+        assertThat(overridingColorOption()).isNull()
+        assertThat(previewingColorOption()?.isEquivalent(wallpaperOptions[0])).isTrue()
+        assertThat(overridingColorOptionIndex()).isEqualTo(0) // Default value.
+        assertThat(onApply()).isNull()
+        assertColorOptionUiState(colorOptions(), selectedColorOptionIndex = 0)
+    }
 
     @Test
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun previewingAndOverriding_resets() =
-        testScope.runTest {
-            val wallpaperOptions = setupPreviewingTest()
+    fun previewingAndOverriding_previews() = testScope.runTest {
+        val wallpaperOptions = setupPreviewingTest()
 
-            val overridingColorOption = collectLastValue(underTest.overridingColorOption)
-            val previewingColorOption = collectLastValue(underTest.previewingColorOption)
-            val colorOptions = collectLastValue(underTest.colorOptions)
-            val onApply = collectLastValue(underTest.onApply)
+        val overridingColorOption = collectLastValue(underTest.overridingColorOption)
+        val previewingColorOption = collectLastValue(underTest.previewingColorOption)
+        val overridingColorOptionIndex = collectLastValue(underTest.overridingColorOptionIndex)
+        val colorOptions = collectLastValue(underTest.colorOptions)
+        val onApply = collectLastValue(underTest.onApply)
 
-            // Preview an option.
-            selectColorOption(colorOptions(), 1)
-            runCurrent()
+        // Act: User clicks a different option (index 1) to preview it.
+        selectColorOption(colorOptions(), 1)
+        runCurrent()
 
-            // Act: User resets the preview without applying.
-            underTest.resetPreview()
-            runCurrent()
-
-            // Assert state after reset: back to initial state, previewing the selected option.
-            assertThat(overridingColorOption()).isNull()
-            assertThat(previewingColorOption()?.isEquivalent(wallpaperOptions[0])).isTrue()
-            assertThat(onApply()).isNull()
-            assertColorOptionUiState(colorOptions(), selectedColorOptionIndex = 0)
-        }
+        // Assert state after previewing: overriding option is set.
+        assertThat(overridingColorOption()?.isEquivalent(wallpaperOptions[1])).isTrue()
+        assertThat(previewingColorOption()?.isEquivalent(wallpaperOptions[1])).isTrue()
+        assertThat(overridingColorOptionIndex()).isEqualTo(1)
+        assertThat(onApply()).isNotNull()
+        assertColorOptionUiState(colorOptions(), selectedColorOptionIndex = 1)
+    }
 
     @Test
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
-    fun previewingAndOverriding_applies() =
-        testScope.runTest {
-            val wallpaperOptions = setupPreviewingTest()
+    fun previewingAndOverriding_resets() = testScope.runTest {
+        val wallpaperOptions = setupPreviewingTest()
 
-            val overridingColorOption = collectLastValue(underTest.overridingColorOption)
-            val previewingColorOption = collectLastValue(underTest.previewingColorOption)
-            val colorOptions = collectLastValue(underTest.colorOptions)
-            val onApply = collectLastValue(underTest.onApply)
+        val overridingColorOption = collectLastValue(underTest.overridingColorOption)
+        val previewingColorOption = collectLastValue(underTest.previewingColorOption)
+        val colorOptions = collectLastValue(underTest.colorOptions)
+        val onApply = collectLastValue(underTest.onApply)
 
-            // Preview an option.
-            selectColorOption(colorOptions(), 1)
-            runCurrent()
+        // Preview an option.
+        selectColorOption(colorOptions(), 1)
+        runCurrent()
 
-            // Act: apply the previewed option.
-            applySelection()
-            runCurrent()
+        // Act: User resets the preview without applying.
+        underTest.resetPreview()
+        runCurrent()
 
-            // Assert state after apply: the new option is now the "selected" one.
-            // The overriding option is still set, but it's equivalent to the new selected one.
-            assertThat(overridingColorOption()?.isEquivalent(wallpaperOptions[1])).isTrue()
-            assertThat(previewingColorOption()?.isEquivalent(wallpaperOptions[1])).isTrue()
-            // onApply should now be null because the overriding and selected options are the same.
-            assertThat(onApply()).isNull()
-            // The UI should still show option 1 as selected.
-            assertColorOptionUiState(colorOptions(), selectedColorOptionIndex = 1)
-        }
+        // Assert state after reset: back to initial state, previewing the selected option.
+        assertThat(overridingColorOption()).isNull()
+        assertThat(previewingColorOption()?.isEquivalent(wallpaperOptions[0])).isTrue()
+        assertThat(onApply()).isNull()
+        assertColorOptionUiState(colorOptions(), selectedColorOptionIndex = 0)
+    }
+
+    @Test
+    @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun previewingAndOverriding_applies() = testScope.runTest {
+        val wallpaperOptions = setupPreviewingTest()
+
+        val overridingColorOption = collectLastValue(underTest.overridingColorOption)
+        val previewingColorOption = collectLastValue(underTest.previewingColorOption)
+        val colorOptions = collectLastValue(underTest.colorOptions)
+        val onApply = collectLastValue(underTest.onApply)
+
+        // Preview an option.
+        selectColorOption(colorOptions(), 1)
+        runCurrent()
+
+        // Act: apply the previewed option.
+        applySelection()
+        runCurrent()
+
+        // Assert state after apply: the new option is now the "selected" one.
+        // The overriding option is still set, but it's equivalent to the new selected one.
+        assertThat(overridingColorOption()?.isEquivalent(wallpaperOptions[1])).isTrue()
+        assertThat(previewingColorOption()?.isEquivalent(wallpaperOptions[1])).isTrue()
+        // onApply should now be null because the overriding and selected options are the same.
+        assertThat(onApply()).isNull()
+        // The UI should still show option 1 as selected.
+        assertColorOptionUiState(colorOptions(), selectedColorOptionIndex = 1)
+    }
 
     /** Simulates a user selecting the color option at the given index. */
     private fun TestScope.selectColorOption(
@@ -1022,8 +959,9 @@ class ColorPickerViewModelTest {
         index: Int,
     ) {
         val onClickedFlow = colorOptions?.get(index)?.onClicked
-        val onClickedLastValueOrNull: (() -> (() -> Unit)?)? =
-            onClickedFlow?.let { collectLastValue(it) }
+        val onClickedLastValueOrNull: (() -> (() -> Unit)?)? = onClickedFlow?.let {
+            collectLastValue(it)
+        }
         onClickedLastValueOrNull?.let { onClickedLastValue ->
             val onClickedOrNull: (() -> Unit)? = onClickedLastValue()
             onClickedOrNull?.invoke()

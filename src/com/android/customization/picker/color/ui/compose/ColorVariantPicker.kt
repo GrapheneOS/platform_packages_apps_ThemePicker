@@ -162,7 +162,11 @@ fun ColorVariantPicker(
                                     coroutineScope.launch { option.clickBounceAnimate() }
                                 },
                                 interactionSource = remember { MutableInteractionSource() },
-                                indication = ripple(focusRingShape = roundedCornerShape),
+                                indication =
+                                    ripple(
+                                        focusRingShape = roundedCornerShape,
+                                        enablePressIndication = false,
+                                    ),
                                 role = Role.RadioButton,
                             )
                             .semantics(mergeDescendants = true) {}

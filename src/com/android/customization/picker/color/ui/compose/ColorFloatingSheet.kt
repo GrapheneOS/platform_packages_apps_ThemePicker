@@ -560,7 +560,8 @@ fun SelectableColorSeedOption(
                         }
                     },
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(focusRingShape = roundedCornerShape),
+                    indication =
+                        ripple(focusRingShape = roundedCornerShape, enablePressIndication = false),
                 )
                 .semantics {
                     this.contentDescription = contentDescription

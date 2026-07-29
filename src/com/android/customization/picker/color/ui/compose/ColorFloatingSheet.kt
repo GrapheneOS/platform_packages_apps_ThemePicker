@@ -119,7 +119,8 @@ fun ColorFloatingSheet(
     val overridingStyle by
         colorPickerViewModel.overridingStyle.collectAsStateWithLifecycle(initialValue = null)
     val selectedHue by colorPickerViewModel.selectedHue.collectAsStateWithLifecycle()
-    val overridingHue by colorPickerViewModel.overridingHue.collectAsStateWithLifecycle()
+    val overridingHue by
+        colorPickerViewModel.overridingHue.collectAsStateWithLifecycle(initialValue = null)
     val currentScreen by colorPickerViewModel.currentScreen.collectAsStateWithLifecycle()
     val previewingColorOptionKey: String? by remember {
         derivedStateOf {

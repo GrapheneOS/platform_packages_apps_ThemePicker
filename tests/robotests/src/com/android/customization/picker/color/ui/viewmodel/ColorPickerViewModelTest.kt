@@ -856,6 +856,117 @@ class ColorPickerViewModelTest {
 
         assertThat(hueSliderPosition()).isEqualTo(50f)
         assertThat(selectedColorOption()?.isEquivalent(hueToColorOption(50f))).isTrue()
+        assertThat(repository.savedFreeformColorHue).isEqualTo(50f)
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun overridingHue_updatesOnConfirmAndCancel_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val overridingHue = collectLastValue(underTest.overridingHue)
+        assertThat(overridingHue()).isNull()
+
+        // Update and confirm hue
+        underTest.navigateToFreeformPicker()
+        underTest.updateHue(60f)
+        underTest.confirmFreeformColor()
+        assertThat(overridingHue()).isEqualTo(60f)
+        assertThat(repository.savedFreeformColorHue).isEqualTo(null)
+
+        // Update hue without confirming (tempOverridingHue should take precedence)
+        underTest.navigateToFreeformPicker()
+        underTest.updateHue(50f)
+        assertThat(overridingHue()).isEqualTo(50f)
+
+        // Cancel temp hue
+        underTest.cancelFreeformColor()
+        assertThat(overridingHue()).isEqualTo(60f)
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun overridingHue_resetsOnResetPreview_colorPickerUpdate() = testScope.runTest {
+        setupColorPickerUpdateTest()
+        val overridingHue = collectLastValue(underTest.overridingHue)
+        assertThat(overridingHue()).isNull()
+
+        underTest.navigateToFreeformPicker()
+        underTest.updateHue(70f)
+        underTest.confirmFreeformColor()
+        assertThat(overridingHue()).isEqualTo(70f)
+
+        underTest.resetPreview()
+        assertThat(overridingHue()).isNull()
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun getHueSliderPosition_whenOverridingHueIsNotNull_returnsOverridingHue() {
+        val position =
+            underTest.getHueSliderPosition(
+                selectedHue = 100f,
+                overridingHue = 200f,
+                selectedColorOption = null,
+                overridingColorOption = null,
+            )
+        assertThat(position).isEqualTo(200f)
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun getHueSliderPosition_whenOverridingHueIsNullAndFreeformSelected_returnsSelectedHue() {
+        val hue = 120f
+        val colorOption =
+            ColorProviderUtil.hueToColorOption(
+                context,
+                hue,
+                BaseFlags.get(context).isThemeServiceEnabled(),
+                BaseFlags.get(context).isColorPickerUpdateEnabled(),
+            )
+
+        val position =
+            underTest.getHueSliderPosition(
+                selectedHue = hue,
+                overridingHue = null,
+                selectedColorOption = colorOption,
+                overridingColorOption = null,
+            )
+        assertThat(position).isEqualTo(hue)
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun getHueSliderPosition_whenOverridingHueIsNullAndFreeformNotSelected_returnsColorSeedHue() {
+        val seedColor = 0xFF00FF // Magenta
+        val colorOption =
+            repository.buildWallpaperOption(
+                source = ColorProviderUtil.COLOR_SOURCE_HOME,
+                style = ThemeStyle.TONAL_SPOT,
+                seedColor = seedColor,
+            )
+        val expectedHue = ColorProviderUtil.colorIntToHue(seedColor).toFloat()
+
+        val position =
+            underTest.getHueSliderPosition(
+                selectedHue = 100f,
+                overridingHue = null,
+                selectedColorOption = colorOption,
+                overridingColorOption = null,
+            )
+        assertThat(position).isEqualTo(expectedHue)
+    }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun getHueSliderPosition_whenAllNull_returnsHueInitValue() {
+        val position =
+            underTest.getHueSliderPosition(
+                selectedHue = null,
+                overridingHue = null,
+                selectedColorOption = null,
+                overridingColorOption = null,
+            )
+        assertThat(position).isEqualTo(ColorPickerViewModel.HUE_INIT_VALUE)
     }
 
     @Test

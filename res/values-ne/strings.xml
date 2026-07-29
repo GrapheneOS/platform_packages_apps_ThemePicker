@@ -20,8 +20,7 @@
     <string name="app_name" msgid="1647136562008520313">"वालपेपर तथा शैली"</string>
     <string name="theme_title" msgid="2144932106319405101">"शैली"</string>
     <string name="clock_title" msgid="2126046720254613991">"घडी"</string>
-    <!-- no translation found for classic_clock_title (8269505353897926791) -->
-    <skip />
+    <string name="classic_clock_title" msgid="8269505353897926791">"क्लासिक घडी"</string>
     <string name="clock_description" msgid="3563839327378948">"कस्टम घडी छान्नु…"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"कुनै कस्टम घडी परिवर्तन गर्नुहोस्"</string>
     <string name="select_clock_action_description" msgid="5025888763471843648">"घडीको स्क्रिनको डिजाइनको विकल्प <xliff:g id="ID_1">%1$s</xliff:g>"</string>
@@ -56,6 +55,8 @@
     <string name="clock_style_update_toast" msgid="6933583129162805444">"शैली परिवर्तन गरी <xliff:g id="ID_1">%1$s</xliff:g> बनाइएको छ। अन्डू गर्न फेरि ट्याप गर्नुहोस्।"</string>
     <string name="clock_style_round" msgid="261319982647730366">"राउन्ड"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"सार्प"</string>
+    <!-- no translation found for custom_clocks_title (7059132790140697075) -->
+    <skip />
     <string name="grid_title" msgid="1688173478777254123">"एप ग्रिड"</string>
     <string name="shape_and_grid_title" msgid="9092477491363761054">"एपको आकार र लेआउट"</string>
     <string name="grid_layout" msgid="370175667652663686">"लेआउट"</string>
@@ -70,6 +71,8 @@
     <string name="app_names" msgid="708691253698583169">"नामहरू"</string>
     <string name="show_app_names" msgid="522703901790555973">"एपका नामहरू देखाउनुहोस्"</string>
     <string name="app_icons_style" msgid="993356162262531521">"शैली"</string>
+    <!-- no translation found for custom_icons_title (4854015211478536196) -->
+    <skip />
     <string name="apply_theme_btn" msgid="6293081192321303991">"लागू गर्नुहोस्"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"सम्पादन गर्न ट्याप गर्नुहोस्"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"अहिले कै वालपेपर राख्नुहोस्"</string>
@@ -199,6 +202,10 @@
     <string name="color_contrast_high_title" msgid="5554685752479470200">"उच्च"</string>
     <string name="keyguard_quick_affordance_two_selected_template" msgid="1757099194522296363">"<xliff:g id="FIRST">%1$s</xliff:g>, <xliff:g id="SECOND">%2$s</xliff:g>"</string>
     <string name="keyguard_quick_affordance_none_selected" msgid="8494127020144112003">"कुनै पनि होइन"</string>
+    <!-- no translation found for keyguard_quick_affordance_delete_dialog_confirm_button (1134693818850874838) -->
+    <skip />
+    <!-- no translation found for content_description_quick_affordance_delete_confirm_button (247672700437729529) -->
+    <skip />
     <string name="show_notifications_on_lock_screen" msgid="4157744243084646720">"लक स्क्रिनमा नोटिफिकेसनहरू देखाउनुहोस्"</string>
     <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"लक स्क्रिनमा देखाइने नोटिफिकेसनहरू"</string>
     <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"नोटिफिकेसन कसरी देखिन्छ र नोटिफिकेसनमा के के देखाउने भन्ने कुरा व्यवस्थापन गर्नुहोस्"</string>
@@ -226,8 +233,7 @@
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"घडीको स्क्रिनको अर्कै डिजाइन छनौट गर्न बायाँतिर स्वाइप गर्नुहोस्"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"घडीको स्क्रिनको अर्कै डिजाइन छनौट गर्न दायाँतिर स्वाइप गर्नुहोस्"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"घडीको स्क्रिनका कस्टम डिजाइनहरू"</string>
-    <!-- no translation found for custom_clocks_new_badge (348511244904094222) -->
-    <skip />
+    <string name="custom_clocks_new_badge" msgid="348511244904094222">"नयाँ सुविधा"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"वाचफेसको चौडाइ"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d देखि %3$d सम्मको दायरा"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"अफ गरिएको छ, %1$d, %2$d देखि %3$d सम्मको दायरा"</string>

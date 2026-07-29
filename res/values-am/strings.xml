@@ -20,8 +20,7 @@
     <string name="app_name" msgid="1647136562008520313">"ልጣፍ እና ቅጥ"</string>
     <string name="theme_title" msgid="2144932106319405101">"ቅጥ"</string>
     <string name="clock_title" msgid="2126046720254613991">"ሰዓት"</string>
-    <!-- no translation found for classic_clock_title (8269505353897926791) -->
-    <skip />
+    <string name="classic_clock_title" msgid="8269505353897926791">"የታወቀ ሰዓት"</string>
     <string name="clock_description" msgid="3563839327378948">"ብጁ ሰዓት ይምረጡ"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"ብጁ ሰዓትን ይለውጡ"</string>
     <string name="select_clock_action_description" msgid="5025888763471843648">"የሰዓት ፊት አማራጭ <xliff:g id="ID_1">%1$s</xliff:g>"</string>
@@ -56,6 +55,8 @@
     <string name="clock_style_update_toast" msgid="6933583129162805444">"ቅጥ ወደ <xliff:g id="ID_1">%1$s</xliff:g> ተለውጧል። ለመቀልበስ እንደገና መታ ያድርጉ።"</string>
     <string name="clock_style_round" msgid="261319982647730366">"ክብ"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"ሹል"</string>
+    <!-- no translation found for custom_clocks_title (7059132790140697075) -->
+    <skip />
     <string name="grid_title" msgid="1688173478777254123">"የመተግበሪያ ፍርግርግ"</string>
     <string name="shape_and_grid_title" msgid="9092477491363761054">"የመተግበሪያ ቅርጽ እና አቀማመጥ"</string>
     <string name="grid_layout" msgid="370175667652663686">"አቀማመጥ"</string>
@@ -70,6 +71,8 @@
     <string name="app_names" msgid="708691253698583169">"ስሞች"</string>
     <string name="show_app_names" msgid="522703901790555973">"የመተግበሪያ ስሞችን አሳይ"</string>
     <string name="app_icons_style" msgid="993356162262531521">"ቅጥ"</string>
+    <!-- no translation found for custom_icons_title (4854015211478536196) -->
+    <skip />
     <string name="apply_theme_btn" msgid="6293081192321303991">"ተግብር"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"ለማርትዕ መታ ያድርጉ"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"የአሁኑን ልጣፍ ያቆዩት"</string>
@@ -199,6 +202,10 @@
     <string name="color_contrast_high_title" msgid="5554685752479470200">"ከፍተኛ"</string>
     <string name="keyguard_quick_affordance_two_selected_template" msgid="1757099194522296363">"<xliff:g id="FIRST">%1$s</xliff:g>፣ <xliff:g id="SECOND">%2$s</xliff:g>"</string>
     <string name="keyguard_quick_affordance_none_selected" msgid="8494127020144112003">"ምንም"</string>
+    <!-- no translation found for keyguard_quick_affordance_delete_dialog_confirm_button (1134693818850874838) -->
+    <skip />
+    <!-- no translation found for content_description_quick_affordance_delete_confirm_button (247672700437729529) -->
+    <skip />
     <string name="show_notifications_on_lock_screen" msgid="4157744243084646720">"በማያ ገፅ ቁልፉ ላይ ማሳወቂያዎችን አሳይ"</string>
     <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"ማያ ገጽ ቁልፍ ላይ ማሳወቂያዎች"</string>
     <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"ማሳወቂያዎች የሚታዩበትን መንገድ እና ምን እንደሚታይ ያስተዳድሩ"</string>
@@ -226,8 +233,7 @@
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"የተለየ የሰዓት መልክ ለመምረጥ ወደ ግራ ያንሸራትቱ"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"የተለየ የሰዓት መልክ ለመምረጥ ወደ ቀኝ ያንሸራትቱ"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"ብጁ ሰዓቶች"</string>
-    <!-- no translation found for custom_clocks_new_badge (348511244904094222) -->
-    <skip />
+    <string name="custom_clocks_new_badge" msgid="348511244904094222">"አዲስ"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"የClock መልክ ስፋት"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d፣ ከ%2$d እስከ %3$d ክልል"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"ተሰናክሏል፣ %1$d፣ ከ%2$d እስከ %3$d ክልል"</string>

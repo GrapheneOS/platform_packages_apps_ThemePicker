@@ -20,8 +20,7 @@
     <string name="app_name" msgid="1647136562008520313">"വാൾപേപ്പറും സ്‌റ്റൈലും"</string>
     <string name="theme_title" msgid="2144932106319405101">"സ്‌റ്റൈൽ"</string>
     <string name="clock_title" msgid="2126046720254613991">"ക്ലോക്ക്"</string>
-    <!-- no translation found for classic_clock_title (8269505353897926791) -->
-    <skip />
+    <string name="classic_clock_title" msgid="8269505353897926791">"ക്ലാസിക് ക്ലോക്ക്"</string>
     <string name="clock_description" msgid="3563839327378948">"കസ്റ്റം ക്ലോക്ക് തിരഞ്ഞെടുക്കൂ"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"ഇഷ്‌ടാനുസൃത  ക്ലോക്ക് മാറ്റൂ"</string>
     <string name="select_clock_action_description" msgid="5025888763471843648">"ക്ലോക്ക് ഫെയ്‌സ് ഓപ്‌ഷൻ <xliff:g id="ID_1">%1$s</xliff:g>"</string>
@@ -56,6 +55,8 @@
     <string name="clock_style_update_toast" msgid="6933583129162805444">"സ്‌റ്റൈൽ <xliff:g id="ID_1">%1$s</xliff:g> എന്നതിലേക്ക് മാറ്റി. പഴയപടിയാക്കാൻ വീണ്ടും ടാപ്പ് ചെയ്യുക."</string>
     <string name="clock_style_round" msgid="261319982647730366">"റൗണ്ട്"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"ഷാർപ്പ്"</string>
+    <!-- no translation found for custom_clocks_title (7059132790140697075) -->
+    <skip />
     <string name="grid_title" msgid="1688173478777254123">"ആപ്പ് ഗ്രിഡ്"</string>
     <string name="shape_and_grid_title" msgid="9092477491363761054">"ആപ്പ് രൂപവും ലേഔട്ടും"</string>
     <string name="grid_layout" msgid="370175667652663686">"ലേഔട്ട്"</string>
@@ -70,6 +71,8 @@
     <string name="app_names" msgid="708691253698583169">"പേരുകൾ"</string>
     <string name="show_app_names" msgid="522703901790555973">"ആപ്പുകളുടെ പേരുകൾ കാണിക്കുക"</string>
     <string name="app_icons_style" msgid="993356162262531521">"സ്റ്റൈൽ"</string>
+    <!-- no translation found for custom_icons_title (4854015211478536196) -->
+    <skip />
     <string name="apply_theme_btn" msgid="6293081192321303991">"പ്രയോഗിക്കുക"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"എഡിറ്റ് ചെയ്യാൻ ടാപ്പ് ചെയ്യുക"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"നിലവിലെ വാൾപേപ്പർ നിലനിർത്തുക"</string>
@@ -199,6 +202,10 @@
     <string name="color_contrast_high_title" msgid="5554685752479470200">"കൂടുതൽ"</string>
     <string name="keyguard_quick_affordance_two_selected_template" msgid="1757099194522296363">"<xliff:g id="FIRST">%1$s</xliff:g>, <xliff:g id="SECOND">%2$s</xliff:g>"</string>
     <string name="keyguard_quick_affordance_none_selected" msgid="8494127020144112003">"ഒന്നുമില്ല"</string>
+    <!-- no translation found for keyguard_quick_affordance_delete_dialog_confirm_button (1134693818850874838) -->
+    <skip />
+    <!-- no translation found for content_description_quick_affordance_delete_confirm_button (247672700437729529) -->
+    <skip />
     <string name="show_notifications_on_lock_screen" msgid="4157744243084646720">"ലോക്ക് സ്ക്രീനിൽ അറിയിപ്പുകൾ കാണിക്കുക"</string>
     <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"ലോക്ക് സ്ക്രീനിലെ അറിയിപ്പുകൾ"</string>
     <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"അറിയിപ്പുകൾ ദൃശ്യമാകുന്ന രീതിയും കാണിക്കേണ്ടവയും മാനേജ് ചെയ്യുക"</string>
@@ -226,8 +233,7 @@
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"മറ്റൊരു ക്ലോക്ക് ഫേസ് തിരഞ്ഞെടുക്കാൻ ഇടതുഭാഗത്തേക്ക് സ്വൈപ്പ് ചെയ്യുക"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"മറ്റൊരു ക്ലോക്ക് ഫേസ് തിരഞ്ഞെടുക്കാൻ വലതുഭാഗത്തേക്ക് സ്വൈപ്പ് ചെയ്യുക"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"ഇഷ്‌ടാനുസൃത ക്ലോക്കുകൾ"</string>
-    <!-- no translation found for custom_clocks_new_badge (348511244904094222) -->
-    <skip />
+    <string name="custom_clocks_new_badge" msgid="348511244904094222">"പുതിയത്"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"ക്ലോക്ക് ഫെയ്‌സിന്റെ വീതി"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ശ്രേണി %2$d മുതൽ %3$d വരെ"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"പ്രവർത്തനരഹിതം, %1$d, ശ്രേണി %2$d മുതൽ %3$d വരെ"</string>

@@ -47,11 +47,11 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
+import kotlin.collections.emptyList
 import kotlin.collections.forEach
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -60,12 +60,15 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -197,32 +200,42 @@ constructor(
     private val _clockEditorNavigationRequest = MutableSharedFlow<Intent>()
     val clockEditorNavigationRequest: SharedFlow<Intent> = _clockEditorNavigationRequest
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val clockStyleOptions: StateFlow<List<OptionItemViewModel2<ClockStyleModel>>> =
-        clockPickerInteractor.allClocks
-            .mapLatest { allClocks ->
-                // Delay to avoid the case that the full list of clocks is not initiated.
-                delay(CLOCKS_EVENT_UPDATE_DELAY_MILLIS)
-
-                val (hasAxisConfig, noAxisConfig) =
-                    allClocks.partition { it.axisPresetConfig != null }
-
-                buildList {
-                    var index = 0
-                    val aiClockPresets =
-                        clockStyleViewUtil?.getPresetClockViewModels(
+    private val clockPresetsFlow: Flow<List<OptionItemViewModel2<ClockStyleModel>>> =
+        flow {
+                val presets =
+                    clockStyleViewUtil
+                        ?.getPresetClockViewModelsFlow(
                             context = context,
                             requestNavigation = { intent: Intent ->
                                 viewModelScope.launch { _clockEditorNavigationRequest.emit(intent) }
                             },
-                        ) ?: emptyList()
+                        )
+                        ?.firstOrNull() ?: emptyList()
+                emit(presets)
+            }
+            .onStart { emit(emptyList()) }
+            .catch { e -> emit(emptyList()) }
+            .flowOn(backgroundDispatcher)
+
+    val clockStyleOptions: StateFlow<List<OptionItemViewModel2<ClockStyleModel>>> =
+        combine(clockPickerInteractor.allClocks, clockPresetsFlow) { allClocks, aiClockPresets ->
+                val (hasAxisConfig, noAxisConfig) =
+                    allClocks.partition { it.axisPresetConfig != null }
+
+                buildList<OptionItemViewModel2<ClockStyleModel>> {
+                    var index = 0
 
                     val restrictedPresets = aiClockPresets.take(3)
                     restrictedPresets.forEach { presetOption ->
-                        val isSelectedFlow =
+                        val isSelectedFlow: StateFlow<Boolean> =
                             previewingClock
                                 .map { it.clockId == presetOption.key.value }
-                                .stateIn(viewModelScope)
+                                .stateIn(
+                                    scope = viewModelScope,
+                                    started = SharingStarted.Eagerly,
+                                    initialValue = false,
+                                )
+
                         add(
                             presetOption.copy(
                                 isSelected = isSelectedFlow,
@@ -233,7 +246,7 @@ constructor(
                     }
 
                     val customClockStyleThumbnail =
-                        clockStyleViewUtil.getClockEditorEntryPointOptionViewModel(context) {
+                        clockStyleViewUtil?.getClockEditorEntryPointOptionViewModel(context) {
                             intent: Intent ->
                             viewModelScope.launch { _clockEditorNavigationRequest.emit(intent) }
                         }
@@ -241,6 +254,7 @@ constructor(
                     if (customClockStyleThumbnail != null) {
                         add(customClockStyleThumbnail)
                     }
+
                     hasAxisConfig.forEach {
                         add(
                             it.toOption(
@@ -256,9 +270,6 @@ constructor(
                     }
                 }
             }
-            // makes sure that the operations above this statement are executed on I/O dispatcher
-            // while parallelism limits the number of threads this can run on which makes sure that
-            // the flows run sequentially
             .flowOn(backgroundDispatcher.limitedParallelism(1))
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 

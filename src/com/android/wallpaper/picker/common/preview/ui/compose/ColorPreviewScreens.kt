@@ -32,7 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -56,6 +58,7 @@ import com.android.wallpaper.picker.common.preview.ui.binder.BasePreviewBinder.M
 import com.android.wallpaper.picker.common.preview.ui.view.CustomizationSurfaceView
 import com.android.wallpaper.picker.common.preview.ui.viewmodel.WorkspacePreviewScreen
 import com.android.wallpaper.util.DisplayUtils
+import kotlinx.coroutines.launch
 
 /**
  * Displays the corresponding workspace screen based on the preview screen flow and enables UI color
@@ -109,8 +112,15 @@ fun ColorPreviewScreens(
     val previewingIsDarkMode: Boolean by
         darkModeViewModel.previewingIsDarkMode.collectAsStateWithLifecycle(initialValue = false)
 
+    val coroutineScope = rememberCoroutineScope()
+
+    var onInit by remember { mutableStateOf(true) }
     LaunchedEffect(previewingColorOption, previewingIsDarkMode, previewingStyle) {
-        optionsViewModel.restartPreviewLoopAnim()
+        // Skip default initial values
+        if (!onInit) {
+            optionsViewModel.restartPreviewLoopAnim()
+        }
+        onInit = false
     }
 
     PlatformTheme {
@@ -134,7 +144,11 @@ fun ColorPreviewScreens(
             Box(
                 modifier =
                     Modifier.fillMaxSize()
-                        .clickable(onClick = optionsViewModel::togglePausePreviewAnim)
+                        .clickable {
+                            coroutineScope.launch { optionsViewModel.togglePausePreviewAnim() }
+                        }
+                        // Accessibility action is currently handled by parent preview card view
+                        .clearAndSetSemantics { hideFromAccessibility() }
             ) {
                 // Render content in full screen, then scale down to fit preview
                 Layout(
@@ -142,7 +156,6 @@ fun ColorPreviewScreens(
                         Box(
                             modifier =
                                 Modifier.size(width = displayWidthDp, height = displayHeightDp)
-                                    .clearAndSetSemantics { hideFromAccessibility() }
                         ) {
                             // Do not animate surface view since setting alpha does not work, only
                             // set visibility

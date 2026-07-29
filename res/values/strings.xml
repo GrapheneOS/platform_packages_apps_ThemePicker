@@ -489,6 +489,22 @@
         <item>Pink</item>
     </string-array>
 
+    <!-- Part of a toast message to notify that the color picker preview animation is playing.
+    [CHAR LIMIT=NONE] -->
+    <string name="anim_playing">playing</string>
+    <!-- Part of a toast message to notify that the color picker preview animation is paused.
+    [CHAR LIMIT=NONE] -->
+    <string name="anim_paused">paused</string>
+    <!-- Part of a click action label for playing the animated color picker preview.
+    [CHAR LIMIT=NONE] -->
+    <string name="play_preview_anim">play preview</string>
+    <!-- Part of a click action label for pausing the animated color picker preview
+    [CHAR LIMIT=NONE] -->
+    <string name="pause_preview_anim">pause preview</string>
+    <!-- Toast message to notify that the color picker preview animation is either playing or
+    paused. The user can tap again to toggle the state. [CHAR LIMIT=NONE] -->
+    <string name="color_picker_preview_anim_toast">Preview is <xliff:g name="pause_state" example="paused">%1$s</xliff:g>. Tap again to toggle.</string>
+
     <!--
     Title for a customization picker section where the user can configure the system colors by
     selecting from a list of color options.

@@ -398,13 +398,17 @@ object ColorProviderUtil {
     ): ColorOption {
         return buildPresetColorSeedOption(
             title = context.getString(R.string.content_description_freeform_color_option),
-            colors = listOf(hueToColorInt(hue.toDouble())),
+            colors = hueToColorSeeds(hue),
             index = -1,
             style = DEFAULT_FREEFORM_COLOR_STYLE,
             type = ColorType.FREEFORM_COLOR,
             isUsingThemeService = isUsingThemeService,
             isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
         )
+    }
+
+    fun hueToColorSeeds(hue: Float): List<Int> {
+        return listOf(hueToColorInt(hue.toDouble()))
     }
 
     @ColorInt

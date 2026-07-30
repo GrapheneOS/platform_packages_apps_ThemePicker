@@ -20,8 +20,7 @@
     <string name="app_name" msgid="1647136562008520313">"வால்பேப்பரும் ஸ்டைலும்"</string>
     <string name="theme_title" msgid="2144932106319405101">"ஸ்டைல்"</string>
     <string name="clock_title" msgid="2126046720254613991">"கடிகாரம்"</string>
-    <!-- no translation found for classic_clock_title (8269505353897926791) -->
-    <skip />
+    <string name="classic_clock_title" msgid="8269505353897926791">"கிளாசிக் கிளாக்"</string>
     <string name="clock_description" msgid="3563839327378948">"பிரத்தியேகக் கடிகாரத்தைத் தேர்வுசெய்க"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"பிரத்தியேகக் கடிகாரத்தை மாற்றும்"</string>
     <string name="select_clock_action_description" msgid="5025888763471843648">"கடிகார முகப்புக்கான விருப்பம் <xliff:g id="ID_1">%1$s</xliff:g>"</string>
@@ -56,6 +55,8 @@
     <string name="clock_style_update_toast" msgid="6933583129162805444">"<xliff:g id="ID_1">%1$s</xliff:g> ஸ்டைலுக்கு மாற்றப்பட்டது. செயல்தவிர்க்க மீண்டும் தட்டவும்."</string>
     <string name="clock_style_round" msgid="261319982647730366">"வட்ட"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"கூர்மை"</string>
+    <!-- no translation found for custom_clocks_title (7059132790140697075) -->
+    <skip />
     <string name="grid_title" msgid="1688173478777254123">"ஆப்ஸ் கட்டம்"</string>
     <string name="shape_and_grid_title" msgid="9092477491363761054">"ஆப்ஸ் வடிவம் &amp; தளவமைப்பு"</string>
     <string name="grid_layout" msgid="370175667652663686">"தளவமைப்பு"</string>
@@ -70,6 +71,8 @@
     <string name="app_names" msgid="708691253698583169">"பெயர்கள்"</string>
     <string name="show_app_names" msgid="522703901790555973">"ஆப்ஸ் பெயர்களைக் காட்டுதல்"</string>
     <string name="app_icons_style" msgid="993356162262531521">"ஸ்டைல்"</string>
+    <!-- no translation found for custom_icons_title (4854015211478536196) -->
+    <skip />
     <string name="apply_theme_btn" msgid="6293081192321303991">"பயன்படுத்து"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"\'தீமைத்\' திருத்த தட்டவும்"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"தற்போதைய வால்பேப்பரே இருக்கட்டும்"</string>
@@ -199,6 +202,10 @@
     <string name="color_contrast_high_title" msgid="5554685752479470200">"அதிகம்"</string>
     <string name="keyguard_quick_affordance_two_selected_template" msgid="1757099194522296363">"<xliff:g id="FIRST">%1$s</xliff:g>, <xliff:g id="SECOND">%2$s</xliff:g>"</string>
     <string name="keyguard_quick_affordance_none_selected" msgid="8494127020144112003">"ஏதுமில்லை"</string>
+    <!-- no translation found for keyguard_quick_affordance_delete_dialog_confirm_button (1134693818850874838) -->
+    <skip />
+    <!-- no translation found for content_description_quick_affordance_delete_confirm_button (247672700437729529) -->
+    <skip />
     <string name="show_notifications_on_lock_screen" msgid="4157744243084646720">"பூட்டுத் திரையில் அறிவிப்புகளைக் காட்டு"</string>
     <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"லாக்ஸ்கிரீனில் அறிவிப்புகள்"</string>
     <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"அறிவிப்புகள் தோன்றும் விதம் &amp; காட்ட வேண்டியவற்றை நிர்வகிக்கலாம்"</string>
@@ -226,8 +233,7 @@
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"வேறு கடிகார முகப்பைத் தேர்வுசெய்ய இடதுபக்கம் ஸ்வைப் செய்யவும்"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"வேறு கடிகார முகப்பைத் தேர்வுசெய்ய வலதுபக்கம் ஸ்வைப் செய்யவும்"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"பிரத்தியேகக் கடிகார முகப்புகள்"</string>
-    <!-- no translation found for custom_clocks_new_badge (348511244904094222) -->
-    <skip />
+    <string name="custom_clocks_new_badge" msgid="348511244904094222">"புதிது"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"வாட்ச் முகப்பின் அகலம்"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d முதல் %3$d வரையிலான வரம்பு"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"முடக்கப்பட்டது, %1$d, %2$d முதல் %3$d வரையிலான வரம்பு"</string>

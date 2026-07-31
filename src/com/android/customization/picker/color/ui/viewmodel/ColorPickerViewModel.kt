@@ -125,10 +125,14 @@ constructor(
 
     // Slider values, used in freeform picker
     val selectedHue = interactor.freeformColorHue
+    // Hue selected but not yet confirmed by user, this is reset to null if the user cancels
+    private val _tempOverridingHue = MutableStateFlow<Float?>(null)
     private val _overridingHue = MutableStateFlow<Float?>(null)
-    val overridingHue = _overridingHue.asStateFlow()
+    val overridingHue =
+        combine(_overridingHue, _tempOverridingHue) { saved, temp -> temp ?: saved }
+            .distinctUntilChanged()
     val hueSliderPosition =
-        combine(selectedColorOption, overridingColorOption, selectedHue, _overridingHue) {
+        combine(selectedColorOption, overridingColorOption, selectedHue, overridingHue) {
             selectedColorOption,
             overridingColorOption,
             selectedHue,
@@ -248,23 +252,26 @@ constructor(
     }
 
     fun updateHue(hue: Float) {
-        _overridingHue.value = hue
+        _tempOverridingHue.value = hue
     }
 
     fun cancelFreeformColor() {
         _tempOverridingStyle.value = null
-        _overridingHue.value = null
+        _tempOverridingHue.value = null
     }
 
     fun confirmFreeformColor() {
-        val hue = _overridingHue.value ?: if (selectedHue.value == null) HUE_INIT_VALUE else null
+        val hue =
+            _tempOverridingHue.value ?: if (selectedHue.value == null) HUE_INIT_VALUE else null
         hue?.let {
+            interactor.updateFreeformColor(hue)
+            _overridingHue.value = hue
+            _tempOverridingHue.value = null
             // Keep style the same when applying freeform color
             var newStyle = _tempOverridingStyle.value
             if (newStyle == ColorProviderUtil.DEFAULT_FREEFORM_COLOR_STYLE) {
                 newStyle = null
             }
-            interactor.saveFreeformColor(it)
             _overridingStyle.value = newStyle
             _tempOverridingStyle.value = null
             _overridingColorOption.value =
@@ -274,7 +281,6 @@ constructor(
                     isUsingThemeService = interactor.isUsingThemeService,
                     isColorPickerUpdateEnabled = isColorPickerUpdateEnabled,
                 )
-            _overridingHue.value = null
         }
     }
 
@@ -476,11 +482,13 @@ constructor(
      */
     val onApply: Flow<(suspend () -> Unit)?> =
         if (isColorPickerUpdateEnabled) {
-            combine(selectedColorOption, overridingColorOption, selectedStyle, overridingStyle) {
-                selectedColor,
-                overridingColor,
+            combine(
+                selectedColorOption,
+                overridingColorOption,
                 selectedStyle,
-                overridingStyle ->
+                overridingStyle,
+                overridingHue,
+            ) { selectedColor, overridingColor, selectedStyle, overridingStyle, overridingHue ->
                 val colorNeedsUpdate =
                     overridingColor != null && !overridingColor.isEquivalent(selectedColor)
                 val styleNeedsUpdate = overridingStyle != null && overridingStyle != selectedStyle
@@ -488,6 +496,7 @@ constructor(
                 if ((colorNeedsUpdate || styleNeedsUpdate) && colorOption != null) {
                     val style = overridingStyle ?: colorOption.style
                     {
+                        overridingHue?.let { interactor.saveFreeformColor(it) }
                         applyAndWaitForColorUpdate(
                             apply = { interactor.apply(colorOption, style) },
                             onSuccess = {
@@ -559,6 +568,9 @@ constructor(
         _overridingColorOption.value = null
         _overridingStyle.value = null
         _tempOverridingStyle.value = null
+        _overridingHue.value = null
+        _tempOverridingHue.value = null
+        interactor.resetFreeformColor()
     }
 
     /** The list of all available color options for the selected Color Type. */

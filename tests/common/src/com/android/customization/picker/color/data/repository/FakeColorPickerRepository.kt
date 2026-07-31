@@ -49,6 +49,8 @@ class FakeColorPickerRepository @Inject constructor(private val baseFlags: BaseF
     private val _freeformColorHue = MutableStateFlow<Float?>(null)
     override val freeformColorHue = _freeformColorHue.asStateFlow()
 
+    var savedFreeformColorHue: Float? = null
+
     private val _colorOptions =
         MutableStateFlow(
             listOf(
@@ -240,7 +242,15 @@ class FakeColorPickerRepository @Inject constructor(private val baseFlags: BaseF
         return applySuccess
     }
 
-    override fun saveFreeformColor(hue: Float) {
+    override fun updateFreeformColor(hue: Float) {
         _freeformColorHue.value = hue
+    }
+
+    override fun resetFreeformColor() {
+        _freeformColorHue.value = savedFreeformColorHue
+    }
+
+    override fun saveFreeformColor(hue: Float) {
+        savedFreeformColorHue = hue
     }
 }

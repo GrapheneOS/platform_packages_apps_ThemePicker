@@ -261,10 +261,9 @@ constructor(
     private val selectedThemeSettings =
         callbackFlow {
                 trySend(themeManager?.themeSettingsOrDefault)
-                val listener =
-                    ThemeManager.OnThemeSettingsChangedListener { _, newSettings ->
-                        trySend(newSettings)
-                    }
+                val listener = ThemeManager.OnThemeSettingsChangedListener { _, newSettings ->
+                    trySend(newSettings)
+                }
                 themeManager?.addOnThemeSettingsChangedListener(appContext.mainExecutor, listener)
                 awaitClose { themeManager?.removeOnThemeSettingsChangedListener(listener) }
             }
@@ -435,9 +434,17 @@ constructor(
         return apply(colorOptionForApply)
     }
 
+    override fun updateFreeformColor(hue: Float) {
+        _freeformColorHue.value = hue
+    }
+
+    override fun resetFreeformColor() {
+        _freeformColorHue.value =
+            (wallpaperPreferences as CustomizationPreferences).getFreeformColorHue()
+    }
+
     override fun saveFreeformColor(hue: Float) {
         (wallpaperPreferences as CustomizationPreferences).setFreeformColorHue(hue)
-        _freeformColorHue.value = hue
     }
 
     private fun buildThemeSettings(colorOption: ColorOption): ThemeSettings {

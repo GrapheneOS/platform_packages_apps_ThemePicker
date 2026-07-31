@@ -20,8 +20,7 @@
     <string name="app_name" msgid="1647136562008520313">"ವಾಲ್‌ಪೇಪರ್ ಮತ್ತು ಶೈಲಿ"</string>
     <string name="theme_title" msgid="2144932106319405101">"ಶೈಲಿ"</string>
     <string name="clock_title" msgid="2126046720254613991">"ಗಡಿಯಾರ"</string>
-    <!-- no translation found for classic_clock_title (8269505353897926791) -->
-    <skip />
+    <string name="classic_clock_title" msgid="8269505353897926791">"ಕ್ಲಾಸಿಕ್ ಗಡಿಯಾರ"</string>
     <string name="clock_description" msgid="3563839327378948">"ಕಸ್ಟಮ್ ವಾಚ್ ಪಿಕ್"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"ಕಸ್ಟಮ್ ಗಡಿಯಾರ ಬದಲಿಸಿ"</string>
     <string name="select_clock_action_description" msgid="5025888763471843648">"ಕ್ಲಾಕ್ ಫೇಸ್ ಆಯ್ಕೆ <xliff:g id="ID_1">%1$s</xliff:g>"</string>
@@ -56,6 +55,8 @@
     <string name="clock_style_update_toast" msgid="6933583129162805444">"ಶೈಲಿಯನ್ನು <xliff:g id="ID_1">%1$s</xliff:g> ಗೆ ಬದಲಾಯಿಸಲಾಗಿದೆ. ರದ್ದುಗೊಳಿಸಲು ಮತ್ತೊಮ್ಮೆ ಟ್ಯಾಪ್ ಮಾಡಿ."</string>
     <string name="clock_style_round" msgid="261319982647730366">"ಸುತ್ತು"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"ಚೂಪಾಗಿರುವ"</string>
+    <!-- no translation found for custom_clocks_title (7059132790140697075) -->
+    <skip />
     <string name="grid_title" msgid="1688173478777254123">"ಆ್ಯಪ್ ಗ್ರಿಡ್"</string>
     <string name="shape_and_grid_title" msgid="9092477491363761054">"ಆ್ಯಪ್ ಆಕಾರ ಮತ್ತು ಲೇಔಟ್"</string>
     <string name="grid_layout" msgid="370175667652663686">"ಲೇಔಟ್"</string>
@@ -70,6 +71,8 @@
     <string name="app_names" msgid="708691253698583169">"ಹೆಸರುಗಳು"</string>
     <string name="show_app_names" msgid="522703901790555973">"ಆ್ಯಪ್ ಹೆಸರುಗಳನ್ನು ತೋರಿಸಿ"</string>
     <string name="app_icons_style" msgid="993356162262531521">"ಸ್ಟೈಲ್"</string>
+    <!-- no translation found for custom_icons_title (4854015211478536196) -->
+    <skip />
     <string name="apply_theme_btn" msgid="6293081192321303991">"ಅನ್ವಯಿಸಿ"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"ಎಡಿಟ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"ಪ್ರಸ್ತುತ ವಾಲ್‌ಪೇಪರ್ ಅನ್ನು ಉಳಿಸಿ"</string>
@@ -199,6 +202,10 @@
     <string name="color_contrast_high_title" msgid="5554685752479470200">"ಹೆಚ್ಚು"</string>
     <string name="keyguard_quick_affordance_two_selected_template" msgid="1757099194522296363">"<xliff:g id="FIRST">%1$s</xliff:g>, <xliff:g id="SECOND">%2$s</xliff:g>"</string>
     <string name="keyguard_quick_affordance_none_selected" msgid="8494127020144112003">"ಯಾವುದೂ ಅಲ್ಲ"</string>
+    <!-- no translation found for keyguard_quick_affordance_delete_dialog_confirm_button (1134693818850874838) -->
+    <skip />
+    <!-- no translation found for content_description_quick_affordance_delete_confirm_button (247672700437729529) -->
+    <skip />
     <string name="show_notifications_on_lock_screen" msgid="4157744243084646720">"ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ತೋರಿಸಿ"</string>
     <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"ಲಾಕ್‌ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ನೋಟಿಫಿಕೇಶನ್"</string>
     <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"ನೋಟಿಫಿಕೇಶನ್‌ ಹೇಗೆ ಕಾಣಿಸಬೇಕು, ಏನು ತೋರಿಸಬೇಕು ಎಂಬುದನ್ನು ನಿರ್ವಹಿಸಿ"</string>
@@ -226,8 +233,7 @@
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"ಬೇರೊಂದು ಕ್ಲಾಕ್ ಫೇಸ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಲು ಎಡಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ"</string>
     <string name="scroll_backward_and_select" msgid="5472202348434803757">"ಬೇರೊಂದು ಕ್ಲಾಕ್ ಫೇಸ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಲು ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ"</string>
     <string name="custom_clocks_label" msgid="8168419717593569347">"ಕಸ್ಟಮ್ ಕ್ಲಾಕ್‌ಗಳು"</string>
-    <!-- no translation found for custom_clocks_new_badge (348511244904094222) -->
-    <skip />
+    <string name="custom_clocks_new_badge" msgid="348511244904094222">"ಹೊಸತು"</string>
     <string name="clock_face_width" msgid="5818129719338363570">"ಗಡಿಯಾರದ ಮುಖದ ಅಗಲ"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d ರಿಂದ %3$d ನ ಶ್ರೇಣಿಯಲ್ಲಿದೆ"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ, %1$d, %2$d ರಿಂದ %3$d ನ ಶ್ರೇಣಿಯಲ್ಲಿದೆ"</string>

@@ -21,6 +21,7 @@ import android.util.Log
 import com.android.customization.model.color.ColorOption
 import com.android.customization.model.color.ColorOptionImpl
 import com.android.customization.model.color.ColorProviderUtil
+import com.android.customization.model.color.ColorProviderUtil.COLOR_SOURCE_PRESET
 import com.android.customization.model.color.ColorProviderUtil.hueToColorOption
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.color.domain.interactor.ColorPickerInteractor
@@ -84,9 +85,6 @@ constructor(
                 overriding ?: selected
             }
             .distinctUntilChanged()
-
-    // Used in updated variant & freeform picker
-    val previewingColorOptionKey = previewingColorOption.map { it?.getKey() }
 
     /**
      * Returns a key to uniquely identify the color option for equivalence. This function only
@@ -169,6 +167,10 @@ constructor(
         return previewingColorOption?.getKey()
     }
 
+    private fun getFreeformColorOptionKey(hue: Float): String {
+        return "$COLOR_SOURCE_PRESET::${ColorProviderUtil.hueToColorSeeds(hue)}"
+    }
+
     private fun getCurrentScreenOverridingColorOption(
         currentScreen: Screen,
         hue: Float,
@@ -212,15 +214,29 @@ constructor(
         selectedColorOption: ColorOption?,
         overridingColorOption: ColorOption?,
     ): Float {
+        return overridingHue
+            ?: getInitialHue(selectedHue, selectedColorOption, overridingColorOption)
+    }
+
+    private fun getInitialHue(
+        selectedHue: Float?,
+        selectedColorOption: ColorOption?,
+        overridingColorOption: ColorOption?,
+    ): Float {
         val previewingColorOption = overridingColorOption ?: selectedColorOption
+        val previewingColorOptionKey =
+            getPreviewingColorOptionKey(selectedColorOption, overridingColorOption)
+        val freeformColorOptionKey = selectedHue?.let { getFreeformColorOptionKey(it) }
+        val isFreeformColorSelected = freeformColorOptionKey == previewingColorOptionKey
+
         val initialHue =
-            if ((previewingColorOption as ColorOptionImpl?)?.type == ColorType.FREEFORM_COLOR) {
+            if (isFreeformColorSelected) {
                 selectedHue
             } else {
                 val previewingColor = previewingColorOption?.seedColors?.get(0)
                 previewingColor?.let { ColorProviderUtil.colorIntToHue(previewingColor).toFloat() }
             }
-        return overridingHue ?: initialHue ?: HUE_INIT_VALUE
+        return initialHue ?: HUE_INIT_VALUE
     }
 
     fun navigateToFreeformPicker() {

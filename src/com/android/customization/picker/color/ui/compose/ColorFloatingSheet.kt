@@ -471,9 +471,9 @@ fun ColorSeedOption(
     modifier: Modifier = Modifier,
 ) {
     ColorOption(isSelected = isSelected, modifier = modifier) {
-        // Round up width to prevent empty pixels between quadrants in bounce
-        // animation.
-        val quadrantSize = Size(ceil(size.width / 2f), size.height / 2f)
+        // Round up width and height to prevent empty sub-pixel gaps between quadrants
+        // on all screen densities and during bounce animations.
+        val quadrantSize = Size(ceil(size.width / 2f), ceil(size.height / 2f))
         onDrawBehind {
             drawRect(
                 color =

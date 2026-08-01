@@ -49,5 +49,12 @@ interface ColorPickerRepository {
     /** Selects a color option and style and returns whether the operation was successful */
     suspend fun apply(colorOption: ColorOption, @ThemeStyle.Type style: Int): Boolean
 
+    /** Updates freeform color without saving it */
+    fun updateFreeformColor(hue: Float)
+
+    /** Resets freeform color to the previous saved freeform color */
+    fun resetFreeformColor()
+
+    /** Saves freeform color to persist in color picker across app launches */
     fun saveFreeformColor(hue: Float)
 }

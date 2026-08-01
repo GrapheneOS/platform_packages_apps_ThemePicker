@@ -45,5 +45,9 @@ class ColorPickerInteractor @Inject constructor(private val repository: ColorPic
     suspend fun apply(colorOption: ColorOption, @ThemeStyle.Type style: Int): Boolean =
         repository.apply(colorOption, style)
 
+    fun updateFreeformColor(hue: Float) = repository.updateFreeformColor(hue)
+
+    fun resetFreeformColor() = repository.resetFreeformColor()
+
     fun saveFreeformColor(hue: Float) = repository.saveFreeformColor(hue)
 }

@@ -110,6 +110,8 @@ object ClockFloatingSheetBinder {
         val enableFocusRings: Boolean = BaseFlags.get(appContext).isFocusRingsEnabled()
         val isClockEditorEnabled: Boolean =
             BaseFlags.get(appContext).isAiClocksEnabled(view.context)
+        // Track whether the initial focus has been executed to avoid re-centering on resume
+        var isInitialStyleLoad = true
         ColorUpdateBinder.bind(
             setColor = { color ->
                 DrawableCompat.setTint(DrawableCompat.wrap(tabContainer.background), color)
@@ -481,10 +483,21 @@ object ClockFloatingSheetBinder {
                             val dividerIndex = styleOptions.indexOfLast {
                                 it.payload?.hasPresets ?: false
                             }
-                            var indexToFocus = styleOptions.indexOfFirst { it.isSelected.value }
-                            indexToFocus = if (indexToFocus < 0) 0 else indexToFocus
-                            (clockStyleList.layoutManager as LinearLayoutManager)
-                                .scrollToPositionWithOffset(indexToFocus, 0)
+                            val layoutManager = clockStyleList.layoutManager as LinearLayoutManager
+                            if (isClockEditorEnabled && isInitialStyleLoad) {
+                                // focus to the first item on initial entry
+                                layoutManager.scrollToPositionWithOffset(0, 0)
+                                isInitialStyleLoad = false
+                            } else if (!isClockEditorEnabled) {
+                                // legacy behavior for non-clock editor configurations
+                                var indexToFocus = styleOptions.indexOfFirst { it.isSelected.value }
+                                indexToFocus = if (indexToFocus < 0) 0 else indexToFocus
+                                layoutManager.scrollToPositionWithOffset(indexToFocus, 0)
+                            }
+                            // Note: When isClockEditorEnabled is true and isInitialStyleLoad is
+                            // false
+                            // (e.g. returning from Clock Editor), we do NOT re-scroll or change
+                            // position.
                             clockStyleList.removeItemDecorations()
                             clockStyleList.addItemDecoration(
                                 SingleRowListItemSpacing(

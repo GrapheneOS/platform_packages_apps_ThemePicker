@@ -242,7 +242,7 @@ constructor(
                                 previewingQuickAffordances[selectedSlotId] == affordance.id
                             }
                             .stateIn(viewModelScope)
-                    val deleteAction: (String) -> () -> Unit = { slotId ->
+                    val getDeleteAction: (String) -> (() -> Unit) = { slotId ->
                         {
                             showDeleteConfirmationDialog(
                                 icon = affordanceIcon,
@@ -253,7 +253,7 @@ constructor(
                             )
                         }
                     }
-                    val selectAction: (String) -> () -> Unit = { slotId ->
+                    val getSelectAction: (String) -> () -> Unit = { slotId ->
                         {
                             // the one is to offset for the none item added above
                             _selectedQuickAffordanceIndex.value = index + 1
@@ -268,7 +268,7 @@ constructor(
                         if (affordance.deleteConfirmationActionIntent != null) {
                             combine(isSelectedFlow, selectedSlotId) { isSelected, selectedSlotId ->
                                 if (isSelected) {
-                                    deleteAction(selectedSlotId)
+                                    getDeleteAction(selectedSlotId)
                                 } else {
                                     null
                                 }
@@ -308,17 +308,24 @@ constructor(
                                             appLaunchQuickAffordances() &&
                                                 affordance.deleteConfirmationActionIntent != null
                                         ) {
-                                            deleteAction(selectedSlotId)
+                                            getDeleteAction(selectedSlotId)
                                         } else {
                                             null
                                         }
+                                    } else if (
+                                        appLaunchQuickAffordances() &&
+                                            affordance.configureIntent != null
+                                    ) {
+                                        { requestActivityStart(affordance.configureIntent) }
                                     } else {
-                                        selectAction(selectedSlotId)
+                                        getSelectAction(selectedSlotId)
                                     }
                                 }
                             },
                         onLongClicked =
-                            if (affordance.configureIntent != null) {
+                            if (
+                                !appLaunchQuickAffordances() && affordance.configureIntent != null
+                            ) {
                                 { requestActivityStart(affordance.configureIntent) }
                             } else {
                                 null

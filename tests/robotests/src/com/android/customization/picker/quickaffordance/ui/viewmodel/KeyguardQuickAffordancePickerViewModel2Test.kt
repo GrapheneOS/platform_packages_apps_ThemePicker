@@ -654,10 +654,9 @@ class KeyguardQuickAffordancePickerViewModel2Test {
         val item = optionItems?.find {
             testScope.collectLastValue(it.key)()?.endsWith("create_app_launch") == true
         }
-        val isSelected = collectLastValue(item!!.isSelected)
-        val onLongClicked = item.onLongClicked
-        assertThat(onLongClicked).isNotNull()
-        onLongClicked?.invoke()
+        val onClicked = collectLastValue(item!!.onClicked)
+        assertThat(onClicked()).isNotNull()
+        onClicked()?.invoke()
 
         assertThat(activityStartRequests()).isEqualTo(configureIntent)
     }

@@ -386,6 +386,15 @@ object ClockFloatingSheetBinder {
         lifecycleOwner.lifecycleScope.launch {
             var currentTab: Tab? = null
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    combine(optionsViewModel.selectedOption, viewModel.selectedTab, ::Pair)
+                        .collect { (selectedOption, selectedTab) ->
+                            if (selectedOption == CLOCK && selectedTab == Tab.STYLE) {
+                                viewModel.clockStyleViewUtil.refreshPresetClocks()
+                            }
+                        }
+                }
+
                 launch { viewModel.tabs.collect { tabAdapter.submitList(it) } }
 
                 launch {

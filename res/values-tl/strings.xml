@@ -55,8 +55,7 @@
     <string name="clock_style_update_toast" msgid="6933583129162805444">"Ginawang <xliff:g id="ID_1">%1$s</xliff:g> ang istilo. I-tap ulit para i-undo."</string>
     <string name="clock_style_round" msgid="261319982647730366">"round"</string>
     <string name="clock_style_sharp" msgid="453991773733285628">"sharp"</string>
-    <!-- no translation found for custom_clocks_title (7059132790140697075) -->
-    <skip />
+    <string name="custom_clocks_title" msgid="7059132790140697075">"Mga custom na orasan"</string>
     <string name="grid_title" msgid="1688173478777254123">"Grid ng app"</string>
     <string name="shape_and_grid_title" msgid="9092477491363761054">"Shape ng app at layout"</string>
     <string name="grid_layout" msgid="370175667652663686">"Layout"</string>
@@ -71,8 +70,7 @@
     <string name="app_names" msgid="708691253698583169">"Mga pangalan"</string>
     <string name="show_app_names" msgid="522703901790555973">"Ipakita ang mga pangalan ng app"</string>
     <string name="app_icons_style" msgid="993356162262531521">"Istilo"</string>
-    <!-- no translation found for custom_icons_title (4854015211478536196) -->
-    <skip />
+    <string name="custom_icons_title" msgid="4854015211478536196">"Mga custom icon"</string>
     <string name="apply_theme_btn" msgid="6293081192321303991">"Ilapat"</string>
     <string name="edit_custom_theme_lbl" msgid="5211377705710775224">"I-tap para ma-edit"</string>
     <string name="keep_my_wallpaper" msgid="8012385376769568517">"Gamitin ang kasalukuyang wallpaper"</string>
@@ -175,6 +173,11 @@
     <item msgid="2686907042943006210">"Purple"</item>
     <item msgid="3570101987158965327">"Pink"</item>
   </string-array>
+    <string name="anim_playing" msgid="6661969309306613212">"nagpe-play"</string>
+    <string name="anim_paused" msgid="487123960668916332">"naka-pause"</string>
+    <string name="play_preview_anim" msgid="6743277541547799195">"i-play ang preview"</string>
+    <string name="pause_preview_anim" msgid="1344832462059850579">"i-pause ang preview"</string>
+    <string name="color_picker_preview_anim_toast" msgid="1738298801721258322">"<xliff:g id="ID_1">%1$s</xliff:g> ang preview. Mag-tap ulit para i-toggle."</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Mga Kulay"</string>
     <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
     <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"Wifi"</string>
@@ -202,10 +205,8 @@
     <string name="color_contrast_high_title" msgid="5554685752479470200">"Mataas"</string>
     <string name="keyguard_quick_affordance_two_selected_template" msgid="1757099194522296363">"<xliff:g id="FIRST">%1$s</xliff:g>, <xliff:g id="SECOND">%2$s</xliff:g>"</string>
     <string name="keyguard_quick_affordance_none_selected" msgid="8494127020144112003">"Wala"</string>
-    <!-- no translation found for keyguard_quick_affordance_delete_dialog_confirm_button (1134693818850874838) -->
-    <skip />
-    <!-- no translation found for content_description_quick_affordance_delete_confirm_button (247672700437729529) -->
-    <skip />
+    <string name="keyguard_quick_affordance_delete_dialog_confirm_button" msgid="1134693818850874838">"I-delete"</string>
+    <string name="content_description_quick_affordance_delete_confirm_button" msgid="247672700437729529">"I-delete"</string>
     <string name="show_notifications_on_lock_screen" msgid="4157744243084646720">"Ipakita ang mga notification sa lock screen"</string>
     <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"Mga notification sa lock screen"</string>
     <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"Pamahalaan kung paano lalabas ang notifications at ang ipapakita"</string>

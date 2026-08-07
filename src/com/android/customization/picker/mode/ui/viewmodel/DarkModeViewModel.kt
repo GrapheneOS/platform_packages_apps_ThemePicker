@@ -45,10 +45,18 @@ constructor(
     val overridingIsDarkMode = _overridingIsDarkMode.asStateFlow()
     val previewingIsDarkMode =
         combine(overridingIsDarkMode, isDarkMode, isEnabled) { override, current, isEnabled ->
-            if (isEnabled) {
-                override ?: current
-            } else current
+            getPreviewingIsDarkMode(override, current, isEnabled)
         }
+    val overridingAndPreviewingIsDarkMode =
+        combine(overridingIsDarkMode, isDarkMode, isEnabled) { override, current, isEnabled ->
+            override to getPreviewingIsDarkMode(override, current, isEnabled)
+        }
+
+    fun getPreviewingIsDarkMode(override: Boolean?, current: Boolean, isEnabled: Boolean): Boolean {
+        return if (isEnabled) {
+            override ?: current
+        } else current
+    }
 
     val toggleDarkMode =
         combine(overridingIsDarkMode, isDarkMode) { override, current ->

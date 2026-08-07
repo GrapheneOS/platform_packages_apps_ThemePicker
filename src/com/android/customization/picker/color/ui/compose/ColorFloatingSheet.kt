@@ -72,6 +72,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -439,17 +440,26 @@ fun ColorFloatingSheetLanding(
                             null
                         },
                     colors =
-                        SwitchDefaults.colors()
-                            .copy(
-                                checkedThumbColor = colorScheme.onPrimary,
-                                checkedTrackColor = colorScheme.primary,
-                                checkedBorderColor = Color.Transparent,
-                                checkedIconColor = colorScheme.primary,
-                                uncheckedThumbColor = colorScheme.outline,
-                                uncheckedTrackColor = colorScheme.surfaceContainerHighest,
-                                uncheckedBorderColor = colorScheme.outline,
-                                uncheckedIconColor = colorScheme.surfaceContainerHighest,
-                            ),
+                        SwitchDefaults.colors(
+                            checkedThumbColor = colorScheme.onPrimary,
+                            checkedTrackColor = colorScheme.primary,
+                            checkedBorderColor = Color.Transparent,
+                            checkedIconColor = colorScheme.primary,
+                            uncheckedThumbColor = colorScheme.outline,
+                            uncheckedTrackColor = colorScheme.surfaceContainerHighest,
+                            uncheckedBorderColor = colorScheme.outline,
+                            uncheckedIconColor = colorScheme.surfaceContainerHighest,
+                            disabledCheckedThumbColor = colorScheme.surface,
+                            disabledCheckedTrackColor =
+                                colorScheme.onSurface
+                                    .copy(alpha = 0.12f)
+                                    .compositeOver(colorScheme.surface),
+                            disabledCheckedBorderColor = Color.Transparent,
+                            disabledCheckedIconColor =
+                                colorScheme.onSurface
+                                    .copy(alpha = 0.38f)
+                                    .compositeOver(colorScheme.surface),
+                        ),
                 )
             }
         }

@@ -149,6 +149,60 @@ class DarkModeViewModelTest {
     }
 
     @Test
+    fun previewingIsDarkMode_whenDisabled_ignoresOverride() {
+        testScope.runTest {
+            uiModeManager.setNightModeActivated(true)
+            darkModeRepository.refreshIsDarkMode()
+            val getOverridingIsDarkMode = collectLastValue(darkModeViewModel.overridingIsDarkMode)
+            val getPreviewingIsDarkMode = collectLastValue(darkModeViewModel.previewingIsDarkMode)
+            val getToggleDarkMode = collectLastValue(darkModeViewModel.toggleDarkMode)
+
+            // Set override by toggling dark mode
+            getToggleDarkMode()?.invoke()
+            // Enable power save mode
+            powerManager.setIsPowerSaveMode(true)
+            darkModeRepository.refreshIsPowerSaveModeActivated()
+
+            // Preview should return current state, not override
+            assertThat(getOverridingIsDarkMode()).isFalse()
+            assertThat(getPreviewingIsDarkMode()).isTrue()
+
+            // Disable power save mode
+            powerManager.setIsPowerSaveMode(false)
+            darkModeRepository.refreshIsPowerSaveModeActivated()
+
+            // Preview should reflect override state
+            assertThat(getOverridingIsDarkMode()).isFalse()
+            assertThat(getPreviewingIsDarkMode()).isFalse()
+        }
+    }
+
+    @Test
+    fun overridingAndPreviewingIsDarkMode() {
+        testScope.runTest {
+            uiModeManager.setNightModeActivated(false)
+            darkModeRepository.refreshIsDarkMode()
+
+            val getOverridingAndPreviewing =
+                collectLastValue(darkModeViewModel.overridingAndPreviewingIsDarkMode)
+            val getToggleDarkMode = collectLastValue(darkModeViewModel.toggleDarkMode)
+
+            // Initial state: override is null, preview is false
+            assertThat(getOverridingAndPreviewing()).isEqualTo(null to false)
+
+            getToggleDarkMode()?.invoke()
+
+            // State after toggle: override is true, preview is true
+            assertThat(getOverridingAndPreviewing()).isEqualTo(true to true)
+
+            getToggleDarkMode()?.invoke()
+
+            // State after second toggle:override is null, preview is false
+            assertThat(getOverridingAndPreviewing()).isEqualTo(null to false)
+        }
+    }
+
+    @Test
     fun onApply_shouldLogDarkTheme() {
         testScope.runTest {
             uiModeManager.setNightModeActivated(false)

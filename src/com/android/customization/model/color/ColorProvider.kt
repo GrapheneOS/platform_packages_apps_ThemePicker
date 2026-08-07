@@ -40,16 +40,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Creates dynamic and preset color options. Reads preset colors from a stub APK. TODO
- * (b/311212666): Make [ColorProvider] and [ColorCustomizationManager] injectable
- */
-open class ColorProvider(private val context: Context, stubPackageName: String) {
-
-    internal open val resourcesApkProvider = ResourcesApkProvider(context, stubPackageName)
+/** Creates dynamic and preset color options. Reads preset colors from a stub APK. */
+class ColorProvider(
+    private val context: Context,
+    private val resourcesApkProvider: ResourcesApkProvider,
+    private val monetEnabled: Boolean = ColorUtils.isMonetEnabled(context),
+) {
 
     private var loaderJob: Job? = null
-    internal open val monetEnabled = ColorUtils.isMonetEnabled(context)
 
     private var monochromeBundleName: String? = null
 

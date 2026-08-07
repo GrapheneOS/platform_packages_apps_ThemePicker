@@ -17,7 +17,9 @@ package com.android.wallpaper
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.android.customization.model.FakeResourcesApkProvider
 import com.android.customization.model.color.ColorCustomizationManager
+import com.android.customization.model.color.ColorProvider
 import com.android.customization.model.theme.OverlayManagerCompat
 import com.android.customization.module.CustomizationInjector
 import com.android.customization.module.CustomizationPreferences
@@ -329,6 +331,16 @@ abstract class ThemePickerTestModule {
             @BackgroundDispatcher bgDispatcher: CoroutineDispatcher,
         ): SecureSettingsRepository {
             return SecureSettingsRepositoryImpl(context.contentResolver, bgDispatcher)
+        }
+
+        @Provides
+        @Singleton
+        fun provideColorProvider(@ApplicationContext context: Context): ColorProvider {
+            return ColorProvider(
+                context = context,
+                resourcesApkProvider = FakeResourcesApkProvider(),
+                monetEnabled = true,
+            )
         }
     }
 }

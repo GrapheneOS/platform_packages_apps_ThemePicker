@@ -25,9 +25,9 @@ import android.server.Flags.FLAG_ENABLE_THEME_SERVICE
 import androidx.concurrent.futures.await
 import androidx.test.core.app.ApplicationProvider
 import com.android.customization.model.CustomizationManager
+import com.android.customization.model.FakeResourcesApkProvider
 import com.android.customization.model.ResourceConstants
 import com.android.customization.model.ResourceConstants.OVERLAY_CATEGORY_SYSTEM_PALETTE
-import com.android.customization.model.ResourcesApkProvider
 import com.android.customization.picker.color.shared.model.ColorType
 import com.android.wallpaper.Flags.FLAG_COLOR_PICKER_UPDATE_FLAG
 import com.google.common.truth.Truth.assertThat
@@ -45,8 +45,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.Mock
-import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
 import org.mockito.junit.MockitoJUnit
 import org.mockito.junit.MockitoRule
@@ -60,20 +58,13 @@ class ColorProviderTest {
     @get:Rule val setFlagsRule = SetFlagsRule()
     @get:Rule val rule: MockitoRule = MockitoJUnit.rule()
 
-    @Mock private lateinit var resourcesApkProvider: ResourcesApkProvider
+    private lateinit var resourcesApkProvider: FakeResourcesApkProvider
 
     private lateinit var context: Context
     private lateinit var mockitoCloseable: AutoCloseable
     private lateinit var colorProvider: ColorProvider
     private lateinit var optionsResult: SettableFuture<List<ColorOption>?>
     private lateinit var listener: CustomizationManager.OptionsFetchedListener<ColorOption>
-
-    private class TestColorProvider(
-        context: Context,
-        stubPackageName: String,
-        override val resourcesApkProvider: ResourcesApkProvider,
-        override val monetEnabled: Boolean,
-    ) : ColorProvider(context, stubPackageName)
 
     @Before
     fun setUp() {
@@ -82,10 +73,10 @@ class ColorProviderTest {
         Dispatchers.setMain(testDispatcher)
         mockitoCloseable = MockitoAnnotations.openMocks(this)
         context = ApplicationProvider.getApplicationContext()
+        resourcesApkProvider = FakeResourcesApkProvider()
         colorProvider =
-            TestColorProvider(
+            ColorProvider(
                 context = context,
-                stubPackageName = "com.android.customization.resources.test",
                 resourcesApkProvider = resourcesApkProvider,
                 monetEnabled = true,
             )
@@ -119,10 +110,6 @@ class ColorProviderTest {
         fetch_nullWallpaperColors_noWallpaperColorOptions()
 
     private fun fetch_nullWallpaperColors_noWallpaperColorOptions() = runTest {
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(emptyArray())
-
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
 
         assertThat(optionsResult.await()?.filter { it.source == "home_wallpaper" }).isEmpty()
@@ -133,9 +120,6 @@ class ColorProviderTest {
     fun fetch_wallpaperColors_generatesWallpaperColorOptions() = runTest {
         val wallpaperColors =
             WallpaperColors(Color.valueOf(Color.RED), Color.valueOf(Color.YELLOW), null)
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(emptyArray())
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = wallpaperColors)
 
@@ -169,9 +153,6 @@ class ColorProviderTest {
     fun fetch_wallpaperColors_themeServiceEnabled_packageIncludesColorSeed() = runTest {
         val wallpaperColors =
             WallpaperColors(Color.valueOf(Color.RED), Color.valueOf(Color.YELLOW), null)
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(emptyArray())
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = wallpaperColors)
 
@@ -207,9 +188,6 @@ class ColorProviderTest {
     fun fetch_wallpaperColors_colorPickerUpdateEnabled_generatesSeedColorOptions() = runTest {
         val wallpaperColors =
             WallpaperColors(Color.valueOf(Color.RED), Color.valueOf(Color.YELLOW), null)
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(emptyArray())
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = wallpaperColors)
 
@@ -234,9 +212,6 @@ class ColorProviderTest {
     fun fetch_wallpaperColors_updateAndThemeServiceEnabled_packageIncludesColorSeed() = runTest {
         val wallpaperColors =
             WallpaperColors(Color.valueOf(Color.RED), Color.valueOf(Color.YELLOW), null)
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(emptyArray())
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = wallpaperColors)
 
@@ -262,9 +237,6 @@ class ColorProviderTest {
     fun fetchThemeServiceCompatibleOptions_wallpaperColors() = runTest {
         val wallpaperColors =
             WallpaperColors(Color.valueOf(Color.RED), Color.valueOf(Color.YELLOW), null)
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(emptyArray())
 
         val wallpaperOptions =
             colorProvider.fetchThemeServiceCompatibleOptions(homeWallpaperColors = wallpaperColors)
@@ -295,53 +267,23 @@ class ColorProviderTest {
 
     private fun fetch_presetColors() = runTest {
         val bundleNames = arrayOf("preset_1", "preset_2")
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(bundleNames)
-        // Preset 1: blue
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "preset_1",
-                )
+        resourcesApkProvider.setItems(
+            mapOf(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME to bundleNames)
+        )
+        resourcesApkProvider.setStrings(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "preset_1" to "Preset 1",
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "preset_2" to "Preset 2",
             )
-            .thenReturn("Preset 1")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "preset_1",
-                )
+        )
+        resourcesApkProvider.setColors(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "preset_1" to Color.BLUE,
+                ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX + "preset_1" to Color.BLUE,
+                ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "preset_2" to Color.GREEN,
+                ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX + "preset_2" to Color.RED,
             )
-            .thenReturn(Color.BLUE)
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
-                    "preset_1",
-                )
-            )
-            .thenReturn(Color.BLUE)
-        // Preset 2: green and red
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "preset_2",
-                )
-            )
-            .thenReturn("Preset 2")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "preset_2",
-                )
-            )
-            .thenReturn(Color.GREEN)
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
-                    "preset_2",
-                )
-            )
-            .thenReturn(Color.RED)
+        )
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
 
@@ -362,37 +304,21 @@ class ColorProviderTest {
     fun fetch_presetColors_updateFlagOff_insertsMonochromeWallpaperOption() = runTest {
         val wallpaperColors = WallpaperColors(Color.valueOf(Color.RED), null, null)
         val bundleNames = arrayOf("monochrome")
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(bundleNames)
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "monochrome",
-                )
+        resourcesApkProvider.setItems(
+            mapOf(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME to bundleNames)
+        )
+        resourcesApkProvider.setStrings(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "monochrome" to "Monochrome",
+                ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX + "monochrome" to "MONOCHROMATIC",
             )
-            .thenReturn("Monochrome")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "monochrome",
-                )
+        )
+        resourcesApkProvider.setColors(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "monochrome" to Color.BLACK,
+                ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX + "monochrome" to Color.BLACK,
             )
-            .thenReturn(Color.BLACK)
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
-                    "monochrome",
-                )
-            )
-            .thenReturn(Color.BLACK)
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX,
-                    "monochrome",
-                )
-            )
-            .thenReturn("MONOCHROMATIC")
+        )
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = wallpaperColors)
 
@@ -411,38 +337,20 @@ class ColorProviderTest {
     fun fetch_presetColors_updateFlagOff_insertMonochromeFallback() = runTest {
         val wallpaperColors = WallpaperColors(Color.valueOf(Color.RED), null, null)
         val bundleNames = arrayOf("monochrome")
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(bundleNames)
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "monochrome",
-                )
+        resourcesApkProvider.setItems(
+            mapOf(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME to bundleNames)
+        )
+        resourcesApkProvider.setStrings(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "monochrome" to "Monochrome",
+                ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX + "monochrome" to "MONOCHROMATIC",
             )
-            .thenReturn("Monochrome")
-        // No primary color defined -> should fallback to secondary
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "monochrome",
-                )
+        )
+        resourcesApkProvider.setColors(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX + "monochrome" to Color.BLACK
             )
-            .thenReturn(null)
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
-                    "monochrome",
-                )
-            )
-            .thenReturn(Color.BLACK)
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX,
-                    "monochrome",
-                )
-            )
-            .thenReturn("MONOCHROMATIC")
+        )
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = wallpaperColors)
 
@@ -461,30 +369,18 @@ class ColorProviderTest {
     fun fetch_presetColors_updateFlagOn_doesNotInsertMonochromeWallpaperOption() = runTest {
         val wallpaperColors = WallpaperColors(Color.valueOf(Color.RED), null, null)
         val bundleNames = arrayOf("monochrome")
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(bundleNames)
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "monochrome",
-                )
+        resourcesApkProvider.setItems(
+            mapOf(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME to bundleNames)
+        )
+        resourcesApkProvider.setStrings(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "monochrome" to "Monochrome",
+                ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX + "monochrome" to "MONOCHROMATIC",
             )
-            .thenReturn("Monochrome")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "monochrome",
-                )
-            )
-            .thenReturn(Color.BLACK)
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX,
-                    "monochrome",
-                )
-            )
-            .thenReturn("MONOCHROMATIC")
+        )
+        resourcesApkProvider.setColors(
+            mapOf(ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "monochrome" to Color.BLACK)
+        )
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = wallpaperColors)
 
@@ -500,37 +396,21 @@ class ColorProviderTest {
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG, FLAG_ENABLE_THEME_SERVICE)
     fun fetchThemeServiceCompatibleOptions_presetColors() = runTest {
         val bundleNames = arrayOf("preset_1", "preset_2")
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(bundleNames)
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "preset_1",
-                )
+        resourcesApkProvider.setItems(
+            mapOf(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME to bundleNames)
+        )
+        resourcesApkProvider.setStrings(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "preset_1" to "Preset 1",
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "preset_2" to "Preset 2",
             )
-            .thenReturn("Preset 1")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "preset_1",
-                )
+        )
+        resourcesApkProvider.setColors(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "preset_1" to Color.BLUE,
+                ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "preset_2" to Color.GREEN,
             )
-            .thenReturn(Color.BLUE)
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "preset_2",
-                )
-            )
-            .thenReturn("Preset 2")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "preset_2",
-                )
-            )
-            .thenReturn(Color.GREEN)
+        )
 
         val presetOptions =
             colorProvider.fetchThemeServiceCompatibleOptions(homeWallpaperColors = null)
@@ -551,30 +431,19 @@ class ColorProviderTest {
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
     fun fetch_hardwareColors_updateFlagOn_generatesHardwareColorOptions() = runTest {
         val hardwareBundleNames = arrayOf("hardware_1")
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(
-                resourcesApkProvider.getItemsFromStub(
-                    ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
-                )
+        resourcesApkProvider.setItems(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME to hardwareBundleNames,
+                ResourceConstants.COLOR_BUNDLES_ARRAY_NAME to emptyArray(),
             )
-            .thenReturn(hardwareBundleNames)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(emptyArray())
+        )
 
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "hardware_1",
-                )
-            )
-            .thenReturn("Hardware 1")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "hardware_1",
-                )
-            )
-            .thenReturn(Color.RED)
+        resourcesApkProvider.setStrings(
+            mapOf(ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "hardware_1" to "Hardware 1")
+        )
+        resourcesApkProvider.setColors(
+            mapOf(ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "hardware_1" to Color.RED)
+        )
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
 
@@ -591,30 +460,19 @@ class ColorProviderTest {
     @DisableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
     fun fetch_hardwareColors_updateFlagOff_generatesPresetColorOptions() = runTest {
         val hardwareBundleNames = arrayOf("hardware_1")
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(
-                resourcesApkProvider.getItemsFromStub(
-                    ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
-                )
+        resourcesApkProvider.setItems(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME to hardwareBundleNames,
+                ResourceConstants.COLOR_BUNDLES_ARRAY_NAME to emptyArray(),
             )
-            .thenReturn(hardwareBundleNames)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(emptyArray())
+        )
 
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "hardware_1",
-                )
-            )
-            .thenReturn("Hardware 1")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "hardware_1",
-                )
-            )
-            .thenReturn(Color.RED)
+        resourcesApkProvider.setStrings(
+            mapOf(ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "hardware_1" to "Hardware 1")
+        )
+        resourcesApkProvider.setColors(
+            mapOf(ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "hardware_1" to Color.RED)
+        )
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
 
@@ -630,55 +488,35 @@ class ColorProviderTest {
     fun fetch_hardwareAndPresetColors_generatesBothTypes() = runTest {
         val hardwareBundleNames = arrayOf("hardware_1")
         val presetBundleNames = arrayOf("preset_1")
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(
-                resourcesApkProvider.getItemsFromStub(
-                    ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
-                )
+        resourcesApkProvider.setItems(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME to hardwareBundleNames,
+                ResourceConstants.COLOR_BUNDLES_ARRAY_NAME to presetBundleNames,
             )
-            .thenReturn(hardwareBundleNames)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(presetBundleNames)
+        )
 
-        // Mock Hardware 1
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "hardware_1",
-                )
+        resourcesApkProvider.setStrings(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "hardware_1" to "Hardware 1",
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "preset_1" to "Preset 1",
             )
-            .thenReturn("Hardware 1")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "hardware_1",
-                )
+        )
+        resourcesApkProvider.setColors(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "hardware_1" to Color.RED,
+                ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "preset_1" to Color.BLUE,
             )
-            .thenReturn(Color.RED)
-
-        // Mock Preset 1
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "preset_1",
-                )
-            )
-            .thenReturn("Preset 1")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "preset_1",
-                )
-            )
-            .thenReturn(Color.BLUE)
+        )
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
 
         val options = optionsResult.await()
-        val hardwareOptions =
-            options?.filter { (it as ColorOptionImpl).type == ColorType.HARDWARE_COLOR }
-        val presetOptions =
-            options?.filter { (it as ColorOptionImpl).type == ColorType.PRESET_COLOR }
+        val hardwareOptions = options?.filter {
+            (it as ColorOptionImpl).type == ColorType.HARDWARE_COLOR
+        }
+        val presetOptions = options?.filter {
+            (it as ColorOptionImpl).type == ColorType.PRESET_COLOR
+        }
 
         assertThat(hardwareOptions).hasSize(1)
         assertThat(presetOptions).hasSize(1)
@@ -688,24 +526,13 @@ class ColorProviderTest {
 
     @Test
     fun fetch_noHardwareOrPresetColors_generatesEmptyList() = runTest {
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(
-                resourcesApkProvider.getItemsFromStub(
-                    ResourceConstants.COLOR_BUNDLES_HARDWARE_ARRAY_NAME
-                )
-            )
-            .thenReturn(null)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(null)
-
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
 
         val options = optionsResult.await()
-        val presetOptions =
-            options?.filter {
-                val type = (it as ColorOptionImpl).type
-                type == ColorType.PRESET_COLOR || type == ColorType.HARDWARE_COLOR
-            }
+        val presetOptions = options?.filter {
+            val type = (it as ColorOptionImpl).type
+            type == ColorType.PRESET_COLOR || type == ColorType.HARDWARE_COLOR
+        }
         assertThat(presetOptions).isEmpty()
     }
 
@@ -713,94 +540,26 @@ class ColorProviderTest {
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
     fun fetch_presetColors_updateFlagOn_fallbacks() = runTest {
         val bundleNames = arrayOf("preset_1", "preset_2", "preset_3", "preset_4")
-        `when`(resourcesApkProvider.isAvailable).thenReturn(true)
-        `when`(resourcesApkProvider.getItemsFromStub(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME))
-            .thenReturn(bundleNames)
+        resourcesApkProvider.setItems(
+            mapOf(ResourceConstants.COLOR_BUNDLES_ARRAY_NAME to bundleNames)
+        )
 
-        // Preset 1: No primary color, but has secondary color -> should fallback to secondary color
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "preset_1",
-                )
+        resourcesApkProvider.setStrings(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "preset_1" to "Preset 1",
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "preset_2" to "Preset 2",
+                ResourceConstants.COLOR_BUNDLE_NAME_PREFIX + "preset_3" to "Preset 3",
+                ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX + "preset_3" to "INVALID_STYLE_NAME",
             )
-            .thenReturn("Preset 1")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "preset_1",
-                )
-            )
-            .thenReturn(null)
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
-                    "preset_1",
-                )
-            )
-            .thenReturn(Color.BLUE)
+        )
 
-        // Preset 2: Neither primary nor secondary color -> should be skipped
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "preset_2",
-                )
+        resourcesApkProvider.setColors(
+            mapOf(
+                ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX + "preset_1" to Color.BLUE,
+                ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "preset_3" to Color.GREEN,
+                ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX + "preset_4" to Color.RED,
             )
-            .thenReturn("Preset 2")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "preset_2",
-                )
-            )
-            .thenReturn(null)
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_SECONDARY_COLOR_PREFIX,
-                    "preset_2",
-                )
-            )
-            .thenReturn(null)
-
-        // Preset 3: Invalid/Unavailable style name -> should fallback to TONAL_SPOT style
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "preset_3",
-                )
-            )
-            .thenReturn("Preset 3")
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "preset_3",
-                )
-            )
-            .thenReturn(Color.GREEN)
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_STYLE_PREFIX,
-                    "preset_3",
-                )
-            )
-            .thenReturn("INVALID_STYLE_NAME")
-
-        // Preset 4: Title isn't available (null) -> should fallback to empty string title
-        `when`(
-                resourcesApkProvider.getItemStringFromStub(
-                    ResourceConstants.COLOR_BUNDLE_NAME_PREFIX,
-                    "preset_4",
-                )
-            )
-            .thenReturn(null)
-        `when`(
-                resourcesApkProvider.getItemColorFromStub(
-                    ResourceConstants.COLOR_BUNDLE_PRIMARY_COLOR_PREFIX,
-                    "preset_4",
-                )
-            )
-            .thenReturn(Color.RED)
+        )
 
         colorProvider.fetch(listener, reload = true, homeWallpaperColors = null)
 

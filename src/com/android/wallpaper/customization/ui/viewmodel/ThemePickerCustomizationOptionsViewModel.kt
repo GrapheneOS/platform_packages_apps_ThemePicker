@@ -29,6 +29,7 @@ import com.android.customization.picker.quickaffordance.ui.viewmodel.KeyguardQui
 import com.android.customization.picker.settings.ui.viewmodel.ColorContrastSectionViewModel2
 import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
+import com.android.wallpaper.customization.domain.interactor.ThemePickerCustomizationOptionsInteractor
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.APP_ICONS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.COLORS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.GRID
@@ -87,6 +88,7 @@ constructor(
     val colorContrastSectionViewModel: ColorContrastSectionViewModel2,
     val darkModeViewModel: DarkModeViewModel,
     val packThemeViewModel: PackThemeViewModel,
+    val themePickerCustomizationOptionsInteractor: ThemePickerCustomizationOptionsInteractor,
     @Assisted private val viewModelScope: CoroutineScope,
     @Assisted("destination") initialDeepLinkDestination: String?,
     @Assisted("shortcutSlotId") initialDeepLinkShortcutSlotId: String?,
@@ -137,6 +139,12 @@ constructor(
     val isPreviewAnimPlaying = _isPreviewAnimPlaying.asStateFlow()
     private val _toastMessage = MutableSharedFlow<String>()
     val toastMessage = _toastMessage.asSharedFlow()
+    /** Options that need to show new label after the option entry title */
+    val showNewLabelOptions = themePickerCustomizationOptionsInteractor.showNewLabelOptions
+
+    fun setHasVisitedPackTheme() {
+        themePickerCustomizationOptionsInteractor.setHasVisitedPackTheme()
+    }
 
     /**
      * Continues the preview loop animation for an additional loop from when this function is
@@ -284,6 +292,7 @@ constructor(
     val onCustomizeClockClicked: Flow<(() -> Unit)?> = selectedOption.map {
         if (it == null) {
             {
+                themePickerCustomizationOptionsInteractor.setHasVisitedClock()
                 defaultCustomizationOptionsViewModel.selectOption(CLOCK)
                 // When we are about to transition to the clock customization screen, hide the
                 // keyguard preview renderer's smartspace as well as the clock. Because, we will
@@ -306,7 +315,10 @@ constructor(
 
     val onCustomizeColorsClicked: Flow<(() -> Unit)?> = selectedOption.map {
         if (it == null) {
-            { defaultCustomizationOptionsViewModel.selectOption(COLORS) }
+            {
+                themePickerCustomizationOptionsInteractor.setHasVisitedColors()
+                defaultCustomizationOptionsViewModel.selectOption(COLORS)
+            }
         } else {
             null
         }
@@ -314,7 +326,10 @@ constructor(
 
     val onCustomizeIconsClicked: Flow<(() -> Unit)?> = selectedOption.map {
         if (it == null) {
-            { defaultCustomizationOptionsViewModel.selectOption(APP_ICONS) }
+            {
+                themePickerCustomizationOptionsInteractor.setHasVisitedIcons()
+                defaultCustomizationOptionsViewModel.selectOption(APP_ICONS)
+            }
         } else {
             null
         }

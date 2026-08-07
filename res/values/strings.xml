@@ -26,6 +26,10 @@
         [CHAR LIMIT=15] -->
     <string name="clock_title">Clock</string>
 
+    <!-- Label title for marking a customization entry that there is new content in the feature
+        [CHAR LIMIT=15] -->
+    <string name="customization_feature_new_label">NEW</string>
+
     <!-- Title of classic clock items section in clock style list. [CHAR LIMIT=15] -->
     <string name="classic_clock_title">Classic Clock</string>
 

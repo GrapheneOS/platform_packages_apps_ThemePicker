@@ -548,7 +548,8 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                 optionsViewModel.colorPickerViewModel2.selectedColorOption,
                                 optionsViewModel.colorPickerViewModel2.overridingStyle,
                                 optionsViewModel.colorPickerViewModel2.selectedStyle,
-                                optionsViewModel.darkModeViewModel.overridingIsDarkMode,
+                                optionsViewModel.darkModeViewModel
+                                    .overridingAndPreviewingIsDarkMode,
                                 ::Quintuple,
                             )
                             .collect {
@@ -557,29 +558,28 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                     selectedColor,
                                     overridingStyle,
                                     selectedStyle,
-                                    overridingIsDarkMode,
+                                    overridingAndPreviewingIsDarkMode,
                                 ) ->
+                                val (overridingIsDarkMode, previewingIsDarkMode) =
+                                    overridingAndPreviewingIsDarkMode
                                 if (
                                     overridingColor != null ||
                                         overridingStyle != null ||
                                         overridingIsDarkMode != null
                                 ) {
-                                    val previewColorOption = overridingColor ?: selectedColor
-                                    val previewIsDarkMode =
-                                        overridingIsDarkMode
-                                            ?: view.resources.configuration.isNightModeActive
-                                    val previewStyle =
+                                    val previewingColorOption = overridingColor ?: selectedColor
+                                    val previewingStyle =
                                         optionsViewModel.colorPickerViewModel2.getPreviewingStyle(
                                             selectedStyle,
                                             overridingStyle,
                                             selectedColor,
                                             overridingColor,
                                         )
-                                    previewColorOption?.let {
+                                    previewingColorOption?.let {
                                         colorUpdateViewModel.previewColors(
-                                            previewColorOption.seedColors,
-                                            previewStyle ?: previewColorOption.style,
-                                            previewIsDarkMode,
+                                            previewingColorOption.seedColors,
+                                            previewingStyle ?: previewingColorOption.style,
+                                            previewingIsDarkMode,
                                         )
                                     }
                                 } else colorUpdateViewModel.resetPreview()

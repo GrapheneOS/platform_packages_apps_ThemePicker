@@ -46,6 +46,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.customization.model.CustomizationManager;
 import com.android.customization.model.ResourceConstants;
+import com.android.customization.model.ResourcesApkProviderImpl;
 import com.android.customization.model.color.ColorProviderUtil.ColorSource;
 import com.android.customization.model.theme.OverlayManagerCompat;
 import com.android.customization.module.logging.ThemesUserEventLogger;
@@ -63,7 +64,13 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** The Color manager to manage Color bundle related operations. */
+/**
+ * The Color manager to manage Color bundle related operations.
+ *
+ * @deprecated Use ThemeManager instead to get and set theme settings, and directly use
+ * ColorProvider to generate color options.
+ */
+@Deprecated
 public class ColorCustomizationManager implements CustomizationManager<ColorOption> {
 
     private static final String TAG = "ColorCustomizationManager";
@@ -104,7 +111,9 @@ public class ColorCustomizationManager implements CustomizationManager<ColorOpti
             Context appContext = context.getApplicationContext();
             sColorCustomizationManager = new ColorCustomizationManager(
                     new ColorProvider(appContext,
-                            appContext.getString(R.string.themes_stub_package)),
+                            new ResourcesApkProviderImpl(appContext,
+                                    appContext.getString(R.string.themes_stub_package)),
+                            ColorUtils.isMonetEnabled(context)),
                     appContext.getContentResolver(), overlayManagerCompat,
                     executorService);
         }

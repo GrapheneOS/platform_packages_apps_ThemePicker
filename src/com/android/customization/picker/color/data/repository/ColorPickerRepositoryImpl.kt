@@ -302,14 +302,8 @@ constructor(
     private fun getSettingsColorOption(): ColorOption {
         val overlays: Map<String, String> = colorManager.currentOverlays
         val style: Int =
-            colorManager.currentStyle?.let {
-                try {
-                    ThemeStyle.valueOf(it)
-                } catch (e: IllegalArgumentException) {
-                    Log.e(TAG, "Failed to parse settings style", e)
-                    ThemeStyle.TONAL_SPOT
-                }
-            } ?: ThemeStyle.TONAL_SPOT
+            colorManager.currentStyle?.let { ColorProviderUtil.getThemeStyleSafely(it) }
+                ?: ThemeStyle.TONAL_SPOT
         val source: String? = colorManager.currentColorSource
         val builder = ColorOptionImpl.Builder()
         builder.source = source
@@ -362,7 +356,8 @@ constructor(
             selectedThemeSettings.map { it?.themeStyle() }
         } else {
             settingsChanged.map {
-                colorManager.currentStyle?.let { ThemeStyle.valueOf(it) } ?: ThemeStyle.TONAL_SPOT
+                colorManager.currentStyle?.let { ColorProviderUtil.getThemeStyleSafely(it) }
+                    ?: ThemeStyle.TONAL_SPOT
             }
         }
 

@@ -74,8 +74,12 @@ constructor(
             lifecycleOwner = lifecycleOwner,
             clockViewFactory = clockViewFactory,
         )
+        val shouldShowPreviewAnimation =
+            baseFlags.isColorPickerUpdateEnabled() &&
+                screen == Screen.HOME_SCREEN &&
+                !baseFlags.shouldShowDesktopUi(view.context)
         // Bind compose view
-        if (baseFlags.isColorPickerUpdateEnabled() && screen == Screen.HOME_SCREEN) {
+        if (shouldShowPreviewAnimation) {
             val optionsViewModel =
                 viewModel.customizationOptionsViewModel as ThemePickerCustomizationOptionsViewModel
             alternativeWorkspaceView.apply {
@@ -100,12 +104,6 @@ constructor(
                     }
                 }
             }
-        } else {
-            alternativeWorkspaceView.visibility = View.GONE
-        }
-        val optionsViewModel =
-            viewModel.customizationOptionsViewModel as ThemePickerCustomizationOptionsViewModel
-        if (baseFlags.isColorPickerUpdateEnabled() && screen == Screen.HOME_SCREEN) {
             lifecycleOwner.lifecycleScope.launch {
                 lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                     launch {
@@ -147,6 +145,8 @@ constructor(
                     }
                 }
             }
+        } else {
+            alternativeWorkspaceView.visibility = View.GONE
         }
     }
 }

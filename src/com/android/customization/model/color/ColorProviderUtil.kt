@@ -19,6 +19,7 @@ package com.android.customization.model.color
 import android.content.Context
 import android.content.res.ColorStateList
 import android.content.theming.ThemeStyle
+import android.util.Log
 import androidx.annotation.ColorInt
 import androidx.annotation.StringDef
 import androidx.core.graphics.ColorUtils.setAlphaComponent
@@ -31,6 +32,9 @@ import com.android.themepicker.R
 import com.google.android.material.color.utilities.Hct
 
 object ColorProviderUtil {
+
+    private const val TAG = "ColorProviderUtil"
+
     private const val ALPHA_MASK = 0xFF
 
     /**
@@ -418,5 +422,15 @@ object ColorProviderUtil {
 
     fun colorIntToHue(@ColorInt color: Int): Double {
         return Hct.fromInt(color).hue
+    }
+
+    @ThemeStyle.Type
+    fun getThemeStyleSafely(styleName: String): Int {
+        return try {
+            ThemeStyle.valueOf(styleName)
+        } catch (e: IllegalArgumentException) {
+            Log.e(TAG, "Failed to parse settings style", e)
+            ThemeStyle.TONAL_SPOT
+        }
     }
 }

@@ -24,6 +24,7 @@ import com.android.customization.model.grid.GridOptionModel
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.grid.domain.interactor.GridInteractor2
 import com.android.customization.widget.GridTileDrawable
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.common.text.ui.viewmodel.Text
 import com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2
 import dagger.assisted.Assisted
@@ -47,15 +48,14 @@ class GridPickerViewModel
 constructor(
     @ApplicationContext private val context: Context,
     private val interactor: GridInteractor2,
+    private val baseFlags: BaseFlags,
     private val logger: ThemesUserEventLogger,
     @Assisted private val viewModelScope: CoroutineScope,
 ) {
     val isGridCustomizationAvailable =
-        interactor.isGridCustomizationAvailable.shareIn(
-            scope = viewModelScope,
-            started = SharingStarted.Lazily,
-            replay = 1,
-        )
+        interactor.isGridCustomizationAvailable
+            .map { it && !baseFlags.shouldShowDesktopUi(context) }
+            .shareIn(scope = viewModelScope, started = SharingStarted.Lazily, replay = 1)
 
     val _selectedGridOptionIndex = MutableStateFlow<Int>(0)
     val selectedGridOptionIndex = _selectedGridOptionIndex.asStateFlow()

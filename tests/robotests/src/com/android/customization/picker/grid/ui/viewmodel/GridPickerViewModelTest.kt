@@ -22,6 +22,7 @@ import androidx.test.filters.SmallTest
 import com.android.customization.model.grid.FakeShapeGridManager
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.grid.domain.interactor.GridInteractor2
+import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.common.text.ui.viewmodel.Text
 import com.android.wallpaper.picker.option.ui.viewmodel.OptionItemViewModel2
 import com.android.wallpaper.testing.collectLastValue
@@ -52,6 +53,7 @@ class GridPickerViewModelTest {
     @Inject lateinit var testScope: TestScope
     @Inject lateinit var gridOptionsManager: FakeShapeGridManager
     @Inject lateinit var interactor: GridInteractor2
+    @Inject lateinit var baseFlags: BaseFlags
     @Inject @ApplicationContext lateinit var appContext: Context
     @Inject lateinit var logger: ThemesUserEventLogger
 
@@ -60,7 +62,14 @@ class GridPickerViewModelTest {
     @Before
     fun setUp() {
         hiltRule.inject()
-        underTest = GridPickerViewModel(appContext, interactor, logger, testScope.backgroundScope)
+        underTest =
+            GridPickerViewModel(
+                appContext,
+                interactor,
+                baseFlags,
+                logger,
+                testScope.backgroundScope,
+            )
     }
 
     @After
@@ -69,99 +78,119 @@ class GridPickerViewModelTest {
     }
 
     @Test
-    fun selectedGridOption() =
-        testScope.runTest {
-            val selectedGridOption = collectLastValue(underTest.selectedGridOption)
+    fun isGridCustomizationAvailable_whenNotDesktop_shouldBeTrue() = testScope.runTest {
+        val isGridCustomizationAvailable = collectLastValue(underTest.isGridCustomizationAvailable)
 
-            assertGridItem(
-                optionItem = selectedGridOption(),
-                key = "normal",
-                payload = gridOptionsManager.gridOptionDrawable0,
-                text = Text.Loaded("5x5"),
-                isTextUserVisible = true,
-                isSelected = true,
-                isEnabled = true,
-            )
-        }
+        assertThat(isGridCustomizationAvailable()).isTrue()
+    }
 
     @Test
-    fun selectedGridOption_shouldUpdate_afterOnApply() =
-        testScope.runTest {
-            val selectedGridOption = collectLastValue(underTest.selectedGridOption)
-            val optionItems = collectLastValue(underTest.gridOptionListItems)
-            val onApply = collectLastValue(underTest.onApply)
-            val onPracticalOptionClick =
-                optionItems()?.get(1)?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onPracticalOptionClick)
-
-            onPracticalOptionClick()?.invoke()
-            onApply()?.invoke()
-
-            assertGridItem(
-                optionItem = selectedGridOption(),
-                key = "practical",
-                payload = gridOptionsManager.gridOptionDrawable1,
-                text = Text.Loaded("4x5"),
-                isTextUserVisible = true,
-                isSelected = true,
-                isEnabled = true,
+    fun isGridCustomizationAvailable_whenDesktop_shouldBeFalse() = testScope.runTest {
+        val desktopBaseFlags =
+            object : BaseFlags() {
+                override fun shouldShowDesktopUi(context: Context) = true
+            }
+        val viewModel =
+            GridPickerViewModel(
+                appContext,
+                interactor,
+                desktopBaseFlags,
+                logger,
+                testScope.backgroundScope,
             )
-        }
+        val isGridCustomizationAvailable = collectLastValue(viewModel.isGridCustomizationAvailable)
+
+        assertThat(isGridCustomizationAvailable()).isFalse()
+    }
 
     @Test
-    fun optionItems() =
-        testScope.runTest {
-            val optionItems = collectLastValue(underTest.gridOptionListItems)
+    fun selectedGridOption() = testScope.runTest {
+        val selectedGridOption = collectLastValue(underTest.selectedGridOption)
 
-            assertGridItem(
-                optionItem = optionItems()?.get(0),
-                key = "normal",
-                payload = gridOptionsManager.gridOptionDrawable0,
-                text = Text.Loaded("5x5"),
-                isTextUserVisible = true,
-                isSelected = true,
-                isEnabled = true,
-            )
-            assertGridItem(
-                optionItem = optionItems()?.get(1),
-                key = "practical",
-                payload = gridOptionsManager.gridOptionDrawable1,
-                text = Text.Loaded("4x5"),
-                isTextUserVisible = true,
-                isSelected = false,
-                isEnabled = true,
-            )
-        }
+        assertGridItem(
+            optionItem = selectedGridOption(),
+            key = "normal",
+            payload = gridOptionsManager.gridOptionDrawable0,
+            text = Text.Loaded("5x5"),
+            isTextUserVisible = true,
+            isSelected = true,
+            isEnabled = true,
+        )
+    }
 
     @Test
-    fun optionItems_whenClickOnPracticalOption() =
-        testScope.runTest {
-            val optionItems = collectLastValue(underTest.gridOptionListItems)
-            val onPracticalOptionClick =
-                optionItems()?.get(1)?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onPracticalOptionClick)
+    fun selectedGridOption_shouldUpdate_afterOnApply() = testScope.runTest {
+        val selectedGridOption = collectLastValue(underTest.selectedGridOption)
+        val optionItems = collectLastValue(underTest.gridOptionListItems)
+        val onApply = collectLastValue(underTest.onApply)
+        val onPracticalOptionClick = optionItems()?.get(1)?.onClicked?.let { collectLastValue(it) }
+        checkNotNull(onPracticalOptionClick)
 
-            onPracticalOptionClick()?.invoke()
+        onPracticalOptionClick()?.invoke()
+        onApply()?.invoke()
 
-            assertGridItem(
-                optionItem = optionItems()?.get(0),
-                key = "normal",
-                payload = gridOptionsManager.gridOptionDrawable0,
-                text = Text.Loaded("5x5"),
-                isTextUserVisible = true,
-                isSelected = false,
-                isEnabled = true,
-            )
-            assertGridItem(
-                optionItem = optionItems()?.get(1),
-                key = "practical",
-                payload = gridOptionsManager.gridOptionDrawable1,
-                text = Text.Loaded("4x5"),
-                isTextUserVisible = true,
-                isSelected = true,
-                isEnabled = true,
-            )
-        }
+        assertGridItem(
+            optionItem = selectedGridOption(),
+            key = "practical",
+            payload = gridOptionsManager.gridOptionDrawable1,
+            text = Text.Loaded("4x5"),
+            isTextUserVisible = true,
+            isSelected = true,
+            isEnabled = true,
+        )
+    }
+
+    @Test
+    fun optionItems() = testScope.runTest {
+        val optionItems = collectLastValue(underTest.gridOptionListItems)
+
+        assertGridItem(
+            optionItem = optionItems()?.get(0),
+            key = "normal",
+            payload = gridOptionsManager.gridOptionDrawable0,
+            text = Text.Loaded("5x5"),
+            isTextUserVisible = true,
+            isSelected = true,
+            isEnabled = true,
+        )
+        assertGridItem(
+            optionItem = optionItems()?.get(1),
+            key = "practical",
+            payload = gridOptionsManager.gridOptionDrawable1,
+            text = Text.Loaded("4x5"),
+            isTextUserVisible = true,
+            isSelected = false,
+            isEnabled = true,
+        )
+    }
+
+    @Test
+    fun optionItems_whenClickOnPracticalOption() = testScope.runTest {
+        val optionItems = collectLastValue(underTest.gridOptionListItems)
+        val onPracticalOptionClick = optionItems()?.get(1)?.onClicked?.let { collectLastValue(it) }
+        checkNotNull(onPracticalOptionClick)
+
+        onPracticalOptionClick()?.invoke()
+
+        assertGridItem(
+            optionItem = optionItems()?.get(0),
+            key = "normal",
+            payload = gridOptionsManager.gridOptionDrawable0,
+            text = Text.Loaded("5x5"),
+            isTextUserVisible = true,
+            isSelected = false,
+            isEnabled = true,
+        )
+        assertGridItem(
+            optionItem = optionItems()?.get(1),
+            key = "practical",
+            payload = gridOptionsManager.gridOptionDrawable1,
+            text = Text.Loaded("4x5"),
+            isTextUserVisible = true,
+            isSelected = true,
+            isEnabled = true,
+        )
+    }
 
     private fun TestScope.assertGridItem(
         optionItem: OptionItemViewModel2<Drawable>?,

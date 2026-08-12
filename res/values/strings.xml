@@ -903,4 +903,10 @@
     -->
     <string name="disabled_slider_state_description_template">disabled, %1$d, range from %2$d to %3$d</string>
 
+    <!--
+    Accessibility announcement template when clicking a preset clock.
+    %1$d is the current value,
+    Example: "preconfigured clock 1, select to open with clock editor". [CHAR LIMIT=none]
+    -->
+    <string name="preset_clock_selection_template">preconfigured clock %1$d, select to open with clock editor </string>
 </resources>

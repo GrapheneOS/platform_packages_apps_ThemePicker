@@ -22,7 +22,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -145,10 +146,13 @@ fun ColorPreviewScreens(
             Box(
                 modifier =
                     Modifier.fillMaxSize()
-                        .clickable {
-                            coroutineScope.launch { optionsViewModel.togglePausePreviewAnim() }
-                        }
+                        // Capture tap directly without handling accessibility actions.
                         // Accessibility action is currently handled by parent preview card view
+                        .pointerInput(Unit) {
+                            detectTapGestures {
+                                coroutineScope.launch { optionsViewModel.togglePausePreviewAnim() }
+                            }
+                        }
                         .clearAndSetSemantics { hideFromAccessibility() }
             ) {
                 // Render content in full screen, then scale down to fit preview

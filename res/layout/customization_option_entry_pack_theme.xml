@@ -26,14 +26,30 @@
     <TextView
         android:id="@+id/option_entry_title"
         style="@style/CustomizationOptionEntryTitleTextStyle"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/customization_option_entry_text_margin_end"
+        android:maxLines="1"
+        android:ellipsize="end"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/option_entry_icon_container"
+        app:layout_constraintEnd_toStartOf="@+id/option_entry_new_chip"
         app:layout_constraintBottom_toTopOf="@+id/option_entry_description"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/option_entry_new_chip"
+        style="@style/NewLabelTextStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/customization_feature_new_label"
+        android:visibility="gone"
+        app:layout_constraintStart_toEndOf="@+id/option_entry_title"
+        app:layout_constraintEnd_toStartOf="@+id/option_entry_icon_container"
+        app:layout_constraintTop_toTopOf="@+id/option_entry_title"
+        app:layout_constraintBottom_toBottomOf="@+id/option_entry_title" />
 
     <TextView
         android:id="@+id/option_entry_description"

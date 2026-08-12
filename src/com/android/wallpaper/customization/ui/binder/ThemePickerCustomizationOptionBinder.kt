@@ -20,6 +20,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.GradientDrawable
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
@@ -206,6 +207,25 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                     view.findViewById<TextView>(R.id.option_entry_description)?.setTextColor(color)
                 },
                 color = colorUpdateViewModel.colorOnSurfaceVariant,
+                shouldAnimate = isOnMainScreen,
+                lifecycleOwner = lifecycleOwner,
+            )
+            ColorUpdateBinder.bind(
+                setColor = { color ->
+                    view
+                        .findViewById<TextView>(R.id.option_entry_new_chip)
+                        ?.let { it.background as? GradientDrawable }
+                        ?.setColor(color)
+                },
+                color = colorUpdateViewModel.colorSecondary,
+                shouldAnimate = isOnMainScreen,
+                lifecycleOwner = lifecycleOwner,
+            )
+            ColorUpdateBinder.bind(
+                setColor = { color ->
+                    view.findViewById<TextView>(R.id.option_entry_new_chip)?.setTextColor(color)
+                },
+                color = colorUpdateViewModel.colorOnSecondary,
                 shouldAnimate = isOnMainScreen,
                 lifecycleOwner = lifecycleOwner,
             )

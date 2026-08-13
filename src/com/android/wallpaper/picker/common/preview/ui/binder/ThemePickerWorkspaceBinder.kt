@@ -113,20 +113,26 @@ constructor(
                                 ::Pair,
                             )
                             .collect { (isPlaying, selectedOption) ->
+                                val actionLabel =
+                                    view.context.getString(
+                                        if (isPlaying) {
+                                            R.string.pause_preview_anim
+                                        } else {
+                                            R.string.play_preview_anim
+                                        }
+                                    )
                                 if (selectedOption == ThemePickerHomeCustomizationOption.COLORS) {
                                     ViewCompat.replaceAccessibilityAction(
                                         view,
                                         AccessibilityNodeInfoCompat.AccessibilityActionCompat
                                             .ACTION_CLICK,
-                                        view.context.getString(
-                                            if (isPlaying) {
-                                                R.string.pause_preview_anim
-                                            } else {
-                                                R.string.play_preview_anim
-                                            }
-                                        ),
-                                        null,
-                                    )
+                                        actionLabel,
+                                    ) { _, _ ->
+                                        lifecycleOwner.lifecycleScope.launch {
+                                            optionsViewModel.togglePausePreviewAnim()
+                                        }
+                                        true
+                                    }
                                 } else {
                                     ViewCompat.replaceAccessibilityAction(
                                         view,

@@ -703,7 +703,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                         }
                     }
                     launch {
-                        optionsViewModel.packThemeViewModel.startThemePackActivityIntent.collect {
+                        optionsViewModel.packThemeViewModel.startPackThemeActivityIntent.collect {
                             intent ->
                             if (intent != null) {
                                 optionPackThemeHome?.setOnClickListener {

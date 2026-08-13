@@ -236,6 +236,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 .first { it.first == ThemePickerLockCustomizationOption.CLOCK }
                 .second
         val optionClockIcon: ImageView = optionClock.requireViewById(R.id.option_entry_icon)
+        val optionClockNewLabel: View = optionClock.requireViewById(R.id.option_entry_new_chip)
 
         val isKeyguardQuickAffordanceEnabled =
             BaseFlags.get(view.context).isKeyguardQuickAffordanceEnabled(view.context)
@@ -274,6 +275,8 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
         var optionPackThemeIconLock: ImageView? = null
         var optionPackThemeIconHomeDefault: ImageView? = null
         var optionPackThemeIconLockDefault: ImageView? = null
+        var optionPackThemeHomeNewLabel: View? = null
+        var optionPackThemeLockNewLabel: View? = null
         var optionPackThemeHome: View? = null
         var optionPackThemeLock: View? = null
         if (BaseFlags.get(view.context).isPackThemeEnabled() && showPackEntry) {
@@ -284,6 +287,8 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
             optionPackThemeIconHomeDefault =
                 optionPackThemeHome.requireViewById(R.id.option_entry_icon_default)
             optionPackThemeIconHome = optionPackThemeHome.requireViewById(R.id.option_entry_icon)
+            optionPackThemeHomeNewLabel =
+                optionPackThemeHome.requireViewById(R.id.option_entry_new_chip)
 
             optionPackThemeLock =
                 lockScreenCustomizationOptionEntries
@@ -292,6 +297,8 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
             optionPackThemeIconLockDefault =
                 optionPackThemeLock.requireViewById(R.id.option_entry_icon_default)
             optionPackThemeIconLock = optionPackThemeLock.requireViewById(R.id.option_entry_icon)
+            optionPackThemeLockNewLabel =
+                optionPackThemeLock.requireViewById(R.id.option_entry_new_chip)
         }
 
         if (BaseFlags.get(view.context).shouldShowDesktopUi(view.context)) {
@@ -314,6 +321,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
             optionColors?.requireViewById(R.id.option_entry_icon)
         val optionColorsIconCompose: ComposeView? =
             optionColors?.requireViewById(R.id.option_entry_icon_compose)
+        val optionColorsNewLabel: View? = optionColors?.findViewById(R.id.option_entry_new_chip)
         if (customizationOptionsData.isColorCustomizationAvailable && isColorPickerUpdateEnabled) {
             optionColorsIconCompose?.apply {
                 visibility = View.VISIBLE
@@ -371,6 +379,8 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
         val optionAppIconsDescription: TextView? =
             optionAppIcons?.requireViewById(R.id.option_entry_description)
         val optionAppIconsIcon: ImageView? = optionAppIcons?.requireViewById(R.id.option_entry_icon)
+        val optionAppIconsNewLabel: View? =
+            optionAppIcons?.requireViewById(R.id.option_entry_new_chip)
 
         var optionGrid: View? = null
         var optionGridDescription: TextView? = null
@@ -414,6 +424,21 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
 
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    optionsViewModel.showNewLabelOptions.collect { options ->
+                        optionPackThemeHomeNewLabel?.isVisible =
+                            options.contains(ThemePickerHomeCustomizationOption.PACK_THEME)
+                        optionPackThemeLockNewLabel?.isVisible =
+                            options.contains(ThemePickerHomeCustomizationOption.PACK_THEME)
+                        optionClockNewLabel.isVisible =
+                            options.contains(ThemePickerLockCustomizationOption.CLOCK)
+                        optionColorsNewLabel?.isVisible =
+                            options.contains(ThemePickerHomeCustomizationOption.COLORS)
+                        optionAppIconsNewLabel?.isVisible =
+                            options.contains(ThemePickerHomeCustomizationOption.APP_ICONS)
+                    }
+                }
+
                 launch {
                     optionsViewModel.onCustomizeClockClicked.collect {
                         optionClock.setOnClickListener { _ -> it?.invoke() }
@@ -684,6 +709,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                 optionPackThemeHome?.setOnClickListener {
                                     backgroundScope.launch {
                                         if (isActivityAvailable(view.context, intent)) {
+                                            optionsViewModel.setHasVisitedPackTheme()
                                             navigateToPackThemeActivity.invoke(intent)
                                         } else {
                                             showNoPackThemeIntentErrorMessage(
@@ -697,6 +723,7 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                 optionPackThemeLock?.setOnClickListener {
                                     backgroundScope.launch {
                                         if (isActivityAvailable(view.context, intent)) {
+                                            optionsViewModel.setHasVisitedPackTheme()
                                             navigateToPackThemeActivity.invoke(intent)
                                         } else {
                                             showNoPackThemeIntentErrorMessage(

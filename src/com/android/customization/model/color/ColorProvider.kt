@@ -252,12 +252,8 @@ class ColorProvider(
                     )
                 @ThemeStyle.Type
                 val style =
-                    try {
-                        if (styleName != null) ThemeStyle.valueOf(styleName)
-                        else ThemeStyle.TONAL_SPOT
-                    } catch (e: IllegalArgumentException) {
-                        ThemeStyle.TONAL_SPOT
-                    }
+                    if (styleName != null) ColorProviderUtil.getThemeStyleSafely(styleName)
+                    else ThemeStyle.TONAL_SPOT
 
                 if (style == ThemeStyle.MONOCHROMATIC) {
                     hasMonochrome = true

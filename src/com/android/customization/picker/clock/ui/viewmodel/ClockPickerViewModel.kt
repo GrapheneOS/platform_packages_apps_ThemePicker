@@ -220,7 +220,7 @@ constructor(
                     var index = 0
 
                     val restrictedPresets = aiClockPresets.take(3)
-                    restrictedPresets.forEach { presetOption ->
+                    restrictedPresets.forEachIndexed { i, presetOption ->
                         val isSelectedFlow: StateFlow<Boolean> =
                             previewingClock
                                 .map { it.clockId == presetOption.key.value }
@@ -232,6 +232,14 @@ constructor(
 
                         add(
                             presetOption.copy(
+                                text =
+                                    Text.Loaded(
+                                        context.getString(
+                                            R.string.preset_clock_selection_template,
+                                            i + 1,
+                                        )
+                                    ),
+                                isTextUserVisible = false,
                                 isSelected = isSelectedFlow,
                                 shouldTintForeground = false,
                             )

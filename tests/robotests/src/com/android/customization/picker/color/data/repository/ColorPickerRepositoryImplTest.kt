@@ -169,6 +169,31 @@ class ColorPickerRepositoryImplTest {
     }
 
     @Test
+    fun apply_invalidStyle_defaultsToTonalSpot() = testScope.runTest {
+        val themeSettingsCaptor = argumentCaptor<ThemeSettings>()
+        whenever(themeManager.updateThemeSettings(themeSettingsCaptor.capture())).thenReturn(true)
+
+        val colorOption =
+            ColorOptionImpl.Builder()
+                .apply {
+                    title = "Test"
+                    source = ColorProviderUtil.COLOR_SOURCE_HOME
+                    seedColors = listOf(Color.RED)
+                    style = -1
+                    type = ColorType.WALLPAPER_COLOR
+                }
+                .build()
+
+        val result = underTest.apply(colorOption)
+
+        assertThat(result).isTrue()
+        val appliedSettings = themeSettingsCaptor.firstValue
+        assertThat(appliedSettings.isWallpaperSeed).isEqualTo(true)
+        assertThat(appliedSettings.themeStyle()).isEqualTo(ThemeStyle.TONAL_SPOT)
+        assertThat(appliedSettings.seedColors()[0].toArgb()).isEqualTo(Color.RED)
+    }
+
+    @Test
     fun selectedColorOption_fromThemeManager() = testScope.runTest {
         val callbackCaptor = argumentCaptor<ThemeManager.OnThemeSettingsChangedListener>()
         val selectedOption = collectLastValue(underTest.selectedColorOption)

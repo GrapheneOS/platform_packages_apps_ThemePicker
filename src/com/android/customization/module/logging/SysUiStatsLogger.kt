@@ -108,5 +108,7 @@ interface SysUiStatsLogger {
 
     fun setUseClockCustomization(useClockCustomization: Boolean): SysUiStatsLogger
 
+    fun setFeatureIdHash(featureIdHash: Int): SysUiStatsLogger
+
     fun log()
 }

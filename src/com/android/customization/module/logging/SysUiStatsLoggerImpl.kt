@@ -76,6 +76,7 @@ class SysUiStatsLoggerImpl(val action: Int) : SysUiStatsLogger {
     @CustomizationPickerScreen private var customizationPickerScreen = SCREEN_UNSPECIFIED
     @AppIconStyle private var appIconStyle = APP_ICON_STYLE_UNSPECIFIED
     private var useClockCustomization = false
+    private var featureIdHash = 0
 
     override fun setColorPackageHash(colorPackageHash: Int) = apply {
         this.colorPackageHash = colorPackageHash
@@ -204,6 +205,10 @@ class SysUiStatsLoggerImpl(val action: Int) : SysUiStatsLogger {
             this.useClockCustomization = useClockCustomization
         }
 
+    override fun setFeatureIdHash(featureIdHash: Int): SysUiStatsLogger = apply {
+        this.featureIdHash = featureIdHash
+    }
+
     override fun log() {
         SysUiStatsLog.write(
             STYLE_UI_CHANGED,
@@ -243,6 +248,7 @@ class SysUiStatsLoggerImpl(val action: Int) : SysUiStatsLogger {
             customizationPickerScreen,
             appIconStyle,
             useClockCustomization,
+            featureIdHash,
         )
     }
 }

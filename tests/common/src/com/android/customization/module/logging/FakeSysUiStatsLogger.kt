@@ -63,6 +63,7 @@ class FakeSysUiStatsLogger(val action: Int) : SysUiStatsLogger {
     @CustomizationPickerScreen var customizationPickerScreen: Int? = null
     @AppIconStyle var appIconStyle: Int? = null
     var useClockCustomization: Boolean? = null
+    var featureIdHash: Int? = null
 
     // --- Property to track if log() was called ---
     var logCalled: Boolean = false
@@ -215,6 +216,10 @@ class FakeSysUiStatsLogger(val action: Int) : SysUiStatsLogger {
         apply {
             this.useClockCustomization = useClockCustomization
         }
+
+    override fun setFeatureIdHash(featureIdHash: Int): SysUiStatsLogger = apply {
+        this.featureIdHash = featureIdHash
+    }
 
     override fun log() {
         this.logCalled = true

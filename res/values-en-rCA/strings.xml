@@ -20,6 +20,7 @@
     <string name="app_name" msgid="1647136562008520313">"Wallpaper and style"</string>
     <string name="theme_title" msgid="2144932106319405101">"Style"</string>
     <string name="clock_title" msgid="2126046720254613991">"Clock"</string>
+    <string name="customization_feature_new_label" msgid="6877387451947645716">"NEW"</string>
     <string name="classic_clock_title" msgid="8269505353897926791">"Classic Clock"</string>
     <string name="clock_description" msgid="3563839327378948">"Pick a custom clock"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"Change a custom clock"</string>
@@ -238,4 +239,5 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Clock face width"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, range from %2$d to %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"disabled, %1$d, range from %2$d to %3$d"</string>
+    <string name="preset_clock_selection_template" msgid="3291201448248534856">"preconfigured clock %1$d, select to open with clock editor"</string>
 </resources>

@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"வால்பேப்பரும் ஸ்டைலும்"</string>
     <string name="theme_title" msgid="2144932106319405101">"ஸ்டைல்"</string>
     <string name="clock_title" msgid="2126046720254613991">"கடிகாரம்"</string>
+    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
+    <skip />
     <string name="classic_clock_title" msgid="8269505353897926791">"கிளாசிக் கிளாக்"</string>
     <string name="clock_description" msgid="3563839327378948">"பிரத்தியேகக் கடிகாரத்தைத் தேர்வுசெய்க"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"பிரத்தியேகக் கடிகாரத்தை மாற்றும்"</string>
@@ -238,4 +240,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"வாட்ச் முகப்பின் அகலம்"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d முதல் %3$d வரையிலான வரம்பு"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"முடக்கப்பட்டது, %1$d, %2$d முதல் %3$d வரையிலான வரம்பு"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"Divar kağızı və üslub"</string>
     <string name="theme_title" msgid="2144932106319405101">"Üslub"</string>
     <string name="clock_title" msgid="2126046720254613991">"Saat"</string>
+    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
+    <skip />
     <string name="classic_clock_title" msgid="8269505353897926791">"Klassik saat"</string>
     <string name="clock_description" msgid="3563839327378948">"Fərdi saat seç"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"Fərdi saatı dəyişdir"</string>
@@ -173,16 +175,11 @@
     <item msgid="2686907042943006210">"Bənövşəyi"</item>
     <item msgid="3570101987158965327">"Çəhrayı"</item>
   </string-array>
-    <!-- no translation found for anim_playing (6661969309306613212) -->
-    <skip />
-    <!-- no translation found for anim_paused (487123960668916332) -->
-    <skip />
-    <!-- no translation found for play_preview_anim (6743277541547799195) -->
-    <skip />
-    <!-- no translation found for pause_preview_anim (1344832462059850579) -->
-    <skip />
-    <!-- no translation found for color_picker_preview_anim_toast (1738298801721258322) -->
-    <skip />
+    <string name="anim_playing" msgid="6661969309306613212">"oxudulur"</string>
+    <string name="anim_paused" msgid="487123960668916332">"durdurulub"</string>
+    <string name="play_preview_anim" msgid="6743277541547799195">"önizləməni oxudun"</string>
+    <string name="pause_preview_anim" msgid="1344832462059850579">"önizləməni durdurun"</string>
+    <string name="color_picker_preview_anim_toast" msgid="1738298801721258322">"Önizləmə – <xliff:g id="ID_1">%1$s</xliff:g>. Yenidən toxunaraq dəyişdirin."</string>
     <string name="system_colors_title" msgid="8011422955674152731">"Rənglər"</string>
     <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
     <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"Wifi"</string>
@@ -243,4 +240,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Siferblatın eni"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d ilə %3$d arasında dəyişir"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"deaktiv edilib, %1$d, %2$d ilə %3$d arasında dəyişir"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

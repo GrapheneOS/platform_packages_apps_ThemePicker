@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"Bakgrund och utseende"</string>
     <string name="theme_title" msgid="2144932106319405101">"Format"</string>
     <string name="clock_title" msgid="2126046720254613991">"Klocka"</string>
+    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
+    <skip />
     <string name="classic_clock_title" msgid="8269505353897926791">"Klassisk klocka"</string>
     <string name="clock_description" msgid="3563839327378948">"Välj anpassad klocka"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"Ändra en anpassad klocka"</string>
@@ -211,7 +213,7 @@
     <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"Aviseringar på låsskärmen"</string>
     <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"Hantera hur aviseringar visas och vad som ska visas"</string>
     <string name="more_settings_section_title" msgid="6854797937797818510">"Fler inställningar för låsskärm"</string>
-    <string name="more_settings_section_description" msgid="1860115709122398325">"Integritet, Nu spelas med mera"</string>
+    <string name="more_settings_section_description" msgid="1860115709122398325">"Integritet, Nu spelas och annat"</string>
     <string name="more_colors" msgid="3191071655353004591">"Fler färger"</string>
     <string name="content_description_dynamic_color_option" msgid="2191721655642529886">"Dynamiskt tema med primära färger"</string>
     <string name="content_description_neutral_color_option" msgid="3385443834001275301">"Neutralt tema med primära färger"</string>
@@ -238,4 +240,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Urtavlans bredd"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, intervall från %2$d till %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"inaktiverat, %1$d, intervall från %2$d till %3$d"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

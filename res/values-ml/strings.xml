@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"വാൾപേപ്പറും സ്‌റ്റൈലും"</string>
     <string name="theme_title" msgid="2144932106319405101">"സ്‌റ്റൈൽ"</string>
     <string name="clock_title" msgid="2126046720254613991">"ക്ലോക്ക്"</string>
+    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
+    <skip />
     <string name="classic_clock_title" msgid="8269505353897926791">"ക്ലാസിക് ക്ലോക്ക്"</string>
     <string name="clock_description" msgid="3563839327378948">"കസ്റ്റം ക്ലോക്ക് തിരഞ്ഞെടുക്കൂ"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"ഇഷ്‌ടാനുസൃത  ക്ലോക്ക് മാറ്റൂ"</string>
@@ -238,4 +240,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ക്ലോക്ക് ഫെയ്‌സിന്റെ വീതി"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ശ്രേണി %2$d മുതൽ %3$d വരെ"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"പ്രവർത്തനരഹിതം, %1$d, ശ്രേണി %2$d മുതൽ %3$d വരെ"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

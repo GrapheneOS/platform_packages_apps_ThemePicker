@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"ওয়ালপেপার এবং স্টাইল"</string>
     <string name="theme_title" msgid="2144932106319405101">"স্টাইল"</string>
     <string name="clock_title" msgid="2126046720254613991">"ঘড়ি"</string>
+    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
+    <skip />
     <string name="classic_clock_title" msgid="8269505353897926791">"ক্লাসিক ঘড়ি"</string>
     <string name="clock_description" msgid="3563839327378948">"কাস্টম ঘড়ি বেছে নিন"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"কাস্টম ঘড়ি পরিবর্তন করুন"</string>
@@ -238,4 +240,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ঘড়ি যতটা চওড়া"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, রেঞ্জ %2$d থেকে %3$d পর্যন্ত"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"বন্ধ করা আছে, %1$d, রেঞ্জ %2$d থেকে %3$d পর্যন্ত"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

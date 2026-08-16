@@ -20,6 +20,7 @@
     <string name="app_name" msgid="1647136562008520313">"Шпалеры і стыль"</string>
     <string name="theme_title" msgid="2144932106319405101">"Стыль"</string>
     <string name="clock_title" msgid="2126046720254613991">"Гадзіннік"</string>
+    <string name="customization_feature_new_label" msgid="6877387451947645716">"НАВІНКА"</string>
     <string name="classic_clock_title" msgid="8269505353897926791">"Класічны гадзіннік"</string>
     <string name="clock_description" msgid="3563839327378948">"Выбар цыферблата"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"Змяненне цыферблата"</string>
@@ -209,7 +210,7 @@
     <string name="content_description_quick_affordance_delete_confirm_button" msgid="247672700437729529">"Выдаліць"</string>
     <string name="show_notifications_on_lock_screen" msgid="4157744243084646720">"Паказваць апавяшчэнні на экране блакіроўкі"</string>
     <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"Апавяшчэнні на экране блакіроўкі"</string>
-    <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"Кіруйце тым, як апавяшчэнні з’яўляюцца і што паказваюць"</string>
+    <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"Кіруйце выглядам і зместам апавяшчэнняў"</string>
     <string name="more_settings_section_title" msgid="6854797937797818510">"Больш налад экрана блакіроўкі"</string>
     <string name="more_settings_section_description" msgid="1860115709122398325">"Прыватнасць, Зараз іграе і іншае"</string>
     <string name="more_colors" msgid="3191071655353004591">"Больш колераў"</string>
@@ -238,4 +239,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Шырыня цыферблата"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, дыяпазон ад %2$d да %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"адключаны, %1$d, дыяпазон ад %2$d да %3$d"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

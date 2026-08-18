@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"Позадина и стил"</string>
     <string name="theme_title" msgid="2144932106319405101">"Стил"</string>
     <string name="clock_title" msgid="2126046720254613991">"Сат"</string>
+    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
+    <skip />
     <string name="classic_clock_title" msgid="8269505353897926791">"Класични сат"</string>
     <string name="clock_description" msgid="3563839327378948">"Прилагођени сат"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"Промените прилагођени сат"</string>
@@ -238,4 +240,5 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Ширина бројчаника"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, опсег од %2$d до %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"онемогућено, %1$d, опсег од %2$d до %3$d"</string>
+    <string name="preset_clock_selection_template" msgid="3291201448248534856">"унапред конфигурисан сат %1$d, изаберите да бисте га отворили у уређивачу сата"</string>
 </resources>

@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"ਵਾਲਪੇਪਰ ਅਤੇ ਸਟਾਈਲ"</string>
     <string name="theme_title" msgid="2144932106319405101">"ਸ਼ੈਲੀ"</string>
     <string name="clock_title" msgid="2126046720254613991">"ਘੜੀ"</string>
+    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
+    <skip />
     <string name="classic_clock_title" msgid="8269505353897926791">"ਕਲਾਸਿਕ ਘੜੀ"</string>
     <string name="clock_description" msgid="3563839327378948">"ਵਿਉਂਤੀ ਘੜੀ ਚੁਣੋ"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"ਵਿਉਂਤੀ ਘੜੀ ਬਦਲੋ"</string>
@@ -238,4 +240,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ਘੜੀ ਦੇ ਫ਼ੇਸ ਦੀ ਚੌੜਾਈ"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ਰੇਂਜ %2$d ਤੋਂ %3$d ਤੱਕ"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"ਬੰਦ ਕੀਤਾ ਗਿਆ, %1$d, ਰੇਂਜ %2$d ਤੋਂ %3$d ਤੱਕ"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"배경화면 및 스타일"</string>
     <string name="theme_title" msgid="2144932106319405101">"스타일"</string>
     <string name="clock_title" msgid="2126046720254613991">"시계"</string>
+    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
+    <skip />
     <string name="classic_clock_title" msgid="8269505353897926791">"클래식 시계"</string>
     <string name="clock_description" msgid="3563839327378948">"맞춤 시계 선택"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"맞춤 시계 변경"</string>
@@ -173,16 +175,11 @@
     <item msgid="2686907042943006210">"보라색"</item>
     <item msgid="3570101987158965327">"분홍색"</item>
   </string-array>
-    <!-- no translation found for anim_playing (6661969309306613212) -->
-    <skip />
-    <!-- no translation found for anim_paused (487123960668916332) -->
-    <skip />
-    <!-- no translation found for play_preview_anim (6743277541547799195) -->
-    <skip />
-    <!-- no translation found for pause_preview_anim (1344832462059850579) -->
-    <skip />
-    <!-- no translation found for color_picker_preview_anim_toast (1738298801721258322) -->
-    <skip />
+    <string name="anim_playing" msgid="6661969309306613212">"재생 중입니다"</string>
+    <string name="anim_paused" msgid="487123960668916332">"일시중지되었습니다"</string>
+    <string name="play_preview_anim" msgid="6743277541547799195">"미리보기 재생"</string>
+    <string name="pause_preview_anim" msgid="1344832462059850579">"미리보기 일시중지"</string>
+    <string name="color_picker_preview_anim_toast" msgid="1738298801721258322">"미리보기가 <xliff:g id="ID_1">%1$s</xliff:g>. 다시 탭하여 전환하세요"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"색상"</string>
     <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"홈 스튜디오"</string>
     <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"Wi-Fi"</string>
@@ -243,4 +240,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"시계 페이스 너비"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, 범위: %2$d~%3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"사용 중지됨, %1$d, 범위: %2$d~%3$d"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

@@ -20,6 +20,7 @@
     <string name="app_name" msgid="1647136562008520313">"वॉलपेपर आणि शैली"</string>
     <string name="theme_title" msgid="2144932106319405101">"शैली"</string>
     <string name="clock_title" msgid="2126046720254613991">"घड्याळ"</string>
+    <string name="customization_feature_new_label" msgid="6877387451947645716">"नवीन"</string>
     <string name="classic_clock_title" msgid="8269505353897926791">"क्लासिक क्लॉक"</string>
     <string name="clock_description" msgid="3563839327378948">"कस्टम क्लॉक निवडा"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"कस्टम क्लॉक बदला"</string>
@@ -209,7 +210,7 @@
     <string name="content_description_quick_affordance_delete_confirm_button" msgid="247672700437729529">"हटवा"</string>
     <string name="show_notifications_on_lock_screen" msgid="4157744243084646720">"लॉक स्‍क्रीनवर सूचना दाखवा"</string>
     <string name="lock_screen_notifications_section_title" msgid="906673283764252102">"लॉक स्क्रीनवरील नोटिफिकेशन"</string>
-    <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"नोटिफिकेशन कशी दिसतात आणि काय दाखवावे हे व्यवस्थापित करा"</string>
+    <string name="lock_screen_notifications_section_description" msgid="3321937285144466046">"नोटिफिकेशन कशी दिसतील आणि काय दाखवले जाईल हे व्यवस्थापित करा"</string>
     <string name="more_settings_section_title" msgid="6854797937797818510">"आणखी लॉक स्‍क्रीन सेटिंग्ज"</string>
     <string name="more_settings_section_description" msgid="1860115709122398325">"गोपनीयता, Now Playing आणि आणखी बरेच काही"</string>
     <string name="more_colors" msgid="3191071655353004591">"आणखी रंग"</string>
@@ -238,4 +239,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"घड्याळाची रूंदी"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d ते %3$d पर्यंतची रेंज"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"बंद केलेले, %1$d, %2$d ते %3$d पर्यंतची रेंज"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

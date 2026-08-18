@@ -20,6 +20,8 @@
     <string name="app_name" msgid="1647136562008520313">"壁纸与风格"</string>
     <string name="theme_title" msgid="2144932106319405101">"样式"</string>
     <string name="clock_title" msgid="2126046720254613991">"时钟"</string>
+    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
+    <skip />
     <string name="classic_clock_title" msgid="8269505353897926791">"经典时钟"</string>
     <string name="clock_description" msgid="3563839327378948">"选择自定义钟面"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"更改自定义钟面"</string>
@@ -177,7 +179,7 @@
     <string name="anim_paused" msgid="487123960668916332">"已暂停"</string>
     <string name="play_preview_anim" msgid="6743277541547799195">"播放预览"</string>
     <string name="pause_preview_anim" msgid="1344832462059850579">"暂停预览"</string>
-    <string name="color_picker_preview_anim_toast" msgid="1738298801721258322">"预览已<xliff:g id="ID_1">%1$s</xliff:g>。再次点按即可切换状态。"</string>
+    <string name="color_picker_preview_anim_toast" msgid="1738298801721258322">"预览<xliff:g id="ID_1">%1$s</xliff:g>。再次点按即可切换状态。"</string>
     <string name="system_colors_title" msgid="8011422955674152731">"颜色"</string>
     <string name="color_picker_skeleton_shade_home" msgid="3531901939391891480">"HomeStudio"</string>
     <string name="color_picker_skeleton_shade_wifi" msgid="2182223597985863402">"WLAN"</string>
@@ -238,4 +240,6 @@
     <string name="clock_face_width" msgid="5818129719338363570">"表盘宽度"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d，范围为 %2$d 到 %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"已停用，%1$d，范围为 %2$d 到 %3$d"</string>
+    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
+    <skip />
 </resources>

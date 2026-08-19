@@ -20,8 +20,7 @@
     <string name="app_name" msgid="1647136562008520313">"桌布和樣式"</string>
     <string name="theme_title" msgid="2144932106319405101">"樣式"</string>
     <string name="clock_title" msgid="2126046720254613991">"時鐘"</string>
-    <!-- no translation found for customization_feature_new_label (6877387451947645716) -->
-    <skip />
+    <string name="customization_feature_new_label" msgid="6877387451947645716">"全新"</string>
     <string name="classic_clock_title" msgid="8269505353897926791">"經典時鐘"</string>
     <string name="clock_description" msgid="3563839327378948">"揀選自訂時鐘"</string>
     <string name="clock_picker_entry_content_description" msgid="8377139273468595734">"變更自訂時鐘"</string>
@@ -240,6 +239,5 @@
     <string name="clock_face_width" msgid="5818129719338363570">"錶面闊度"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d，範圍介乎 %2$d 至 %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"停用咗，%1$d，範圍介乎 %2$d 至 %3$d"</string>
-    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
-    <skip />
+    <string name="preset_clock_selection_template" msgid="3291201448248534856">"預設時鐘 %1$d，揀咗就可以用時鐘編輯器打開"</string>
 </resources>

@@ -239,6 +239,5 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Larghezza del quadrante orologio"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, intervallo da %2$d a %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"disabilitato, %1$d, intervallo da %2$d a %3$d"</string>
-    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
-    <skip />
+    <string name="preset_clock_selection_template" msgid="3291201448248534856">"orologio preconfigurato %1$d, seleziona per aprire con l\'editor dell\'orologio"</string>
 </resources>

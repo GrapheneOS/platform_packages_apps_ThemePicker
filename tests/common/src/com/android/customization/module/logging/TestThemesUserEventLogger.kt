@@ -103,6 +103,8 @@ class TestThemesUserEventLogger @Inject constructor() :
         this.shapeId = shapeId
     }
 
+    override fun logPromoCarouselTileClick(featureId: String) {}
+
     @ClockSize
     fun getLoggedClockSize(): Int {
         return clockSize

@@ -40,6 +40,7 @@ import android.stats.style.StyleEnums.LAUNCHED_SETTINGS_SEARCH
 import android.stats.style.StyleEnums.LAUNCHED_SUW
 import android.stats.style.StyleEnums.LAUNCHED_TIPS
 import android.stats.style.StyleEnums.LOCK_SCREEN_NOTIFICATION_APPLIED
+import android.stats.style.StyleEnums.PROMO_CAROUSEL_TILE_CLICK
 import android.stats.style.StyleEnums.RESET_APPLIED
 import android.stats.style.StyleEnums.SCREEN_CLOCK
 import android.stats.style.StyleEnums.SCREEN_COLORS
@@ -327,6 +328,13 @@ constructor(
             .setAppSessionId(appSessionId.getId())
             .setEffectResultCode(status.code.value())
             .setTimeElapsed(timeElapsedMillis)
+            .log()
+    }
+
+    override fun logPromoCarouselTileClick(featureId: String) {
+        sysUiStatsLoggerFactory
+            .get(PROMO_CAROUSEL_TILE_CLICK)
+            .setFeatureIdHash(getIdHashCode(featureId))
             .log()
     }
 

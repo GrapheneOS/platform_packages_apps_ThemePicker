@@ -67,6 +67,7 @@ class ClockRegistryProvider(
             context,
             listOf(
                 // TODO(b/452686190): Combine definition w/ SystemUI
+                "com.android.systemui.clocks.atlas",
                 "com.android.systemui.clocks.bignum",
                 "com.android.systemui.clocks.calligraphy",
                 "com.android.systemui.clocks.growth",

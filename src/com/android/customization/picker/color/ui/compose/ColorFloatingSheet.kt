@@ -24,6 +24,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation.Horizontal
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -47,6 +50,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -299,6 +303,7 @@ fun ColorFloatingSheetLanding(
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
     val context = LocalContext.current
     val isDesktopUi = remember(context) { BaseFlags.get(context).shouldShowDesktopUi(context) }
+    val isFocusRingsEnabled = remember(context) { BaseFlags.get(context).isFocusRingsEnabled() }
     val textResId: Int by
         remember(colorSectionIndices) {
             derivedStateOf {
@@ -350,14 +355,23 @@ fun ColorFloatingSheetLanding(
                     }
                 }
 
-                IconButton(
-                    modifier = Modifier.size(32.dp),
-                    onClick = navigateToFreeformPicker,
-                    colors =
-                        IconButtonDefaults.iconButtonColors(
-                            containerColor = colorScheme.surfaceDim,
-                            contentColor = colorScheme.onSurface,
-                        ),
+                val paletteIndication =
+                    if (isFocusRingsEnabled) {
+                        ripple(focusRingShape = CircleShape)
+                    } else {
+                        LocalIndication.current
+                    }
+                Box(
+                    modifier =
+                        Modifier.size(32.dp)
+                            .background(color = colorScheme.surfaceDim, shape = CircleShape)
+                            .clip(CircleShape)
+                            .clickable(
+                                onClick = navigateToFreeformPicker,
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = paletteIndication,
+                            ),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         modifier = Modifier.size(20.dp),
@@ -366,6 +380,7 @@ fun ColorFloatingSheetLanding(
                                 com.android.wallpaper.R.drawable.ic_palette_filled_24px
                             ),
                         contentDescription = stringResource(R.string.freeform_color_picker_button),
+                        tint = colorScheme.onSurface,
                     )
                 }
             }
@@ -399,18 +414,25 @@ fun ColorFloatingSheetLanding(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            val darkThemeRowShape = RoundedCornerShape(16.dp)
+            val darkThemeRowIndication =
+                ripple(focusRingShape = darkThemeRowShape, enablePressIndication = false).takeIf {
+                    isFocusRingsEnabled
+                }
             Row(
                 modifier =
-                    Modifier.padding(horizontal = 20.dp)
+                    Modifier.padding(horizontal = 12.dp)
                         .fillMaxWidth()
+                        .clip(darkThemeRowShape)
                         .toggleable(
                             value = isDarkMode,
                             enabled = isDarkModeToggleEnabled,
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
+                            indication = darkThemeRowIndication,
                             onValueChange = { toggleIsDarkMode() },
                         )
-                        .semantics(mergeDescendants = true) {},
+                        .semantics(mergeDescendants = true) {}
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {

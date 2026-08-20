@@ -239,6 +239,5 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Цагны нүүрний өргөн"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d-с %3$d хүртэлх муж"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"идэвхгүй болгосон, %1$d, %2$d-с %3$d хүртэлх муж"</string>
-    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
-    <skip />
+    <string name="preset_clock_selection_template" msgid="3291201448248534856">"урьдчилан тохируулсан %1$d цаг, цаг засварлагчаар нээхийн тулд сонгоно уу"</string>
 </resources>

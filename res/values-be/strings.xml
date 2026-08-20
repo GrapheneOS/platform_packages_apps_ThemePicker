@@ -239,6 +239,5 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Шырыня цыферблата"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, дыяпазон ад %2$d да %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"адключаны, %1$d, дыяпазон ад %2$d да %3$d"</string>
-    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
-    <skip />
+    <string name="preset_clock_selection_template" msgid="3291201448248534856">"папярэдне наладжаны гадзіннік %1$d; выбераць, каб адкрыць у рэдактары гадзіннікаў"</string>
 </resources>

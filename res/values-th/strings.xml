@@ -239,6 +239,5 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ความกว้างของหน้าปัดนาฬิกา"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ช่วงตั้งแต่ %2$d ถึง %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"ปิดใช้แล้ว, %1$d, ช่วงตั้งแต่ %2$d ถึง %3$d"</string>
-    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
-    <skip />
+    <string name="preset_clock_selection_template" msgid="3291201448248534856">"นาฬิกาที่กำหนดค่าไว้ล่วงหน้า %1$d เลือกเพื่อเปิดด้วยเครื่องมือแก้ไขนาฬิกา"</string>
 </resources>

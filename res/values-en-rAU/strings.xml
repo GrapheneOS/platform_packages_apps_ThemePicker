@@ -239,6 +239,5 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Clock face width"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, range from %2$d to %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"disabled, %1$d, range from %2$d to %3$d"</string>
-    <!-- no translation found for preset_clock_selection_template (3291201448248534856) -->
-    <skip />
+    <string name="preset_clock_selection_template" msgid="3291201448248534856">"preconfigured clock %1$d; select to open with clock editor"</string>
 </resources>

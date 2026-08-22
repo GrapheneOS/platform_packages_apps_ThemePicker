@@ -64,9 +64,6 @@ constructor(
     private val baseFlags: BaseFlags,
 ) : ToolbarBinder {
 
-    private val _toolbarHeight: MutableStateFlow<Int?> = MutableStateFlow(null)
-    private val toolbarHeight: Flow<Int> = _toolbarHeight.asStateFlow().filterNotNull()
-
     override fun bind(
         toolbarContainer: ConstraintLayout,
         viewModel: CustomizationOptionsViewModel,
@@ -74,6 +71,9 @@ constructor(
         lifecycleOwner: LifecycleOwner,
         onNavBack: () -> Unit,
     ) {
+        val toolbarHeightMutable: MutableStateFlow<Int?> = MutableStateFlow(null)
+        val toolbarHeight: Flow<Int> = toolbarHeightMutable.asStateFlow().filterNotNull()
+
         defaultToolbarBinder.bind(
             toolbarContainer,
             viewModel,
@@ -122,7 +122,7 @@ constructor(
 
         toolbarContainer.doOnLayout {
             if (toolbarContainer.height > 0) {
-                _toolbarHeight.value = toolbarContainer.height
+                toolbarHeightMutable.value = toolbarContainer.height
             }
         }
 

@@ -153,7 +153,7 @@
     <string name="freeform_color_title_desktop" msgid="7024330018915389359">"Прилагођено"</string>
     <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Боје позадине"</string>
     <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"Позадина"</string>
-    <string name="cmf_color_title" msgid="3224736567184119951">"Боје кућишта"</string>
+    <string name="cmf_color_title" msgid="3224736567184119951">"Боје уређаја"</string>
     <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Хардвер"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Системске боје"</string>
     <string name="selected_state_description" msgid="3217357686885201307">"Изабрано"</string>
@@ -226,7 +226,7 @@
     <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Неутрално"</string>
     <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Меко"</string>
     <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Светло"</string>
-    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Подебљано"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Наглашено"</string>
     <string name="color_variant_editor_apply" msgid="6735218825751029812">"Примени промену стила теме"</string>
     <string name="color_variant_editor_revert" msgid="1786509144393262567">"Опозови промену стила теме"</string>
     <string name="color_freeform_editor_description" msgid="1019960558215074662">"Изаберите боју"</string>

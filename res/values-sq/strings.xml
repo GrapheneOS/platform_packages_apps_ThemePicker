@@ -229,7 +229,7 @@
     <string name="color_variant_option_label_bold" msgid="7239402636388565778">"I trashësuar"</string>
     <string name="color_variant_editor_apply" msgid="6735218825751029812">"Zbato ndryshimin e stilit të temës"</string>
     <string name="color_variant_editor_revert" msgid="1786509144393262567">"Zhbëj ndryshimin e stilit të temës"</string>
-    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Zgjidh një ngjyrë:"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Zgjidh një ngjyrë"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"Opsioni i parazgjedhur i ngjyrës"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"Opsioni i ngjyrës: <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"Rrëshqit shpejt majtas për të zgjedhur një tjetër fushë ore"</string>

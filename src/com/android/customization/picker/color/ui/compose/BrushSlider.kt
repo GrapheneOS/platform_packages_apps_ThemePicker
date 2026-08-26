@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /** [Slider] that allows defining a custom [Brush] for the track background. */
@@ -58,10 +59,13 @@ fun BrushSlider(
             SliderDefaults.Track(
                 modifier =
                     Modifier.minimumInteractiveComponentSize().height(trackHeight).drawBehind {
+                        val isRtl = layoutDirection == LayoutDirection.Rtl
                         val trackCornerSize: Dp = trackHeight * 3 / 8
                         val trackInsideCornerSize: Dp = 2.dp
                         val thumbTrackGapSize: Dp = 6.0.dp
 
+                        val cornerSize = trackCornerSize.toPx()
+                        val insideCornerSize = trackInsideCornerSize.toPx()
                         val activeTrackThreshold = 0f
                         val activeTrackStart = 0f
                         val activeTrackEnd =
@@ -69,13 +73,21 @@ fun BrushSlider(
                                 thumbTrackGapSize.toPx()
                         val activeTrackWidth = activeTrackEnd - activeTrackStart
                         if (activeTrackWidth > activeTrackThreshold) {
+                            val startCornerRadius = if (isRtl) insideCornerSize else cornerSize
+                            val endCornerRadius = if (isRtl) cornerSize else insideCornerSize
+                            val trackOffset =
+                                if (isRtl) {
+                                    Offset(size.width - activeTrackEnd, 0f)
+                                } else {
+                                    Offset(activeTrackStart, 0f)
+                                }
                             drawTrackPath(
                                 orientation = Orientation.Horizontal,
-                                offset = Offset.Zero,
+                                offset = trackOffset,
                                 size = Size(activeTrackWidth, trackHeight.toPx()),
                                 brush = brush,
-                                startCornerRadius = trackCornerSize.toPx(),
-                                endCornerRadius = trackInsideCornerSize.toPx(),
+                                startCornerRadius = startCornerRadius,
+                                endCornerRadius = endCornerRadius,
                             )
                         }
 
@@ -86,13 +98,21 @@ fun BrushSlider(
                         val inactiveTrackEnd = size.width
                         val inactiveTrackWidth = inactiveTrackEnd - inactiveTrackStart
                         if (inactiveTrackStart < inactiveTrackThreshold) {
+                            val startCornerRadius = if (isRtl) cornerSize else insideCornerSize
+                            val endCornerRadius = if (isRtl) insideCornerSize else cornerSize
+                            val trackOffset =
+                                if (isRtl) {
+                                    Offset(0f, 0f)
+                                } else {
+                                    Offset(inactiveTrackStart, 0f)
+                                }
                             drawTrackPath(
                                 orientation = Orientation.Horizontal,
-                                offset = Offset(inactiveTrackStart, 0f),
+                                offset = trackOffset,
                                 size = Size(inactiveTrackWidth, trackHeight.toPx()),
                                 brush = brush,
-                                startCornerRadius = trackInsideCornerSize.toPx(),
-                                endCornerRadius = trackCornerSize.toPx(),
+                                startCornerRadius = startCornerRadius,
+                                endCornerRadius = endCornerRadius,
                             )
                         }
                     },

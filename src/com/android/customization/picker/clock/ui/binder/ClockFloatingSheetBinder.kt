@@ -725,15 +725,16 @@ object ClockFloatingSheetBinder {
 
                     val firstVisiblePosition = layoutManager.findFirstVisibleItemPosition()
 
-                    if (
-                        firstVisiblePosition != RecyclerView.NO_POSITION &&
-                            firstVisiblePosition <= 3
-                    ) {
-                        titleTextView.text = context.getString(R.string.custom_clocks_label)
-                        badgeTextView.isVisible = true
-                    } else {
-                        titleTextView.text = context.getString(R.string.classic_clock_title)
-                        badgeTextView.isVisible = false
+                    if (firstVisiblePosition != RecyclerView.NO_POSITION) {
+                        val item = adapter.getItem(firstVisiblePosition)
+                        val isCustomClock = item?.payload?.hasPresets ?: false
+                        if (isCustomClock) {
+                            titleTextView.text = context.getString(R.string.custom_clocks_label)
+                            badgeTextView.isVisible = true
+                        } else {
+                            titleTextView.text = context.getString(R.string.classic_clock_title)
+                            badgeTextView.isVisible = false
+                        }
                     }
                 }
             }

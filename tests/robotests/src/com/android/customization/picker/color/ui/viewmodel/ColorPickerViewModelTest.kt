@@ -734,6 +734,32 @@ class ColorPickerViewModelTest {
 
     @Test
     @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
+    fun navigateToFreeformPicker_withoutPreviewingStyleCollectors_usesCorrectStyle() =
+        testScope.runTest {
+            setupColorPickerUpdateTest()
+            val colorOptions = collectLastValue(underTest.colorSeedOptions)
+            val overridingStyle = collectLastValue(underTest.overridingStyle)
+
+            // Select color option with VIBRANT style, without collecting underTest.previewingStyle
+            getColorOptionsOfType(colorOptions(), ColorType.WALLPAPER_COLOR)
+                ?.get(1)
+                ?.onClick
+                ?.invoke()
+
+            // Navigate to freeform picker (depends on previewingStyle.value being eagerly
+            // calculated)
+            underTest.navigateToFreeformPicker()
+
+            // Confirm freeform color selection
+            underTest.updateHue(50f)
+            underTest.confirmFreeformColor()
+
+            // Verifies that previewingStyle.value was eagerly populated with VIBRANT style
+            assertThat(overridingStyle()).isEqualTo(ThemeStyle.VIBRANT)
+        }
+
+    @Test
+    @EnableFlags(FLAG_COLOR_PICKER_UPDATE_FLAG)
     fun freeformPicker_previewStyle_afterStyleSelection_colorPickerUpdate() = testScope.runTest {
         setupColorPickerUpdateTest()
         val previewingStyle = collectLastValue(underTest.previewingStyle)

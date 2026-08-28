@@ -33,7 +33,8 @@ import com.android.wallpaper.util.ScreenSizeCalculator
 class ClockConstraintLayoutHostView(context: Context, attrs: AttributeSet?) :
     ConstraintLayout(context, attrs) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val screenSize = ScreenSizeCalculator.getInstance().getScreenSize(display)
+        val screenSize =
+            ScreenSizeCalculator.getInstance().getScreenSize(display ?: context.display)
         super.onMeasure(
             MeasureSpec.makeMeasureSpec(screenSize.x, EXACTLY),
             MeasureSpec.makeMeasureSpec(screenSize.y, EXACTLY),

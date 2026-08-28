@@ -213,8 +213,11 @@ constructor(
 
     val clockStyleOptions: StateFlow<List<OptionItemViewModel2<ClockStyleModel>>> =
         combine(clockPickerInteractor.allClocks, clockPresetsFlow) { allClocks, aiClockPresets ->
+                val (atlasClocks, otherClocks) =
+                    allClocks.partition { it.clockId == "DIGITAL_CLOCK_ATLAS" }
+
                 val (hasAxisConfig, noAxisConfig) =
-                    allClocks.partition { it.axisPresetConfig != null }
+                    otherClocks.partition { it.axisPresetConfig != null }
 
                 buildList<OptionItemViewModel2<ClockStyleModel>> {
                     var index = 0
@@ -252,6 +255,13 @@ constructor(
                             intent: Intent ->
                             viewModelScope.launch { _clockEditorNavigationRequest.emit(intent) }
                         }
+
+                    atlasClocks.forEach {
+                        add(
+                            it.toOption(resources, isBeforeDivider = true, index = index++)
+                                .copy(shouldTintForeground = false)
+                        )
+                    }
 
                     if (customClockStyleThumbnail != null) {
                         add(customClockStyleThumbnail)

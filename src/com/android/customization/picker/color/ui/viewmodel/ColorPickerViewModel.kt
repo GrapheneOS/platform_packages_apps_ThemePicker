@@ -301,7 +301,7 @@ constructor(
                 overridingColor ->
                 getPreviewingStyle(selectedStyle, overridingStyle, selectedColor, overridingColor)
             }
-            .stateIn(scope = viewModelScope, started = SharingStarted.Lazily, initialValue = null)
+            .stateIn(scope = viewModelScope, started = SharingStarted.Eagerly, initialValue = null)
 
     @ThemeStyle.Type
     fun getPreviewingStyle(

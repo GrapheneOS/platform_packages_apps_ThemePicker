@@ -226,7 +226,7 @@
     <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Neutru"</string>
     <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Fin"</string>
     <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Luminos"</string>
-    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Aldin"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Vibrant"</string>
     <string name="color_variant_editor_apply" msgid="6735218825751029812">"Aplică modificarea stilului temei"</string>
     <string name="color_variant_editor_revert" msgid="1786509144393262567">"Anulează modificarea stilului temei"</string>
     <string name="color_freeform_editor_description" msgid="1019960558215074662">"Selectează o culoare"</string>

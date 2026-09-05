@@ -141,7 +141,7 @@
     <string name="beta_title" msgid="8703819523760746458">"Beta"</string>
     <string name="gird_picker_entry_content_description" msgid="9087651470212293439">"Αλλαγή πλέγματος εφαρμογής"</string>
     <string name="wallpaper_color_tab" msgid="1447926591721403840">"Χρώματα ταπετσαρίας"</string>
-    <string name="wallpaper_color_subheader" msgid="4044464573669965670">"Εικονίδια, κείμενο και χρώματα στην ταπετσαρία σας"</string>
+    <string name="wallpaper_color_subheader" msgid="4044464573669965670">"Εικονίδια, κείμενο κ.ά. στα χρώματα της ταπετσαρίας"</string>
     <string name="wallpaper_color_title" msgid="5687965239180986458">"Χρώμα ταπετσαρίας"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"Βασικά χρώματα"</string>
     <string name="preset_color_tab_2" msgid="1444107326712562538">"Άλλα χρώματα"</string>
@@ -226,7 +226,7 @@
     <string name="color_variant_option_label_neutral" msgid="4412085293640372330">"Ουδέτερο"</string>
     <string name="color_variant_option_label_soft" msgid="5073290767548293847">"Απαλό"</string>
     <string name="color_variant_option_label_bright" msgid="3764688816491282376">"Φωτεινό"</string>
-    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Έντονη γραφή"</string>
+    <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Έντονο"</string>
     <string name="color_variant_editor_apply" msgid="6735218825751029812">"Εφαρμογή αλλαγής στιλ θέματος"</string>
     <string name="color_variant_editor_revert" msgid="1786509144393262567">"Αναίρεση αλλαγής στιλ θέματος"</string>
     <string name="color_freeform_editor_description" msgid="1019960558215074662">"Επιλογή χρώματος"</string>

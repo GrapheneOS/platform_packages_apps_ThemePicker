@@ -151,7 +151,7 @@
     <string name="adaptive_color_title" msgid="1336508599235896205">"Dynamisch"</string>
     <string name="freeform_color_title" msgid="7237399756373189892">"Je kleuren"</string>
     <string name="freeform_color_title_desktop" msgid="7024330018915389359">"Aangepast"</string>
-    <string name="wallpaper_color_title_2" msgid="5292059876778066808">"De kleuren van je achtergrond"</string>
+    <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Kleuren van je achtergrond"</string>
     <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"Achtergrond"</string>
     <string name="cmf_color_title" msgid="3224736567184119951">"Hardwarekleuren"</string>
     <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Hardware"</string>
@@ -229,7 +229,7 @@
     <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Gedurfd"</string>
     <string name="color_variant_editor_apply" msgid="6735218825751029812">"Wijziging in themastijl toepassen"</string>
     <string name="color_variant_editor_revert" msgid="1786509144393262567">"Wijziging in themastijl ongedaan maken"</string>
-    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Een kleur selecteren"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Kleur selecteren"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"Standaard kleuroptie"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"Kleuroptie <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"Swipe naar links om een andere wijzerplaat te kiezen"</string>

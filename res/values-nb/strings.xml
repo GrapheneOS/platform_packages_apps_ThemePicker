@@ -153,7 +153,7 @@
     <string name="freeform_color_title_desktop" msgid="7024330018915389359">"Egendefinert"</string>
     <string name="wallpaper_color_title_2" msgid="5292059876778066808">"Bakgrunnsfarger"</string>
     <string name="wallpaper_color_title_2_desktop" msgid="6943827919181495825">"Bakgrunn"</string>
-    <string name="cmf_color_title" msgid="3224736567184119951">"Maskinvarefarger"</string>
+    <string name="cmf_color_title" msgid="3224736567184119951">"Enhetsfarger"</string>
     <string name="cmf_color_title_desktop" msgid="1089687868478363300">"Maskinvare"</string>
     <string name="color_picker_title" msgid="6666830057938082864">"Systemfarger"</string>
     <string name="selected_state_description" msgid="3217357686885201307">"Valgt"</string>

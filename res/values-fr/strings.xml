@@ -144,7 +144,7 @@
     <string name="wallpaper_color_subheader" msgid="4044464573669965670">"Couleurs du fond d\'écran appliquées aux icônes, texte, etc."</string>
     <string name="wallpaper_color_title" msgid="5687965239180986458">"Couleur du fond d\'écran"</string>
     <string name="preset_color_tab" msgid="3133391839341329314">"Couleurs de base"</string>
-    <string name="preset_color_tab_2" msgid="1444107326712562538">"Autres"</string>
+    <string name="preset_color_tab_2" msgid="1444107326712562538">"Autres couleurs"</string>
     <string name="preset_color_tab_2_desktop" msgid="7154525120740454700">"Autre"</string>
     <string name="preset_color_subheader" msgid="8230588536141279371">"Choisissez une couleur pour vos icônes, l\'horloge, etc."</string>
     <string name="color_changed" msgid="7029571720331641235">"Couleur modifiée"</string>
@@ -229,7 +229,7 @@
     <string name="color_variant_option_label_bold" msgid="7239402636388565778">"Intense"</string>
     <string name="color_variant_editor_apply" msgid="6735218825751029812">"Appliquer la modification du style de thème"</string>
     <string name="color_variant_editor_revert" msgid="1786509144393262567">"Annuler la modification du style du thème"</string>
-    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Sélectionner une couleur"</string>
+    <string name="color_freeform_editor_description" msgid="1019960558215074662">"Sélectionnez une couleur"</string>
     <string name="content_description_default_color_option" msgid="7011899327541080695">"Option de couleur par défaut"</string>
     <string name="content_description_color_option" msgid="4169813692012119578">"Option de couleur <xliff:g id="ID_1">%1$d</xliff:g>"</string>
     <string name="scroll_forward_and_select" msgid="6156132388656395769">"Balayer à gauche pour changer de clock face"</string>

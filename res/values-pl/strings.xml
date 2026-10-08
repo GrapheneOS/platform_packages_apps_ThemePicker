@@ -64,7 +64,7 @@
     <string name="app_icons_description" msgid="6616831372060467315">"<xliff:g id="ID_1">%1$s</xliff:g>, <xliff:g id="ID_2">%2$s</xliff:g>"</string>
     <string name="app_icons_theme_default" msgid="4773453045331265070">"domyślne"</string>
     <string name="app_icons_theme_themed" msgid="6539464818104931856">"z motywem"</string>
-    <string name="app_icons_style_default" msgid="2568057806991656437">"Domyślny"</string>
+    <string name="app_icons_style_default" msgid="2568057806991656437">"Domyślne"</string>
     <string name="app_icons_style_minimal" msgid="4905227469969513136">"Minimalistyczny"</string>
     <string name="app_icons_shape" msgid="2539949450435849188">"Kształt"</string>
     <string name="app_labels" msgid="4290052401987798752">"Etykiety aplikacji"</string>

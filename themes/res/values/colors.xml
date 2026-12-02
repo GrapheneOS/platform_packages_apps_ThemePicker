@@ -18,13 +18,13 @@
     <color name="color_primary_bundle1">#0a8758</color>
     <color name="color_primary_bundle2">#746bc1</color>
     <color name="color_primary_bundle3">#a66800</color>
-    <color name="color_primary_default">#ffffff</color>
+    <color name="color_primary_default">#1565C0</color>
     <color name="color_primary_fruits1">#ffeeb2</color>
     <color name="color_primary_fruits2">#ccee99</color>
     <color name="color_primary_fruits3">#b1ebff</color>
     <color name="color_primary_fruits4">#ebdcff</color>
     <color name="color_primary_fruits5">#ffd8eb</color>
-    <color name="color_primary_monochromatic">#666666</color>
+    <color name="color_primary_monochromatic">#333333</color>
     <color name="color_primary_rainbow1">#ffb2b5</color>
     <color name="color_primary_rainbow2">#ffb868</color>
     <color name="color_primary_rainbow3">#e9c44a</color>

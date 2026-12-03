@@ -90,7 +90,7 @@
             android:relinquishTaskIdentity="true"
             android:screenOrientation="portrait"
             android:resizeableActivity="false"
-            android:theme="@style/WallpaperTheme"
+            android:theme="@style/WallpaperTheme2"
             android:configChanges="assetsPaths|uiMode"
             android:exported="false"/>
 
